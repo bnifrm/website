@@ -29,7 +29,7 @@
         "titel": "v1.0 – Website mit IONOS & GitHub Pages gestartet",
         "tag": "Release",
         "notizen": "Grundgerüst aufgesetzt.\nDomain über IONOS per DNS-Records auf GitHub Pages verbunden.\nAlle Inhalte werden zentral über projekte.json gepflegt.",
-        "dateien": []
+        "dateien": [],
       }
     ]
   }
@@ -37,8 +37,12 @@
     "id": "notizen",
     "titel": "Notizen",
     "beschreibung": "Random Notizen für mich",
+    "eintraege": [
+      {
     "tag": "Wichtig",
-    "Notizen": "Noch keine Notizen. Nur Grundgerüst",
-    
+    "notizen": "Noch keine Notizen. Nur Grundgerüst"
+      }
+    ]
+
   }
 ]
