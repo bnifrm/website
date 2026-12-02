@@ -33,4 +33,12 @@
       }
     ]
   }
+  {
+    "id": "notizen",
+    "titel": "Notizen",
+    "beschreibung": "Random Notizen für mich",
+    "tag": "Wichtig",
+    "Notizen": "Noch keine Notizen. Nur Grundgerüst",
+    
+  }
 ]
