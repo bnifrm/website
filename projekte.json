@@ -1,0 +1,36 @@
+[
+  {
+    "id": "tiktok",
+    "titel": "Projekt TikTok",
+    "beschreibung": "Übersicht meiner TikTok-Videos samt Skripten und Produktionsnotizen.",
+    "eintraege": [
+      {
+        "datum": "2026-12-02",
+        "titel": "Video #01 – Erster Hook-Test",
+        "tag": "Video",
+        "notizen": "- Schnitt: CapCut (9:16)\n- Einstieg in den ersten 2 Sekunden stark gekürzt\n- Untertitel mittig platziert, damit sie nicht vom UI verdeckt werden",
+        "link": "https://www.tiktok.com/@deinname/video/123456789",
+        "dateien": [
+          {
+            "name": "Skript_Video_01.txt",
+            "pfad": "files/tiktok/skript_01.txt"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "websites",
+    "titel": "Websites erstellen",
+    "beschreibung": "Dokumentation und Patch Notes rund um meine eigenen Webprojekte.",
+    "eintraege": [
+      {
+        "datum": "2026-12-02",
+        "titel": "v1.0 – Website mit IONOS & GitHub Pages gestartet",
+        "tag": "Release",
+        "notizen": "Grundgerüst aufgesetzt.\nDomain über IONOS per DNS-Records auf GitHub Pages verbunden.\nAlle Inhalte werden zentral über projekte.json gepflegt.",
+        "dateien": []
+      }
+    ]
+  }
+]

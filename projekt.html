@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projekt</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --tag-bg: rgba(88, 166, 255, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    .container { max-width: 760px; margin: 0 auto; }
+    .back-link {
+      display: inline-block;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    header {
+      margin-bottom: 2.2rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.4rem; }
+    header p { color: var(--muted); }
+
+    .entries { display: flex; flex-direction: column; gap: 1.25rem; }
+    .entry {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.35rem 1.4rem;
+    }
+    .entry-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .tag {
+      background: var(--tag-bg);
+      color: var(--accent);
+      padding: 0.12rem 0.55rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+    .entry h2 { font-size: 1.18rem; margin-bottom: 0.6rem; }
+    .entry-notes {
+      color: #c9d1d9;
+      white-space: pre-line;
+      font-size: 0.96rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      font-size: 0.88rem;
+      padding: 0.42rem 0.8rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: #21262d;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); background: #292f38; }
+    .btn-primary {
+      border-color: rgba(88, 166, 255, 0.5);
+      color: var(--accent);
+    }
+
+    .status {
+      padding: 1rem;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="back-link" href="index.html">← Zurück zur Projektliste</a>
+
+    <header id="project-header">
+      <h1 id="project-title">Lade Projekt…</h1>
+      <p id="project-desc"></p>
+    </header>
+
+    <main id="entries" class="entries"></main>
+  </div>
+
+  <script>
+    function formatDate(isoDate) {
+      if (!isoDate) return "";
+      const parts = isoDate.split("-");
+      return parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : isoDate;
+    }
+
+    function isSafeUrl(url) {
+      return typeof url === "string" && /^https?:\/\//i.test(url.trim());
+    }
+
+    async function loadProject() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id");
+      const titleEl = document.getElementById("project-title");
+      const descEl = document.getElementById("project-desc");
+      const entriesEl = document.getElementById("entries");
+
+      try {
+        const res = await fetch("./projekte.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("Datei nicht gefunden");
+        const projects = await res.json();
+        const project = projects.find((p) => p.id === id);
+
+        if (!project) {
+          titleEl.textContent = "Projekt nicht gefunden";
+          descEl.textContent = "Dieses Projekt existiert nicht oder wurde entfernt.";
+          return;
+        }
+
+        document.title = project.titel;
+        titleEl.textContent = project.titel;
+        descEl.textContent = project.beschreibung || "";
+
+        const entries = Array.isArray(project.eintraege) ? [...project.eintraege] : [];
+        entries.sort((a, b) => (b.datum || "").localeCompare(a.datum || ""));
+
+        if (!entries.length) {
+          entriesEl.innerHTML = '<div class="status">Für dieses Projekt gibt es noch keine Einträge.</div>';
+          return;
+        }
+
+        entries.forEach((entry) => {
+          const article = document.createElement("article");
+          article.className = "entry";
+
+          const meta = document.createElement("div");
+          meta.className = "entry-meta";
+
+          if (entry.datum) {
+            const dateSpan = document.createElement("span");
+            dateSpan.textContent = formatDate(entry.datum);
+            meta.appendChild(dateSpan);
+          }
+
+          if (entry.tag) {
+            const tagSpan = document.createElement("span");
+            tagSpan.className = "tag";
+            tagSpan.textContent = entry.tag;
+            meta.appendChild(tagSpan);
+          }
+
+          const heading = document.createElement("h2");
+          heading.textContent = entry.titel || "Ohne Titel";
+
+          const notes = document.createElement("p");
+          notes.className = "entry-notes";
+          notes.textContent = entry.notizen || "";
+
+          article.append(meta, heading, notes);
+
+          const hasLink = isSafeUrl(entry.link);
+          const files = Array.isArray(entry.dateien) ? entry.dateien : [];
+
+          if (hasLink || files.length) {
+            const actions = document.createElement("div");
+            actions.className = "actions";
+
+            if (hasLink) {
+              const linkBtn = document.createElement("a");
+              linkBtn.className = "btn btn-primary";
+              linkBtn.href = entry.link.trim();
+              linkBtn.target = "_blank";
+              linkBtn.rel = "noopener noreferrer";
+              linkBtn.textContent = entry.link.includes("tiktok.com")
+                ? "TikTok-Video ansehen ↗"
+                : "Link öffnen ↗";
+              actions.appendChild(linkBtn);
+            }
+
+            files.forEach((file) => {
+              if (!file.pfad) return;
+              const fileBtn = document.createElement("a");
+              fileBtn.className = "btn";
+              fileBtn.href = file.pfad;
+              fileBtn.setAttribute("download", "");
+              fileBtn.textContent = `⬇ ${file.name || file.pfad.split("/").pop()}`;
+              actions.appendChild(fileBtn);
+            });
+
+            article.appendChild(actions);
+          }
+
+          entriesEl.appendChild(article);
+        });
+      } catch (err) {
+        titleEl.textContent = "Fehler beim Laden";
+        descEl.textContent = "projekte.json konnte nicht geladen werden.";
+      }
+    }
+
+    loadProject();
+  </script>
+</body>
+</html>
