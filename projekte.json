@@ -8,12 +8,12 @@
         "datum": "2026-12-01",
         "titel": "Video #01 – Vape Szenario",
         "tag": "Video",
-        "notizen": "- Claude + Higgsfield\n- \n- Untertitel passend zum gesprochenen.",
+        "notizen": "- Claude + Higgsfield\n- Just for Fun \n- Zum Fähigkeiten erlernen.",
         "link": "https://www.tiktok.com/@v0rs1cht/video/7714468441301765415",
         "dateien": [
           {
-            "name": "Skript_Video_01.txt",
-            "pfad": "files/tiktok/skript_01.txt"
+            "name": "",
+            "pfad": ""
           }
         ]
       }
@@ -22,7 +22,7 @@
   {
     "id": "websites",
     "titel": "Websites erstellen",
-    "beschreibung": "Dokumentation und Patch Notes rund um meine eigenen Webprojekte.",
+    "beschreibung": "Dokumentation und Patch Notes rund um meine eigenen Projekte.",
     "eintraege": [
       {
         "datum": "2026-12-02",
