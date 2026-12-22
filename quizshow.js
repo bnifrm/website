@@ -1,7 +1,11 @@
 /* Quizshow für die Wartungsseite. Wird von seite.js geladen, wenn jemand das Spiel auswählt.
    Du läufst von Tisch zu Tisch, an jedem stellt ein Prüfer eine Frage. Die Tische haben Level 1 bis 10.
    Fragen ändern oder ergänzen: quizshow-fragen.json. Aussehen: quizshow.css.
-   Tasten: 1, 2, 3 oder A, B, C zum Antworten, Escape für Pause.
+   Wer alle 10 Tische hintereinander schafft, fällt in die Hölle: Level 11 bis 20 mit Dämonen, 6 Antworten und
+   ohne zweite Chance. Aussehen und Töne dazu: hoelle.js und hoelle-ton.js. Gibt es in der Fragendatei keine Fragen
+   über Level 10, fällt die Hölle weg und es beginnt einfach die nächste Runde.
+   Ausprobieren ohne Eintrag ins Scoreboard: /spiele.html?spiel=quizshow&probe=10 (Zahl von 1 bis 20 = Start-Level).
+   Tasten: 1 bis 6 oder A bis F zum Antworten, Escape für Pause.
    Andere Quizspiele nutzen dieselbe Show und geben in "spiel" nur an, was anders ist, siehe gta-quiz.js. */
 function starteQuizshow(ziel, version, spiel = {}) {
   /* ---------- Spielregeln: hier kannst du Werte ändern ---------- */
@@ -14,6 +18,9 @@ function starteQuizshow(ziel, version, spiel = {}) {
   const ZEIT_PRO_RUNDE = 0.85;  // jede weitere Runde hat 15 % weniger Zeit
   const ZEIT_MINDESTENS = 10;   // Sekunden
   const RECHENZEIT = 20;        // Sekunden extra bei Rechenfragen
+  const FRAGEN_TISCH_10 = 1;    // so viele richtige Antworten am 10. Tisch öffnen das Loch zur Hölle
+  const FRAGEN_SATAN = 5;       // so viele richtige Antworten besiegen Satan
+  const ZEIT_HOELLE = [40, 30]; // Sekunden bei Level 11 und bei Level 20, es sind ja 6 Antworten zu lesen
 
   /* ---------- Auswahl vor dem Start: der erste Wert steht links ---------- */
   const THEMEN = spiel.themen || [["beide", "Beide"], ["marketing", "Marketing"], ["personal", "Personal"]];
@@ -38,7 +45,8 @@ function starteQuizshow(ziel, version, spiel = {}) {
     { name: "Herr Dr. Falk", haut: "#a8714b", haar: "#f1f0f6", frisur: "kurz", jacke: "#23265c", bart: true, krawatte: "#ffe45c" }
   ];
   // Farbe je Level, in CSS als --stufe benutzt
-  const FARBEN = ["#86efc5", "#86efc5", "#add6ff", "#add6ff", "#ffe45c", "#ffe45c", "#ffc085", "#ffc085", "#ffb3d9", "#ffb3d9"];
+  const FARBEN = ["#86efc5", "#86efc5", "#add6ff", "#add6ff", "#ffe45c", "#ffe45c", "#ffc085", "#ffc085", "#ffb3d9", "#ffb3d9",
+    "#ffb870", "#ffab60", "#ff9e52", "#ff9148", "#ff8640", "#ff7c3c", "#ff723c", "#ff683c", "#ff5f3e", "#ff5540"]; // Hölle
   const THEMA_LANG = spiel.themaLang || { marketing: "Marketing und Vertrieb", personal: "Personalwirtschaft" };
   const REGELN = spiel.regeln || "An jedem Tisch wartet eine Prüferfrage. Bei Level 1 hast du 30 Sekunden Zeit und bekommst 100 Punkte, bei Level 10 sind es 1.000 Punkte, aber weniger Zeit. Jede richtige Antwort in Folge macht die nächste Frage 10 % mehr wert, und der Bonus stapelt sich. Bei einem Fehler ist er weg, du wirst verwarnt und fängst wieder bei Level 1 an. Beim dritten Fehler bist du raus.";
   const DATEI = spiel.fragen || "/quizshow-fragen.json";
@@ -77,9 +85,12 @@ function starteQuizshow(ziel, version, spiel = {}) {
   stand.append(punkteText, serieText);
   const karten = el("div", "show-karten");
   karten.setAttribute("role", "img");
+  const leben = el("div", "show-leben"); // Satans Leben
+  leben.setAttribute("role", "img");
+  for (let i = 0; i < FRAGEN_SATAN; i++) leben.append(el("span"));
   for (let i = 0; i < FEHLER; i++) karten.append(el("span"));
   const pauseKnopf = knopf("show-pause", "Pause", () => pause());
-  leiste.append(stand, karten, Ton.knopf(), pauseKnopf);
+  leiste.append(stand, karten, leben, Ton.knopf(), pauseKnopf);
 
   const buehne = el("div", "show-buehne");
   const canvas = el("canvas");
@@ -88,7 +99,9 @@ function starteQuizshow(ziel, version, spiel = {}) {
   const warnung = el("span", "show-warnung"); // oben auf der Bühne, z. B. Spoiler
   const startMeldung = el("strong");
   start.append(warnung, startMeldung, el("span", "show-los", (spiel.name || "Quizshow") + " starten"));
-  buehne.append(canvas, start);
+  const ueberschrift = el("div", "show-titel"); // große Schrift auf der Bühne, z. B. „Willkommen in der Hölle“
+  ueberschrift.hidden = true;
+  buehne.append(canvas, ueberschrift, start);
 
   const tafel = el("div", "show-tafel");
   const karte = el("div", "show-frage");
@@ -211,7 +224,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
   }
 
   /* ---------- Spielstand ---------- */
-  // bereit, weg, frage, antwort, richtig, falsch, runde, ende
+  // bereit, weg, frage, antwort, richtig, falsch, runde, szene, ende
   let zustand = "bereit";
   let laeuft = false;          // false in der Pause und vor dem Start
   let uhr = 0;                 // Spielzeit in Millisekunden, steht in der Pause still
@@ -223,8 +236,23 @@ function starteQuizshow(ziel, version, spiel = {}) {
   let rest = 0;
   let gesamt = 1;
 
-  const levelVon = (t) => (t % LEVEL) + 1;
-  const runde = () => Math.floor(tisch / LEVEL);
+  /* In der Hölle zählt tisch von 0 bis 9 neu. rueck ist der Tisch im Studio, an dem es danach weitergeht. */
+  let hoelle = false;
+  let rueck = 0;
+  let amTisch = 0;             // richtige Antworten am aktuellen Tisch
+  let szene = null;            // { art, zeit }: Film ohne Frage, z. B. der Sturz oder wenn der Dämon zubeißt
+  let schuss = -9999;          // wann zuletzt ein Dämon getroffen wurde
+  let beben = 0;               // wie stark die Bühne wackelt, klingt von selbst ab
+  let staub = -9999;
+  let zoom = 1;                // kleiner als 1: die Kamera geht zurück, damit große Dämonen ins Bild passen
+  let glut = 1;                // wie stark es brennt
+  const probe = (() => { const n = Number(new URLSearchParams(location.search).get("probe")); return n >= 1 && n <= 2 * LEVEL ? Math.floor(n) : 0; })();
+  const gibtHoelle = () => typeof Hoelle !== "undefined" && fragen.some((f) => f.level > LEVEL);
+  const daemon = () => Hoelle.DAEMONEN[tisch];
+
+  const levelVon = (t) => (hoelle ? LEVEL + t + 1 : (t % LEVEL) + 1);
+  const runde = () => (hoelle ? rueck / LEVEL - 1 : Math.floor(tisch / LEVEL));
+  const noetig = (level) => (level === LEVEL ? FRAGEN_TISCH_10 : level === 2 * LEVEL ? FRAGEN_SATAN : 1);
   const faktor = () => (1 + BONUS / 100) ** serie; // Serie 3 bei 10 %: 1,1 * 1,1 * 1,1
   const wertVon = (level) => Math.round(level * PUNKTE * faktor());
   const spaeter = (ms, tun) => aufgaben.push({ zeit: uhr + ms, tun });
@@ -275,9 +303,14 @@ function starteQuizshow(ziel, version, spiel = {}) {
   async function sendeVersuch(eintrag, feld) {
     let neu = eintrag;
     try {
-      const [zeile] = await frageSupabase(SPALTEN, {
+      const schicke = (level) => frageSupabase(SPALTEN, {
         method: "POST", headers: { Prefer: "return=representation" },
-        body: JSON.stringify({ spiel: SPEICHER, name: eintrag.name, punkte: eintrag.punkte, level: eintrag.level, bonus: Number(eintrag.bonus) })
+        body: JSON.stringify({ spiel: SPEICHER, name: eintrag.name, punkte: eintrag.punkte, level, bonus: Number(eintrag.bonus) })
+      });
+      // Erlaubt die Datenbank nur Level bis 10, wird der Versuch wenigstens mit Level 10 eingetragen.
+      const [zeile] = await schicke(eintrag.level).catch((e) => {
+        if (eintrag.level > LEVEL && /23514|check constraint/i.test(String(e))) return schicke(LEVEL);
+        throw e;
       });
       await ladeOnline();
       neu = onlineListe.find((e) => e.id === zeile.id) || zeile;
@@ -336,6 +369,13 @@ function starteQuizshow(ziel, version, spiel = {}) {
   }
 
   function setzeZurueck() {
+    betreteHoelle(false);
+    box.classList.remove("film");
+    szene = null;
+    amTisch = beben = 0;
+    schuss = staub = -9999;
+    glut = 1;
+    zeigeTitel();
     tisch = 0;
     punkte = fehler = serie = besteSerie = richtige = 0;
     bestesLevel = 1;
@@ -348,7 +388,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
     zeigt = null;
     funken = [];
     weg = null;
-    spieler = { x: STEHT, phase: 0, tempo: 0, richtung: 1 };
+    spieler = { x: STEHT, phase: 0, tempo: 0, richtung: 1, hoch: 0, dreh: 0, zappelt: false, da: true };
     kamera = spieler.x + BLICK;
   }
 
@@ -375,8 +415,14 @@ function starteQuizshow(ziel, version, spiel = {}) {
     vollbild(true);
     weiter();
     Ton.spiele("start");
+    if (probe && (probe <= LEVEL || gibtHoelle())) {
+      if (probe > LEVEL) { rueck = LEVEL; betreteHoelle(true); }
+      tisch = hoelle ? probe - LEVEL - 1 : probe - 1;
+      spieler.x = tisch * ABSTAND + STEHT;
+      kamera = spieler.x + BLICK;
+    }
     if (!ruhig) spieler.x -= 170; // Auftritt von links
-    laufeZu(0);
+    laufeZu(tisch);
   }
 
   function vollbild(an) {
@@ -423,7 +469,8 @@ function starteQuizshow(ziel, version, spiel = {}) {
   // Unterwegs läuft nur der Rhythmus, beim Nachdenken kommt die Melodie dazu, am Ende wird sie drängender.
   function spieleMusik() {
     const denkt = zustand === "frage" || zustand === "antwort";
-    Ton.musik(denkt ? (zustand === "antwort" && rest <= 7 ? "knapp" : "denk") : zustand === "weg" ? "lauf" : null, levelVon(tisch));
+    if (szene) return Ton.musik(szene.musik ? "lauf" : null, levelVon(tisch), "metal");
+    Ton.musik(denkt ? (zustand === "antwort" && rest <= 7 ? "knapp" : "denk") : zustand === "weg" ? "lauf" : null, levelVon(tisch), hoelle ? "metal" : "show");
   }
 
   /* ---------- Ablauf ---------- */
@@ -433,6 +480,8 @@ function starteQuizshow(ziel, version, spiel = {}) {
     tafel.classList.remove("da");
     laune = "neutral";
     zeigt = null;
+    amTisch = 0;
+    zeigeLeiste();
     spieleMusik();
     const bis = tisch * ABSTAND + STEHT;
     const strecke = Math.abs(bis - spieler.x);
@@ -450,7 +499,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
     if (bis < spieler.x) Ton.spiele("zurueck");
     else if (level === LEVEL) Ton.spiele("wirbel");
     spieler.richtung = bis < spieler.x ? -1 : 1;
-    weg = { von: spieler.x, bis, zeit: 0, dauer: Math.min(2600, 300 + strecke * 2.5) };
+    weg = { von: spieler.x, bis, zeit: 0, dauer: Math.min(2600, 300 + strecke * (hoelle ? 2.1 : 2.5)) };
   }
 
   function stelleFrage() {
@@ -458,36 +507,39 @@ function starteQuizshow(ziel, version, spiel = {}) {
     frage = zieheFrage(level);
     gestellt.add(frage);
     bestesLevel = Math.max(bestesLevel, level);
-    const startzeit = ZEIT;
-    const anteil = 1 - (1 - ZEIT_LEVEL_10) * (level - 1) / (LEVEL - 1);
+    const imLauf = ((level - 1) % LEVEL) / (LEVEL - 1); // 0 am ersten, 1 am letzten Tisch
+    const startzeit = hoelle ? ZEIT_HOELLE[0] : ZEIT;
+    const anteil = 1 - (1 - (hoelle ? ZEIT_HOELLE[1] / ZEIT_HOELLE[0] : ZEIT_LEVEL_10)) * imLauf;
     gesamt = Math.round(Math.max(ZEIT_MINDESTENS, startzeit * anteil * ZEIT_PRO_RUNDE ** runde()));
-    if (frage.rechnen) gesamt += Math.round(RECHENZEIT * startzeit / 30);
+    if (frage.rechnen) gesamt += RECHENZEIT;
     rest = gesamt;
 
     box.style.setProperty("--stufe", FARBEN[level - 1]);
     levelText.textContent = "Level " + level;
-    wertText.textContent = zahl(wertVon(level)) + " Punkte";
-    themaText.textContent = `${PRUEFER[level - 1].name}, ${THEMA_LANG[frage.thema]}`;
+    wertText.textContent = zahl(wertVon(level)) + " Punkte" + (noetig(level) > 1 ? ` (${amTisch + 1}/${noetig(level)})` : "");
+    themaText.textContent = `${hoelle ? daemon().name + ", " + daemon().titel : PRUEFER[level - 1].name}, ${THEMA_LANG[frage.thema]}`;
     worte = fest(frage.frage).split(" ").map((w) => el("span", "", w));
     frageText.replaceChildren(...worte.flatMap((w) => [w, " "]));
     frageText.dataset.laenge = frage.frage.length <= 48 ? "kurz" : frage.frage.length <= 80 ? "mittel" : "lang";
     loesung.replaceChildren();
     antworten.replaceChildren(...mische([frage.richtig, ...frage.falsch]).map((text, i) => {
       const b = knopf("show-antwort", "", () => pruefe(b));
-      b.append(el("span", "show-buchstabe", "ABC"[i]), el("span", "", fest(text)));
+      b.append(el("span", "show-buchstabe", "ABCDEF"[i]), el("span", "", fest(text)));
       b.antwort = text;
       b.disabled = true;
       return b;
     }));
+    antworten.classList.toggle("sechs", antworten.children.length > 3);
     tafel.className = "show-tafel da liest";
     zeigeZeit();
-    ansage.textContent = `Level ${level}. ${frage.frage} ` + [...antworten.children].map((b, i) => `${"ABC"[i]}: ${b.antwort}`).join(". ");
+    ansage.textContent = `Level ${level}. ${frage.frage} ` + [...antworten.children].map((b, i) => `${"ABCDEF"[i]}: ${b.antwort}`).join(". ");
     zustand = "frage";
     Ton.spiele("frage");
     spieleMusik();
     // Der Prüfer liest vor, erst danach läuft die Zeit.
-    worte.forEach((w, i) => { if (ruhig) w.className = "da"; else spaeter(i * 75, () => { w.className = "da"; }); });
-    spaeter(worte.length * 75 + 250, fragAntwort);
+    const tempo = hoelle ? 55 : 75;
+    worte.forEach((w, i) => { if (ruhig) w.className = "da"; else spaeter(i * tempo, () => { w.className = "da"; }); });
+    spaeter(worte.length * tempo + 250, fragAntwort);
   }
 
   function fragAntwort() {
@@ -509,7 +561,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
     });
     tafel.classList.add("fertig");
     tafel.classList.toggle("daneben", !stimmt);
-    if (stimmt) richtig(); else falsch(gewaehlt);
+    if (stimmt) richtig(); else if (hoelle) gefressen(gewaehlt); else falsch(gewaehlt);
     zeigeLeiste();
   }
 
@@ -519,17 +571,149 @@ function starteQuizshow(ziel, version, spiel = {}) {
     serie++;
     richtige++;
     besteSerie = Math.max(besteSerie, serie);
-    Ton.leiser(1);
+    amTisch++;
+    const level = levelVon(tisch);
+    const fertig = amTisch >= noetig(level); // Tisch geschafft
+    Ton.leiser(hoelle ? 0.5 : 1);
     Ton.spiele("richtig", serie);
+    if (hoelle) {
+      schuss = uhr;
+      Ton.spiele("blitz");
+      spaeter(220, () => { beben = fertig ? 9 : 6; Ton.spiele(level === 2 * LEVEL ? "satanTreffer" : "daemonTod", tisch); });
+    }
     gesehen[kennung(frage)] = mal(frage) + 1;
     merke(SPEICHER + "-gesehen", gesehen);
     punkte += plus;
     laune = "froh";
     jubel = uhr;
     schwebt = { text: "+" + zahl(plus), zeit: uhr };
-    geloest.add(tisch);
+    if (fertig && level < 2 * LEVEL) geloest.add(tisch);
     ansage.textContent = `Richtig. ${zahl(plus)} Punkte.`;
-    spaeter(1050, () => (levelVon(tisch) === LEVEL ? rundeGeschafft() : laufeZu(tisch + 1)));
+    spaeter(hoelle ? 1250 : 1050, () => {
+      if (!fertig) { // gleicher Tisch, nächste Frage
+        zustand = "weg";
+        laune = "neutral";
+        tafel.classList.remove("da");
+        naechstes.replaceChildren(el("strong", "", `Noch ${noetig(level) - amTisch}`), el("span", "", hoelle ? "Satan wankt!" : "Gleicher Tisch, neue Frage"));
+        naechstes.firstChild.style.background = FARBEN[level - 1];
+        spaeter(ruhig ? 300 : 750, stelleFrage);
+      } else if (level === 2 * LEVEL) besiegeSatan();
+      else if (level === LEVEL) { if (gibtHoelle()) stuerze(); else rundeGeschafft(); }
+      else laufeZu(tisch + 1);
+    });
+  }
+
+  /* ---------- Hölle ---------- */
+  function betreteHoelle(an) {
+    hoelle = an;
+    box.classList.toggle("hoelle", an);
+  }
+  function zeigeTitel(gross, klein) {
+    ueberschrift.hidden = !gross;
+    if (!gross) return;
+    ueberschrift.replaceChildren(el("strong", "", gross), el("span", "", klein));
+    ansage.textContent = `${gross}. ${klein}`;
+  }
+  // Beginnt einen Abschnitt des Films. Solange er läuft, ist die Tafel weg und die Bühne füllt den Bildschirm.
+  function film(art, mehr) {
+    zustand = "szene";
+    szene = { art, zeit: uhr, ...mehr };
+    unten.hidden = true;
+    box.classList.add("film");
+    tafel.classList.remove("da");
+    zeigeLeiste();
+  }
+  function filmEnde(zuTisch) {
+    szene = null;
+    zeigeTitel();
+    box.classList.remove("film");
+    unten.hidden = false;
+    spieler.zappelt = false;
+    spieler.hoch = spieler.dreh = 0;
+    laufeZu(zuTisch);
+  }
+
+  // Nach dem 10. Tisch: Die Bühne bebt, unter dem Kandidaten geht ein Loch auf, und er landet in der Hölle.
+  function stuerze() {
+    rueck = (runde() + 1) * LEVEL;
+    const lande = () => {
+      betreteHoelle(true);
+      geloest.clear();
+      tisch = 0;
+      spieler.x = STEHT;
+      kamera = STEHT + BLICK;
+      spieler.dreh = 0;
+      film("landung", { von: ruhig ? 0 : 520 });
+      spaeter(ruhig ? 0 : 430, () => {
+        spieler.zappelt = false;
+        beben = 16;
+        staub = uhr;
+        szene.musik = true;
+        spieleMusik();
+        Ton.spiele("aufschlag");
+        zeigeTitel("Willkommen in der Hölle", "Jetzt gibt es 6 Antworten. Ein einziger Fehler, und du wirst gefressen.");
+      });
+      spaeter(ruhig ? 3200 : 4300, () => filmEnde(0));
+    };
+    Ton.musik(null);
+    if (ruhig) return lande();
+    laune = "neutral";
+    film("beben");
+    Ton.spiele("beben");
+    spaeter(1500, () => { film("loch"); beben = 10; Ton.spiele("riss"); });
+    spaeter(2150, () => { film("sturz"); spieler.zappelt = true; Ton.spiele("sturz"); });
+    spaeter(2850, () => { film("schacht"); box.classList.add("hoelle"); });
+    spaeter(4700, lande);
+  }
+
+  // Falsche Antwort in der Hölle: Der Dämon wird riesig und frisst den Kandidaten. Das Spiel ist vorbei.
+  function gefressen(gewaehlt) {
+    zustand = "falsch";
+    falsche.push({ ...frage, gewaehlt: gewaehlt?.antwort });
+    laune = "streng";
+    Ton.musik(null);
+    Ton.spiele(gewaehlt ? "falsch" : "zeitaus");
+    spaeter(350, () => Ton.spiele("lachen", tisch));
+    ansage.textContent = `${gewaehlt ? "Falsch" : "Zeit abgelaufen"}. Richtig ist: ${frage.richtig}. ${daemon().name} frisst dich.`;
+    spaeter(ruhig ? 1800 : 1150, () => {
+      if (ruhig) { spieler.da = false; return ende(); }
+      const F = Hoelle.FRISST;
+      film("fressen", { weit: true });
+      spieler.zappelt = true;
+      Ton.spiele("wachsen", tisch);
+      spaeter(F.stoss, () => Ton.spiele("bruell", tisch));
+      spaeter(F.schnapp, () => { spieler.da = false; beben = 15; Ton.spiele("biss"); });
+      spaeter(F.kaut, () => Ton.spiele("kauen"));
+      spaeter(F.schluckt, () => Ton.spiele("schluck"));
+      spaeter(F.ruelpst, () => Ton.spiele("ruelps"));
+      spaeter(F.fertig, () => ende());
+    });
+  }
+
+  // Satan ist besiegt: Er stürzt um, das Feuer geht aus, ein Lichtstrahl trägt den Kandidaten zurück an Tisch 1.
+  function besiegeSatan() {
+    Ton.musik(null);
+    const heim = () => {
+      betreteHoelle(false);
+      glut = 1;
+      geloest.clear();
+      tisch = rueck;
+      spieler.x = rueck * ABSTAND + STEHT;
+      kamera = spieler.x + BLICK;
+      film("heimkehr", { von: ruhig ? 0 : 420 });
+      laune = "froh";
+      Ton.spiele("jubel");
+      konfetti();
+      zeigeTitel("Du hast Satan besiegt", `Zurück im Studio. Runde ${rueck / LEVEL + 1} beginnt wieder bei Level 1, mit weniger Zeit.`);
+      spaeter(ruhig ? 3200 : 3600, () => filmEnde(rueck));
+    };
+    if (ruhig) return heim();
+    film("satansfall", { weit: true, zoom: 0.66 });
+    laune = "neutral";
+    Ton.spiele("satanTod");
+    spaeter(2350, () => { beben = 22; staub = uhr; Ton.spiele("aufschlag"); });
+    spaeter(3300, () => { szene.strahl = uhr; Ton.spiele("erloesung"); });
+    spaeter(5300, heim);
   }
 
   function falsch(gewaehlt) {
@@ -576,13 +760,20 @@ function starteQuizshow(ziel, version, spiel = {}) {
 
   function ende(abgebrochen) {
     const level = levelVon(tisch);
+    const verschlungen = hoelle && !abgebrochen;
+    szene = hoelle ? { art: verschlungen ? "satt" : "ruhe", zeit: uhr } : null;
+    box.classList.remove("film");
+    zeigeTitel();
+    schuss = -9999;
+    spieler.zappelt = false;
+    spieler.hoch = spieler.dreh = 0;
     zustand = "ende";
     aufgaben = [];
     weg = null;
     spieler.tempo = 0;
     Ton.musik(null);
     const alterRekord = hole(rekordName()) || 0;
-    const rekord = punkte > alterRekord;
+    const rekord = punkte > alterRekord && !probe;
     if (rekord) {
       merke(rekordName(), punkte);
       Ton.spiele("jubel");
@@ -598,13 +789,13 @@ function starteQuizshow(ziel, version, spiel = {}) {
       zeile.append(el("dt", "", name), el("dd", "", String(wert)));
       werte.append(zeile);
     });
-    const titel = el("h2", "", abgebrochen ? "Runde beendet" : `Raus in Level ${level}`);
+    const titel = el("h2", "", abgebrochen ? "Runde beendet" : verschlungen ? `${daemon().name} hat dich gefressen` : `Raus in Level ${level}`);
     titel.tabIndex = -1;
     const wieder = el("div", "show-knoepfe");
     wieder.append(knopf("show-haupt", "Nochmal spielen", () => neuesSpiel()), knopf("show-neben", "Einstellungen", () => { Ton.spiele("klick"); zuEinstellungen(); }));
     ergebnis.replaceChildren(titel, el("p", "show-endstand", zahl(punkte)),
-      el("p", rekord ? "show-rekord neu" : "show-rekord", rekord ? "Neuer Rekord!" : `Punkte. Dein Rekord: ${zahl(Math.max(alterRekord, punkte))}`), werte, wieder);
-    const versuch = punkte ? trageEin() : null;
+      el("p", rekord ? "show-rekord neu" : "show-rekord", rekord ? "Neuer Rekord!" : probe ? "Punkte. Proberunde, zählt nicht fürs Scoreboard." : `Punkte. Dein Rekord: ${zahl(Math.max(alterRekord, punkte))}`), werte, wieder);
+    const versuch = punkte && !probe ? trageEin() : null;
     let feld = baueScoreboard(versuch);
     if (online && versuch) {
       feld = el("section", "show-board");
@@ -639,7 +830,10 @@ function starteQuizshow(ziel, version, spiel = {}) {
       punkteText.textContent = zahl(punkte) + " Punkte";
       serieText.textContent = serie ? `Serie ${serie}, +${prozent((faktor() - 1) * 100)} Bonus` : "Noch keine Serie";
     }
-    karten.hidden = zustand === "bereit";
+    karten.hidden = zustand === "bereit" || hoelle;
+    leben.hidden = !hoelle || tisch !== LEVEL - 1 || zustand === "ende" || zustand === "szene";
+    [...leben.children].forEach((k, i) => { k.className = i < FRAGEN_SATAN - amTisch ? "" : "aus"; });
+    leben.setAttribute("aria-label", `Satan hat noch ${FRAGEN_SATAN - amTisch} von ${FRAGEN_SATAN} Leben`);
     [...karten.children].forEach((k, i) => { k.className = i >= fehler ? "" : i === FEHLER - 1 ? "rot" : "gelb"; });
     karten.setAttribute("aria-label", `${fehler} von ${FEHLER} Verwarnungen`);
     pauseKnopf.hidden = zustand === "bereit" || zustand === "ende";
@@ -688,14 +882,24 @@ function starteQuizshow(ziel, version, spiel = {}) {
       if (Math.floor(spieler.phase / Math.PI) !== beine) Ton.spiele("schritt");
       spieler.tempo = Math.min(1, schritt / Math.max(dt, 1) / 0.22);
       spieler.x = x;
+      if (hoelle && !ruhig) { // Sprung über die Lava zwischen zwei Tischen
+        const d = Math.abs(((x - GRUBE) % ABSTAND + ABSTAND * 1.5) % ABSTAND - ABSTAND / 2);
+        if (d < 66 && !spieler.hoch) Ton.spiele("sprung");
+        spieler.hoch = d < 66 ? 50 * (1 - (d / 66) ** 2) : 0;
+      }
       if (t === 1) {
         weg = null;
-        spieler.tempo = 0;
+        spieler.tempo = spieler.hoch = 0;
         spieler.richtung = 1;
         stelleFrage();
       }
     }
-    kamera += (spieler.x + (spieler.richtung > 0 ? BLICK : -30) - kamera) * (1 - Math.exp(-dt / 75));
+    kamera += (spieler.x + (spieler.richtung > 0 ? BLICK + (szene?.zoom ? 95 : 0) : -30) - kamera) * (1 - Math.exp(-dt / 75));
+
+    beben = beben > 0.2 ? beben * Math.exp(-dt / 260) : 0;
+    if (szene) spieleSzene(dt);
+    const zoomZiel = szene?.weit ? Math.min(zoomWeit, szene.zoom || 1) : 1;
+    if (Math.abs(zoom - zoomZiel) > 0.002) { zoom += (zoomZiel - zoom) * (1 - Math.exp(-dt / 180)); stelleSicht(); }
 
     if (zustand === "antwort") {
       rest -= dt / 1000;
@@ -705,6 +909,20 @@ function starteQuizshow(ziel, version, spiel = {}) {
     // Beim Nachdenken reicht jedes zweite Bild, das spart Akku.
     if (zustand !== "antwort" || ++bildNr % 2) male();
     requestAnimationFrame(takt);
+  }
+
+  const GRUBE = 150;     // so weit rechts vom Tisch liegt in der Hölle das Lavaloch
+  function spieleSzene(dt) {
+    const t = uhr - szene.zeit;
+    if (szene.art === "beben") { beben = Math.max(beben, 1 + t / 260); spieler.phase = 0; }
+    if (szene.art === "sturz") { spieler.hoch = -(Math.max(0, t - 260) ** 2) * 0.0014; spieler.dreh = Math.max(0, t - 260) * 0.0012; }
+    if (szene.art === "schacht") { spieler.hoch = 0; spieler.dreh = Math.sin(uhr / 260) * 0.7; }
+    if (szene.art === "landung") spieler.hoch = szene.von * Math.max(0, 1 - (t / 430) ** 2);
+    if (szene.art === "heimkehr") spieler.hoch = szene.von * Math.max(0, 1 - t / 900) ** 1.6;
+    if (szene.art === "satansfall") {
+      glut = Math.max(0.12, 1 - Math.max(0, t - 1200) / 1500);
+      if (szene.strahl) { const u = uhr - szene.strahl; spieler.hoch = Math.max(0, u - 350) ** 2 * 0.00026; spieler.zappelt = false; laune = "froh"; }
+    }
   }
 
   function konfetti() {
@@ -818,7 +1036,34 @@ function starteQuizshow(ziel, version, spiel = {}) {
 
   const blinzelt = (nr) => !ruhig && (uhr + nr * 1370) % 4100 < 130;
 
+  // Tisch mit Dämon: redet beim Vorlesen, wird vom Blitz getroffen und zerfällt, Satan steckt mehr weg.
+  const KOERPER_MITTE = { x: STEHT, y: BODEN - 38 }; // da beißt der Riese zu
+  function maleDaemonTisch(nr) {
+    const dran = nr === tisch;
+    const t = uhr - schuss - 220; // Zeit seit dem Treffer
+    const satan = nr === LEVEL - 1;
+    const getroffen = dran && t > 0 && t < 900;
+    const o = {
+      auf: dran && zustand === "frage" && !ruhig ? 0.12 + 0.5 * Math.abs(Math.sin(uhr / 88) * Math.sin(uhr / 37)) : dran && laune === "streng" ? 0.55 + 0.3 * Math.sin(uhr / 70) : getroffen ? 0.7 : 0,
+      blick: Math.max(-1, Math.min(1, (spieler.x - nr * ABSTAND) / 90)),
+      wut: satan ? amTisch / FRAGEN_SATAN : dran && laune === "streng" ? 1 : 0.2,
+      zu: blinzelt(nr)
+    };
+    const fort = geloest.has(nr) ? (dran ? Math.max(0, Math.min(1, t / 850)) : 1) : 0;
+    s.save();
+    s.translate(nr * ABSTAND, 0);
+    Hoelle.maleTisch(s, ruhig ? 0 : uhr, nr, levelVon(nr), {
+      o, weg: fort, BODEN,
+      blitz: getroffen ? Math.max(0, 1 - t / 260) : 0,
+      rueck: getroffen && satan ? Math.sin(t / 38) * 7 * (1 - t / 900) : 0,
+      statt: dran && szene?.art === "fressen" ? () => Hoelle.maleRiese(s, uhr, nr, uhr - szene.zeit, KOERPER_MITTE, "koerper") : undefined,
+      ohne: dran && szene && (szene.art === "fressen" || szene.art === "satansfall")
+    });
+    s.restore();
+  }
+
   function maleTisch(nr) {
+    if (hoelle) return maleDaemonTisch(nr);
     const level = levelVon(nr);
     const p = PRUEFER[level - 1];
     const farbe = FARBEN[level - 1];
@@ -905,12 +1150,18 @@ function starteQuizshow(ziel, version, spiel = {}) {
   }
 
   function maleKandidat(p) {
-    const { x, phase, tempo, richtung } = spieler;
+    if (!spieler.da) return;
+    const { hoch: flug, dreh, zappelt } = spieler;
+    const x = spieler.x + (zappelt && !flug ? Math.sin(uhr / 21) * 1.8 : 0);
+    const richtung = spieler.richtung;
+    const tempo = zappelt ? 0.8 : flug ? 0.9 : spieler.tempo;
+    const phase = zappelt ? uhr / 70 : spieler.phase;
     const huepft = laune === "froh" && !ruhig ? Math.abs(Math.sin((uhr - jubel) / 130)) * 13 * Math.max(0, 1 - (uhr - jubel) / 800) : 0;
     const wippt = Math.abs(Math.sin(phase)) * 3.5 * tempo;
-    oval(x, BODEN + 25, 26 - huepft * 0.6, 5.5, "rgba(8, 9, 28, 0.55)");
+    if (flug >= 0 && !(szene && szene.art === "schacht")) oval(x, BODEN + 25, Math.max(4, 26 - (huepft + flug * 0.4) * 0.6), 5.5, "rgba(8, 9, 28, 0.55)");
     s.save();
-    s.translate(x, BODEN + 24 - huepft - wippt);
+    s.translate(x, BODEN + 24 - huepft - wippt - flug);
+    if (dreh) { s.translate(0, -66); s.rotate(dreh); s.translate(0, 66); }
     s.scale(richtung, 1);
     s.rotate(0.05 * tempo);
 
@@ -924,11 +1175,12 @@ function starteQuizshow(ziel, version, spiel = {}) {
       oval(fx + 3.5 + seite * (1 - tempo), fy - 1.5, 8.5, 4.5, p.schuhe || "#ffffff");
     };
     const arm = (versatz, farbe) => {
-      const hoch = laune === "froh" && huepft > 0 && !tempo;
+      const hoch = zappelt || (laune === "froh" && huepft > 0 && !tempo);
       if (p.fluegel && !hoch) return versatz ? undefined : p.fluegel(PINSEL, Math.sin(phase * 2) * tempo);
       const w = Math.sin(phase + versatz) * 0.75 * tempo;
       const seite = versatz ? 14 : -14;
       const sx = seite * (1 - tempo * 0.7), sy = -80;
+      if (zappelt) { const u = Math.sin(uhr / 60 + versatz) * 7; strich(farbe, 9.5, sx, sy, sx + seite * 0.9 + u, sy - 12, sx + seite * 1.2 - u, sy - 30); oval(sx + seite * 1.2 - u, sy - 31, 5, 5, p.haut); return; }
       const ex = hoch ? sx + seite * 0.9 : sx + Math.sin(w) * 16 + seite * 0.25 * (1 - tempo), ey = hoch ? sy - 10 : sy + Math.cos(w) * 16;
       const hx = hoch ? ex + seite * 0.2 : ex + Math.sin(w + 0.7 * tempo) * 15, hy = hoch ? ey - 17 : ey + Math.cos(w + 0.7 * tempo) * 15;
       strich(farbe, 9.5, sx, sy, ex, ey, hx, hy);
@@ -944,9 +1196,70 @@ function starteQuizshow(ziel, version, spiel = {}) {
     if (p.koerper) p.koerper(PINSEL); else kasten(-17, -90, 34, 53, 13, p.jacke);
     arm(0, dunkler(p.jacke, 0.08));
     s.translate(1, -109);
-    if (laune === "streng" && !tempo) { s.translate(-2, 3); s.rotate(0.14); }
-    maleGesicht(p, 1, 0, laune === "streng" ? "traurig" : laune, blinzelt(20));
+    if (laune === "streng" && !tempo && !zappelt) { s.translate(-2, 3); s.rotate(0.14); }
+    maleGesicht(p, 1, zappelt ? 0.9 : 0, zappelt || laune === "streng" ? "traurig" : laune, !zappelt && blinzelt(20));
     s.restore();
+  }
+
+  // Punkte, die nach einer richtigen Antwort aufsteigen
+  function malePunkte() {
+    const t = schwebt ? (uhr - schwebt.zeit) / 1300 : 1;
+    if (t >= 1) return;
+    s.globalAlpha = Math.min(1, (1 - t) * 2.5);
+    s.font = '800 25px "Funnel Display", system-ui, sans-serif';
+    s.textAlign = "center";
+    s.lineWidth = 6;
+    s.strokeStyle = NACHT;
+    s.fillStyle = "#ffe45c";
+    const y = 96 - (ruhig ? 0 : t * 34);
+    s.strokeText(schwebt.text, spieler.x + 6, y);
+    s.fillText(schwebt.text, spieler.x + 6, y);
+    s.globalAlpha = 1;
+  }
+
+  // Die ganze Szene in der Hölle, gezeichnet mit hoelle.js
+  function maleHoelle() {
+    const zeit = ruhig ? 0 : uhr;
+    const welt = { breite, oben: oben - 14, unten: HOCH + rand + 14, BODEN, kamera, glut, ruhig };
+    Hoelle.maleHintergrund(s, zeit, welt);
+    s.save();
+    s.translate(breite / 2 - kamera, 0);
+    const von = Math.max(0, Math.floor((kamera - breite / 2 - 130) / ABSTAND));
+    const bis = Math.min(LEVEL - 1, Math.ceil((kamera + breite / 2 + 130) / ABSTAND));
+    for (let nr = von; nr <= bis; nr++) {
+      if (nr < LEVEL - 1) Hoelle.maleGrube(s, zeit, nr * ABSTAND + GRUBE, BODEN + 25);
+      maleTisch(nr);
+    }
+    const art = szene?.art, t = szene ? uhr - szene.zeit : 0;
+    const x = tisch * ABSTAND;
+    if (art === "satansfall") {
+      s.save(); s.translate(x, 0); Hoelle.maleSatansFall(s, zeit, t < 1500 ? t / 1500 : 1 + (t - 1500) / 850); s.restore();
+      if (szene.strahl) { // Lichtstrahl von oben
+        const a = Math.min(1, (uhr - szene.strahl) / 350);
+        const licht = s.createLinearGradient(spieler.x - 60, 0, spieler.x + 60, 0);
+        licht.addColorStop(0, "rgba(255, 255, 255, 0)"); licht.addColorStop(0.5, `rgba(255, 252, 225, ${0.9 * a})`); licht.addColorStop(1, "rgba(255, 255, 255, 0)");
+        s.fillStyle = licht;
+        s.fillRect(spieler.x - 60, oben - 20, 120, BODEN + 40 - oben);
+      }
+    }
+    maleKandidat(FIGUREN[wahl.figur]);
+    const wirft = (uhr - schuss) / 220;
+    if (wirft >= 0 && wirft < 1) Hoelle.maleBlitz(s, zeit, spieler.x + 20, 160, x, 170 - 62 * daemon().groesse, wirft);
+    if (art === "fressen" || art === "satt") {
+      s.save(); s.translate(x, 0);
+      if (art === "fressen") Hoelle.maleRiese(s, uhr, tisch, t, KOERPER_MITTE, "kopf");
+      s.restore();
+    }
+    const st = (uhr - staub) / 700;
+    if (st >= 0 && st < 1) { // Staub nach einem Aufprall
+      s.globalAlpha = 1 - st;
+      const sx = art === "satansfall" ? x + 130 : spieler.x;
+      for (let i = 0; i < 9; i++) oval(sx + (i - 4) * (16 + st * 22), BODEN + 24 - Math.sin(st * 2.6) * (10 + (i % 3) * 8), 13 + st * 12, 9 + st * 8, i % 2 ? "#6d3a34" : "#8c4f42");
+      s.globalAlpha = 1;
+    }
+    malePunkte();
+    s.restore();
+    Hoelle.maleVorne(s, zeit, { ...welt, tobt: art === "landung" || art === "fressen" || laune === "streng" ? 1 : 0 });
   }
 
   function male() {
@@ -954,7 +1267,22 @@ function starteQuizshow(ziel, version, spiel = {}) {
     const g = canvas.width / breite;
     s = stift;
     s.lineCap = s.lineJoin = "round";
-    s.setTransform(g, 0, 0, g, 0, canvas.height - (HOCH + rand) * g);
+    const wackel = ruhig ? 0 : beben;
+    if (wackel) { // sonst bleiben an den Rändern Reste vom letzten Bild stehen
+      s.setTransform(1, 0, 0, 1, 0, 0);
+      s.fillStyle = hoelle ? "#1d0508" : "#101231";
+      s.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    s.setTransform(g, 0, 0, g, Math.sin(uhr / 17) * wackel * g * 0.5, canvas.height - (HOCH + rand) * g + Math.sin(uhr / 13) * wackel * g * 0.4);
+    if (szene?.art === "schacht") {
+      Hoelle.maleSchacht(s, uhr, { breite, oben: oben - 20, unten: HOCH + rand + 20, t: Math.min(1, (uhr - szene.zeit) / 1850) });
+      s.save();
+      s.translate(breite / 2 - spieler.x, (oben + HOCH) / 2 - BODEN + 42 + Math.sin(uhr / 190) * 8);
+      maleKandidat(FIGUREN[wahl.figur]);
+      s.restore();
+      return;
+    }
+    if (hoelle) return maleHoelle();
 
     // Wand und Boden
     const wand = s.createLinearGradient(0, oben, 0, BODEN);
@@ -997,23 +1325,22 @@ function starteQuizshow(ziel, version, spiel = {}) {
     const von = Math.max(0, Math.floor((kamera - breite / 2 - 90) / ABSTAND));
     const bis = Math.ceil((kamera + breite / 2 + 90) / ABSTAND);
     for (let nr = von; nr <= bis; nr++) if (Math.abs(nr * ABSTAND - kamera) < breite / 2 + 90) maleTisch(nr);
-    maleKandidat(FIGUREN[wahl.figur]);
-
-    if (schwebt) {
-      const t = (uhr - schwebt.zeit) / 1300;
-      if (t < 1) {
-        s.globalAlpha = Math.min(1, (1 - t) * 2.5);
-        s.font = '800 25px "Funnel Display", system-ui, sans-serif';
-        s.textAlign = "center";
-        s.lineWidth = 6;
-        s.strokeStyle = NACHT;
-        s.fillStyle = "#ffe45c";
-        const y = 96 - (ruhig ? 0 : t * 34);
-        s.strokeText(schwebt.text, spieler.x + 6, y);
-        s.fillText(schwebt.text, spieler.x + 6, y);
-        s.globalAlpha = 1;
-      }
+    const film10 = szene && ["beben", "loch", "sturz"].includes(szene.art) ? szene.art : null;
+    if (film10) {
+      const t = uhr - szene.zeit;
+      Hoelle.maleRisse(s, spieler.x, BODEN + 25, film10 === "beben" ? Math.min(1, t / 1400) : 1);
+      if (film10 !== "beben") Hoelle.maleLoch(s, uhr, spieler.x, BODEN + 25, film10 === "loch" ? Math.min(1, t / 380) : 1);
     }
+    s.save();
+    if (film10 === "sturz") { // hinter der vorderen Kante des Lochs verschwinden
+      s.beginPath();
+      s.rect(spieler.x - 200, oben - 50, 400, BODEN + 25 - oben + 50);
+      s.ellipse(spieler.x, BODEN + 25, 42, 12, 0, 0, Math.PI);
+      s.clip();
+    }
+    maleKandidat(FIGUREN[wahl.figur]);
+    s.restore();
+    malePunkte();
     s.restore();
 
     // Publikum im Vordergrund
@@ -1039,6 +1366,19 @@ function starteQuizshow(ziel, version, spiel = {}) {
     });
   }
 
+  let zoomWeit = 1;      // so weit muss die Kamera zurück, damit ein Riese ins Bild passt
+  function stelleSicht() {
+    const b = buehne.clientWidth, h = buehne.clientHeight, spielt = box.classList.contains("spielt");
+    const nah = spielt ? Math.min(h / HOCH, b / 390) : Math.min((h - 48) / HOCH, b / 390);
+    zoomWeit = Math.min(1, h / 500 / nah);
+    const einheit = nah * zoom; // Pixel pro Bühneneinheit
+    rand = spielt ? 0 : 48 / einheit;
+    breite = b / einheit;
+    oben = HOCH + rand - h / einheit;
+    zeigerUnter = Math.round((-STEHT - BLICK) * nah) + "px"; // die Sprechblase zeigt auf den Prüfer
+  }
+  let zeigerUnter = "60px";
+
   function passeGroesseAn() {
     const b = buehne.clientWidth, h = buehne.clientHeight;
     if (!b || !h) return;
@@ -1046,13 +1386,8 @@ function starteQuizshow(ziel, version, spiel = {}) {
     const dichte = Math.min(window.devicePixelRatio || 1, 2);
     if (canvas.width !== Math.round(b * dichte)) canvas.width = Math.round(b * dichte);
     if (canvas.height !== Math.round(h * dichte)) canvas.height = Math.round(h * dichte);
-    // einheit: Pixel pro Bühneneinheit
-    const einheit = box.classList.contains("spielt") ? Math.min(h / HOCH, b / 390) : Math.min((h - 48) / HOCH, b / 390);
-    rand = box.classList.contains("spielt") ? 0 : 48 / einheit;
-    breite = b / einheit;
-    oben = HOCH + rand - h / einheit;
-    const zeiger = Math.round((-STEHT - BLICK) * einheit) + "px"; // die Sprechblase zeigt auf den Prüfer
-    if (box.style.getPropertyValue("--zeiger") !== zeiger) box.style.setProperty("--zeiger", zeiger);
+    stelleSicht();
+    if (box.style.getPropertyValue("--zeiger") !== zeigerUnter) box.style.setProperty("--zeiger", zeigerUnter);
     male();
   }
 
@@ -1080,10 +1415,10 @@ function starteQuizshow(ziel, version, spiel = {}) {
   window.addEventListener("keydown", (e) => {
     box.classList.add("tasten"); // zeigt den Rahmen um den ausgewählten Knopf
     if (!box.classList.contains("spielt") || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-    const nr = { 1: 0, 2: 1, 3: 2, a: 0, b: 1, c: 2 }[e.key.toLowerCase()];
+    const nr = { 1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, a: 0, b: 1, c: 2, d: 3, e: 4, f: 5 }[e.key.toLowerCase()];
     if (e.key === "Escape") {
       if (halt.hidden) pause(); else weiter();
-    } else if (nr !== undefined && laeuft && zustand === "antwort") {
+    } else if (nr !== undefined && laeuft && zustand === "antwort" && antworten.children[nr]) {
       pruefe(antworten.children[nr]);
     }
   });

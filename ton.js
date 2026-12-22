@@ -23,7 +23,7 @@ const Ton = (() => {
       ausgang.connect(kontext.destination);
       senke = ausgang;
       musikWeg = kontext.createGain();
-      musikWeg.gain.value = modus ? MUSIK : 0; // Ton erst mitten in der Runde eingeschaltet
+      musikWeg.gain.value = modus ? stil.laut : 0; // Ton erst mitten in der Runde eingeschaltet
       musikWeg.connect(ausgang);
       rausch = kontext.createBuffer(1, kontext.sampleRate, kontext.sampleRate);
       const daten = rausch.getChannelData(0);
@@ -135,10 +135,13 @@ const Ton = (() => {
   // Takt 5 bis 8: [Schritt im Takt, Halbton]
   const MELODIE = [[[0, 7], [6, 8], [8, 7]], [[0, 3], [6, 5], [8, 0]], [[0, 5], [6, 7], [8, 8]], [[0, 7], [8, 11]]];
   const LAUFMUSTER = [0, 1, 2, 1, 3, 1, 2, 1];
-  const SCHRITT = 60 / 104 / 4; // Sechzehntel bei 104 Schlägen pro Minute
   let modus = null;             // null, "lauf" (zum nächsten Tisch), "denk" (Zeit läuft), "knapp" (letzte Sekunden)
   let stufe = 1;                // Level 1 bis 10: Die Musik wird höher und dichter
   let schrittNr = 0, naechster = 0, musikUhr = null;
+  const SCHRITT = 60 / 104 / 4; // Sechzehntel bei 104 Schlägen pro Minute
+  // Musikstile. Weitere kommen über Ton.erweitere() dazu, siehe hoelle-ton.js.
+  const STILE = { show: { schritt: SCHRITT, laut: MUSIK, spiele: spieleSchritt } };
+  let stil = STILE.show;
 
   function spieleSchritt(nr, ab) {
     const takt = Math.floor(nr / 16) % 8;
@@ -172,20 +175,22 @@ const Ton = (() => {
     senke = musikWeg;
     try {
       while (naechster < jetzt + 0.22) {
-        spieleSchritt(schrittNr++, naechster - jetzt);
-        naechster += SCHRITT;
+        stil.spiele(schrittNr++, naechster - jetzt, modus, stufe);
+        naechster += stil.schritt;
       }
     } finally { senke = ausgang; }
   }
 
   // Ton.musik("denk", 3) spielt weiter oder startet, Ton.musik(null) hört sofort auf.
-  function musik(neu, level) {
+  function musik(neu, level, name = "show") {
     if (level) stufe = level;
-    if (neu === modus) return;
-    const start = !modus;
+    const neuerStil = STILE[name] || STILE.show;
+    if (neu === modus && (!neu || neuerStil === stil)) return;
+    const start = !modus || (neu && neuerStil !== stil);
+    if (neu) stil = neuerStil;
     modus = neu;
     if (start) schrittNr = 0;
-    blende(neu ? MUSIK : 0, neu ? 0.25 : 0.05);
+    blende(neu ? stil.laut : 0, neu ? (start && stil.sofort ? 0.01 : 0.25) : 0.05);
     clearInterval(musikUhr);
     if (neu) { musikUhr = setInterval(spieleVoraus, 50); spieleVoraus(); }
   }
@@ -197,8 +202,8 @@ const Ton = (() => {
   // Musik kurz zurücknehmen, damit ein Effekt gut zu hören ist
   function leiser(sekunden) {
     if (!modus || !kontext) return;
-    blende(MUSIK * 0.3, 0.03);
-    musikWeg.gain.setTargetAtTime(MUSIK, kontext.currentTime + sekunden, 0.25);
+    blende(stil.laut * 0.3, 0.03);
+    musikWeg.gain.setTargetAtTime(stil.laut, kontext.currentTime + sekunden, 0.25);
   }
 
   const BILD = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>';
@@ -221,5 +226,11 @@ const Ton = (() => {
     zeigeKnopf(b);
     return b;
   }
-  return { spiele, musik, leiser, knopf, wecke };
+  // Für weitere Klänge und Musikstile, siehe hoelle-ton.js. bau bekommt die Werkzeuge von hier.
+  function erweitere(bau) {
+    const mehr = bau({ note, geraeusch, glocke, applaus, hoeher, get kontext() { return kontext; }, get senke() { return senke; } });
+    Object.assign(KLAENGE, mehr.klaenge);
+    Object.assign(STILE, mehr.stile);
+  }
+  return { spiele, musik, leiser, knopf, wecke, erweitere };
 })();
