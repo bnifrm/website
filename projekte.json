@@ -33,6 +33,26 @@
     ]
   },
   {
+    "id": "pruefungstrainer",
+    "titel": "Prüfungstrainer Fachgespräch",
+    "beschreibung": "Lernseite für die mündliche Prüfung der Kaufleute für Büromanagement, für alle frei nutzbar.",
+    "technik": [
+      "JavaScript",
+      "Claude"
+    ],
+    "eintraege": [
+      {
+        "datum": "2026-12-22",
+        "titel": "v1.0 – Trainer ist online",
+        "tag": "Release",
+        "notizen": "22 Kapitel zu Marketing und Vertrieb und Personalwirtschaft mit 90 Aufgaben.\nQuiz, Karteikarten, Rechentrainer und 10 Fallaufgaben mit Probeprüfung.\nPDF-Export mit allen Antworten zur Korrektur durch eine KI.",
+        "link": "https://bueni.info/lernen.html",
+        "linktext": "Trainer öffnen",
+        "dateien": []
+      }
+    ]
+  },
+  {
     "id": "ki-agent",
     "titel": "Eigener KI-Agent",
     "beschreibung": "In Planung: ein KI-Agent, der selbstständig an meinen Projekten mitarbeiten soll.",

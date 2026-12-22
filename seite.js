@@ -2,14 +2,15 @@
    Name und Menü hier ändern, dann gilt es überall. */
 // Nach Änderungen an seite.js, style.css oder snake.js hochzählen, auch das ?v=... in den
 // HTML-Dateien. Sonst zeigen Geräte bis zu 10 Minuten lang noch die alte Version.
-const VERSION = "5";
+const VERSION = "6";
 
 const SEITE = {
   name: "bueni.info",
   menue: [
     { text: "Start", ziel: "/index.html" },
     { text: "Projekte", ziel: "/index.html#projekte" },
-    { text: "Lebenslauf", ziel: "/lebenslauf.html" }
+    { text: "Lebenslauf", ziel: "/lebenslauf.html" },
+    { text: "Lernen", ziel: "/lernen.html" }
   ],
   fuss: [
     { text: "Impressum", ziel: "/impressum.html" },
