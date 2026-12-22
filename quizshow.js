@@ -7,6 +7,9 @@
    Ausprobieren ohne Eintrag ins Scoreboard: /spiele.html?spiel=quizshow&probe=10 (Zahl von 1 bis 20 = Start-Level).
    Testlauf mitten im Spiel: Im Pausenmenü liegt jedes Mal woanders ein roter Punkt. 3-mal innerhalb von 5 Sekunden
    antippen, dann blinken bis zum Ende der Runde die richtigen Antworten, und nichts wird gespeichert.
+   Begegnungen: Unterwegs kommt einem manchmal ein Prüfer von weiter hinten entgegen und bietet eine Abkürzung zu seinem Tisch an,
+   aber nur, wenn man in dieser Sitzung (bis der Tab zugeht) in einer früheren Runde schon bei ihm war. Regeln: TREFFEN_...
+   Ausprobieren: &probe=3&treffen anhängen, dann kommt nach jeder Frage jemand, auch ein Unbekannter.
    Tasten: 1 bis 6 oder A bis F zum Antworten, Escape für Pause.
    Andere Quizspiele nutzen dieselbe Show und geben in "spiel" nur an, was anders ist, siehe gta-quiz.js. */
 function starteQuizshow(ziel, version, spiel = {}) {
@@ -22,18 +25,14 @@ function starteQuizshow(ziel, version, spiel = {}) {
   const RECHENZEIT = 20;        // Sekunden extra bei Rechenfragen
   const FRAGEN_TISCH_10 = 1;    // so viele richtige Antworten am 10. Tisch öffnen das Loch zur Hölle
   const FRAGEN_SATAN = 5;       // so viele richtige Antworten besiegen Satan
+  const TREFFEN_CHANCE = 0.1;   // so oft kommt einem unterwegs ein Prüfer entgegen: 0.1 = 10 %
+  const TREFFEN_AB = 3;         // frühestens nach der 3. Frage der Runde
+  const TREFFEN_SPRUNG = 3;     // so viele Tische überspringt man dabei mindestens
   const ZEIT_HOELLE = [40, 30]; // Sekunden bei Level 11 und bei Level 20, es sind ja 6 Antworten zu lesen
 
   /* ---------- Auswahl vor dem Start: der erste Wert steht links ---------- */
   const THEMEN = spiel.themen || [["beide", "Beide"], ["marketing", "Marketing"], ["personal", "Personal"]];
-  const FIGUREN = spiel.figuren || {
-    alex: { name: "Alex", haut: "#f2c9a4", haar: "#6b4327", frisur: "kurz", jacke: "#ffe45c" },
-    mika: { name: "Mika", haut: "#8d5b3e", haar: "#2a1d22", frisur: "locken", jacke: "#86efc5" },
-    robin: { name: "Robin", haut: "#f7d9bf", haar: "#e0a83e", frisur: "bob", jacke: "#ff9ccf" },
-    sam: { name: "Sam", haut: "#c98f63", haar: "#2c2230", frisur: "scheitel", jacke: "#ffffff" },
-    kim: { name: "Kim", haut: "#f0cba3", haar: "#23202f", frisur: "pony", jacke: "#ff9a62", brille: true },
-    toni: { name: "Toni", haut: "#e9bb93", haar: "#a33b2a", frisur: "dutt", jacke: "#add6ff" }
-  };
+  const FIGUREN = Object.values(spiel.figuren || KANDIDATEN); // 40 Kandidaten, siehe figuren.js
   const PRUEFER = [
     { name: "Frau Linde", haut: "#f3cda9", haar: "#9aa0c0", frisur: "dutt", jacke: "#5b3fd1", brille: true },
     { name: "Herr Kaya", haut: "#dba57c", haar: "#2b2333", frisur: "kurz", jacke: "#e8476f", bart: true },
@@ -50,7 +49,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
   const FARBEN = ["#86efc5", "#86efc5", "#add6ff", "#add6ff", "#ffe45c", "#ffe45c", "#ffc085", "#ffc085", "#ffb3d9", "#ffb3d9",
     "#ffb870", "#ffab60", "#ff9e52", "#ff9148", "#ff8640", "#ff7c3c", "#ff723c", "#ff683c", "#ff5f3e", "#ff5540"]; // Hölle
   const THEMA_LANG = spiel.themaLang || { marketing: "Marketing und Vertrieb", personal: "Personalwirtschaft" };
-  const REGELN = spiel.regeln || "An jedem Tisch wartet eine Prüferfrage. Bei Level 1 hast du 30 Sekunden Zeit und bekommst 100 Punkte, bei Level 10 sind es 1.000 Punkte, aber weniger Zeit. Jede richtige Antwort in Folge macht die nächste Frage 10 % mehr wert, und der Bonus stapelt sich. Bei einem Fehler ist er weg, du wirst verwarnt und fängst wieder bei Level 1 an. Beim dritten Fehler bist du raus.";
+  const REGELN = spiel.regeln || "An jedem Tisch wartet eine Prüferfrage. Bei Level 1 hast du 30 Sekunden Zeit und bekommst 100 Punkte, bei Level 10 sind es 1.000 Punkte, aber weniger Zeit. Jede richtige Antwort in Folge macht die nächste Frage 10 % mehr wert, und der Bonus stapelt sich. Bei einem Fehler ist er weg, du wirst verwarnt und fängst wieder bei Level 1 an. Beim dritten Fehler bist du raus. Wen du schon aus einer früheren Runde kennst, der kommt dir manchmal entgegen und bietet dir eine Abkürzung an.";
   const DATEI = spiel.fragen || "/quizshow-fragen.json";
   const SPEICHER = spiel.speicher || "quizshow"; // jedes Spiel merkt sich eigene Rekorde und Einstellungen
 
@@ -123,8 +122,10 @@ function starteQuizshow(ziel, version, spiel = {}) {
   tafel.append(karte, antworten, loesung);
   const naechstes = el("div", "show-naechstes"); // steht da, während du läufst
   naechstes.setAttribute("aria-hidden", "true");
+  const treffen = el("div", "show-treffen"); // Angebot eines Prüfers, der einem entgegenkommt
+  treffen.hidden = true;
   const unten = el("div", "show-unten");
-  unten.append(tafel, naechstes);
+  unten.append(tafel, treffen, naechstes);
 
   const ergebnis = el("div", "show-ende");
   const halt = el("div", "show-halt");
@@ -151,10 +152,23 @@ function starteQuizshow(ziel, version, spiel = {}) {
   ziel.append(box);
 
   /* ---------- Einstellungen ---------- */
-  const wahl = { thema: "beide", figur: Object.keys(FIGUREN)[0] };
+  const wahl = { thema: "beide" };
   const alt = hole(SPEICHER + "-wahl") || {};
   if (THEMEN.some(([w]) => w === alt.thema)) wahl.thema = alt.thema;
-  if (FIGUREN[alt.figur]) wahl.figur = alt.figur;
+
+  // Der Kandidat wird vor jeder Runde ausgelost. Wer gerade erst dran war, setzt erst mal aus.
+  const PAUSIERT = Math.min(12, Math.floor(FIGUREN.length / 2));
+  let figur = null;
+  let figurNeu = false; // schon ausgelost, aber noch nicht gespielt
+  function loseFigur() {
+    const alt = hole(SPEICHER + "-figuren");
+    const zuletzt = Array.isArray(alt) ? alt.slice(0, PAUSIERT) : [];
+    const topf = FIGUREN.filter((f) => !zuletzt.includes(f.name));
+    figur = topf[Math.floor(Math.random() * topf.length)];
+    merke(SPEICHER + "-figuren", [figur.name, ...zuletzt]);
+    figurNeu = true;
+  }
+  loseFigur();
 
   // Der Name gilt für alle Quizspiele.
   const name = el("input");
@@ -182,8 +196,8 @@ function starteQuizshow(ziel, version, spiel = {}) {
   }
   name.addEventListener("keydown", (e) => { if (e.key === "Enter") name.blur(); });
 
-  function gruppe(titel, schluessel, werte, bild) {
-    const g = el("div", "show-gruppe" + (bild ? " mit-figur" : ""));
+  function gruppe(titel, schluessel, werte) {
+    const g = el("div", "show-gruppe");
     g.setAttribute("role", "group");
     g.setAttribute("aria-label", titel);
     const reihe = el("div", "show-reihe");
@@ -196,7 +210,6 @@ function starteQuizshow(ziel, version, spiel = {}) {
         zeigeLeiste();
         male();
       });
-      if (bild) b.append(bild(wert));
       b.append(el("span", "", text));
       b.setAttribute("aria-pressed", String(wahl[schluessel] === wert));
       reihe.append(b);
@@ -241,7 +254,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
   }
 
   /* ---------- Spielstand ---------- */
-  // bereit, weg, frage, antwort, richtig, falsch, runde, szene, ende
+  // bereit, weg, frage, antwort, richtig, falsch, treffen, runde, szene, ende
   let zustand = "bereit";
   let laeuft = false;          // false in der Pause und vor dem Start
   let uhr = 0;                 // Spielzeit in Millisekunden, steht in der Pause still
@@ -264,6 +277,9 @@ function starteQuizshow(ziel, version, spiel = {}) {
   let zoom = 1;                // kleiner als 1: die Kamera geht zurück, damit große Dämonen ins Bild passen
   let glut = 1;                // wie stark es brennt
   const probe = (() => { const n = Number(new URLSearchParams(location.search).get("probe")); return n >= 1 && n <= 2 * LEVEL ? Math.floor(n) : 0; })();
+  let gefragt = 0;             // beantwortete Fragen in dieser Runde
+  let gast = null;             // Prüfer, der gerade unterwegs ist: { nr, x, phase, tempo, richtung, weg }
+  const treffenImmer = Boolean(probe) && new URLSearchParams(location.search).has("treffen");
   let testlauf = false;        // über den roten Punkt im Pausenmenü, gilt bis zum Ende der Runde
   const zaehltNicht = () => Boolean(probe || testlauf); // dann werden weder Punkte noch Rekord oder Lernstand gespeichert
   const gibtHoelle = () => typeof Hoelle !== "undefined" && fragen.some((f) => f.level > LEVEL);
@@ -398,6 +414,9 @@ function starteQuizshow(ziel, version, spiel = {}) {
     box.classList.remove("film");
     testlauf = false;
     testHinweis.hidden = true;
+    treffen.hidden = true;
+    gast = null;
+    gefragt = 0;
     szene = null;
     amTisch = beben = 0;
     schuss = staub = -9999;
@@ -436,6 +455,9 @@ function starteQuizshow(ziel, version, spiel = {}) {
     }
     name.blur(); // schließt die Bildschirmtastatur
     setzeZurueck();
+    if (!figurNeu) loseFigur();
+    figurNeu = false;
+    neueSitzungsrunde();
     zustand = "weg";
     zeigeBereich("tafel");
     zeigeLeiste();
@@ -450,6 +472,8 @@ function starteQuizshow(ziel, version, spiel = {}) {
     }
     if (!ruhig) spieler.x -= 170; // Auftritt von links
     laufeZu(tisch);
+    zeigeTitel(figur.name, "So trittst du in dieser Runde an", "klein");
+    spaeter(2300, () => { if (!szene) zeigeTitel(); });
   }
 
   function vollbild(an) {
@@ -469,6 +493,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
     laeuft = false;
     optionen.querySelector(".show-board").replaceWith(baueScoreboard());
     setzeZurueck();
+    if (!figurNeu) loseFigur();
     vollbild(false);
     zeigeLeiste();
     male();
@@ -501,6 +526,8 @@ function starteQuizshow(ziel, version, spiel = {}) {
   }
   function starteTestlauf() {
     testlauf = true;
+    for (const l in besuche.level) if (besuche.level[l] === besuche.runde) delete besuche.level[l]; // Bekanntschaften aus dem Testlauf zählen nicht
+    merkeSitzung();
     punkt.hidden = true;
     testHinweis.hidden = false;
     Ton.spiele("richtig", 3);
@@ -521,11 +548,122 @@ function starteQuizshow(ziel, version, spiel = {}) {
   function spieleMusik() {
     const denkt = zustand === "frage" || zustand === "antwort";
     if (szene) return Ton.musik(szene.musik ? "lauf" : null, levelVon(tisch), "metal");
-    Ton.musik(denkt ? (zustand === "antwort" && rest <= 7 ? "knapp" : "denk") : zustand === "weg" ? "lauf" : null, levelVon(tisch), hoelle ? "metal" : "show");
+    Ton.musik(denkt ? (zustand === "antwort" && rest <= 7 ? "knapp" : "denk") : zustand === "weg" || zustand === "treffen" ? "lauf" : null, levelVon(tisch), hoelle ? "metal" : "show");
   }
 
   /* ---------- Ablauf ---------- */
-  function laufeZu(neuerTisch) {
+  /* Wen man schon kennt, merkt sich der Tab: { runde: wievielte Runde, level: { 8: in Runde 1 zum ersten Mal da } } */
+  const SITZUNG = SPEICHER + "-besucht";
+  let besuche = (() => { try { const b = JSON.parse(sessionStorage.getItem(SITZUNG)); return b?.level ? b : null; } catch { return null; } })() || { runde: 0, level: {} };
+  const merkeSitzung = () => { try { sessionStorage.setItem(SITZUNG, JSON.stringify(besuche)); } catch { /* gilt dann, bis die Seite neu lädt */ } };
+  function neueSitzungsrunde() { besuche.runde++; merkeSitzung(); }
+  function merkeBesuch(level) {
+    if (zaehltNicht() || besuche.level[level]) return;
+    besuche.level[level] = besuche.runde;
+    merkeSitzung();
+  }
+  const kennt = (level) => besuche.level[level] < besuche.runde; // aus einer früheren Runde, nicht aus dieser
+
+  // Wer könnte einem auf dem Weg zum Tisch naechster entgegenkommen? Gibt seinen Tisch zurück oder null.
+  function sucheGast(naechster) {
+    if (gefragt < TREFFEN_AB || naechster === tisch) return null;
+    if (!treffenImmer && Math.random() >= TREFFEN_CHANCE) return null;
+    const start = levelVon(naechster), moeglich = [];
+    for (let l = start + TREFFEN_SPRUNG; l <= (hoelle ? 2 * LEVEL : LEVEL); l++) if (treffenImmer || kennt(l)) moeglich.push(l);
+    return moeglich.length ? naechster + moeglich[Math.floor(Math.random() * moeglich.length)] - start : null;
+  }
+  // Zum nächsten Tisch, vielleicht mit einer Begegnung unterwegs
+  function geheZu(naechster) {
+    const nr = sucheGast(naechster);
+    if (nr === null) laufeZu(naechster); else begegne(naechster, nr);
+  }
+  const gastName = (nr) => (hoelle ? Hoelle.DAEMONEN[nr].name : PRUEFER[levelVon(nr) - 1].name);
+
+  function begegne(naechster, nr) {
+    zustand = "weg";
+    tafel.classList.remove("da");
+    laune = "neutral";
+    zeigt = null;
+    naechstes.replaceChildren(el("strong", "", "Moment mal"), el("span", "", "Da kommt dir jemand entgegen"));
+    naechstes.firstChild.style.background = FARBEN[levelVon(nr) - 1];
+    spieleMusik();
+    const vor = naechster > tisch;
+    const halt = vor ? tisch * ABSTAND + (hoelle ? 68 : 92) : spieler.x - 90; // in der Hölle bleibt das Lavaloch zwischen beiden
+    const platz = halt + (hoelle ? 158 : 98);
+    const da = () => bieteAn(naechster, nr);
+    Ton.spiele("treffen");
+    if (ruhig) {
+      spieler.x = halt;
+      kamera = halt + BLICK;
+      gast = { nr, x: platz, phase: 0, tempo: 0, richtung: -1, weg: null };
+      spaeter(350, da);
+      return;
+    }
+    spieler.richtung = vor ? 1 : -1;
+    weg = { von: spieler.x, bis: halt, zeit: 0, dauer: 900, danach: () => {} };
+    gast = { nr, x: halt + BLICK + breite / 2 + 70, phase: 0, tempo: 0, richtung: -1 };
+    schickeGast(platz, 1500, da);
+  }
+  function schickeGast(bis, dauer, danach) {
+    gast.richtung = bis < gast.x ? -1 : 1;
+    gast.weg = { von: gast.x, bis, zeit: 0, dauer, danach };
+  }
+
+  function bieteAn(naechster, nr) {
+    zustand = "treffen";
+    const level = levelVon(nr), ueber = nr - naechster, wer = gastName(nr);
+    const spruch = !hoelle ? `Wir kennen uns doch! Traust du dich, gleich an meinem Tisch weiterzumachen? Dann überspringst du ${ueber} Tische.`
+      : level === 2 * LEVEL ? `Du schon wieder. Spar dir den Weg und stell dich sofort mir. Du überspringst ${ueber} Tische und landest gleich in meinem Magen.`
+      : `Dich kenne ich doch, du riechst lecker. Komm direkt an meinen Tisch, wenn du dich traust. Du überspringst ${ueber} Tische.`;
+    const karte = el("div", "show-frage");
+    const kopf = el("div", "show-kopf");
+    const schild = el("span", "show-level", "Level " + level);
+    kopf.append(schild, el("span", "show-wert", `${zahl(wertVon(level))} Punkte`));
+    karte.style.setProperty("--stufe", FARBEN[level - 1]);
+    karte.style.setProperty("--zeiger", Math.round((gast.x - spieler.x - BLICK) * canvas.clientWidth / breite) + "px");
+    karte.append(kopf, el("p", "show-thema", wer), el("p", "show-text", spruch));
+    const ja = knopf("show-haupt", "Ich wage es", () => { if (zustand === "treffen") nimmAn(nr); });
+    const nein = knopf("show-neben", `Lieber zu Level ${levelVon(naechster)}`, () => { if (zustand === "treffen") lehneAb(naechster); });
+    const knoepfe = el("div", "show-knoepfe");
+    knoepfe.append(ja, nein);
+    treffen.replaceChildren(karte, knoepfe);
+    treffen.hidden = false;
+    box.scrollTop = 0;
+    if (hoelle) Ton.spiele("lachen", nr);
+    ansage.textContent = `${wer}: ${spruch}`;
+    ja.focus({ preventScroll: true });
+  }
+  // Beide rennen zusammen zu seinem Tisch, er ist etwas schneller.
+  function nimmAn(nr) {
+    treffen.hidden = true;
+    Ton.spiele("wagnis");
+    laufeZu(nr, "Direkt zu Level ");
+    if (weg) schickeGast(nr * ABSTAND, weg.dauer * 0.88, () => { gast = null; }); else gast = null;
+  }
+  function lehneAb(naechster) {
+    treffen.hidden = true;
+    Ton.spiele("klick");
+    zustand = "weg";
+    naechstes.replaceChildren(el("strong", "", "Na gut"), el("span", "", `${gastName(gast.nr)} geht zurück zu Level ${levelVon(gast.nr)}`));
+    naechstes.firstChild.style.background = FARBEN[levelVon(gast.nr) - 1];
+    if (ruhig) { gast = null; return laufeZu(naechster); }
+    schickeGast(gast.x + breite, 1300, () => { gast = null; });
+    spaeter(650, () => laufeZu(naechster));
+  }
+  function bewegeGast(dt) {
+    const g = gast, w = g.weg;
+    if (!w) { g.tempo = 0; return; }
+    w.zeit += dt;
+    const t = Math.min(1, w.zeit / w.dauer);
+    const x = w.von + (w.bis - w.von) * (0.5 - Math.cos(Math.PI * t) / 2);
+    const schritt = Math.abs(x - g.x);
+    g.phase += Math.min(schritt * 0.065, dt * 0.021);
+    g.tempo = Math.min(1, schritt / Math.max(dt, 1) / 0.22);
+    g.x = x;
+    if (t === 1) { g.weg = null; g.tempo = 0; g.richtung = -1; w.danach(); }
+  }
+
+  function laufeZu(neuerTisch, ansagen) {
     tisch = neuerTisch;
     zustand = "weg";
     tafel.classList.remove("da");
@@ -537,7 +675,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
     const bis = tisch * ABSTAND + STEHT;
     const strecke = Math.abs(bis - spieler.x);
     const level = levelVon(tisch);
-    const schild = el("strong", "", (bis < spieler.x ? "Zurück zu Level " : "Level ") + level);
+    const schild = el("strong", "", (ansagen || (bis < spieler.x ? "Zurück zu Level " : "Level ")) + level);
     schild.style.background = FARBEN[level - 1];
     naechstes.replaceChildren(schild, el("span", "", zahl(wertVon(level)) + " Punkte"));
     box.scrollTop = 0;
@@ -558,6 +696,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
     frage = zieheFrage(level);
     gestellt.add(frage);
     bestesLevel = Math.max(bestesLevel, level);
+    merkeBesuch(level);
     const imLauf = ((level - 1) % LEVEL) / (LEVEL - 1); // 0 am ersten, 1 am letzten Tisch
     const startzeit = hoelle ? ZEIT_HOELLE[0] : ZEIT;
     const anteil = 1 - (1 - (hoelle ? ZEIT_HOELLE[1] / ZEIT_HOELLE[0] : ZEIT_LEVEL_10)) * imLauf;
@@ -613,6 +752,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
     });
     tafel.classList.add("fertig");
     tafel.classList.toggle("daneben", !stimmt);
+    gefragt++;
     if (stimmt) richtig(); else if (hoelle) gefressen(gewaehlt); else falsch(gewaehlt);
     zeigeLeiste();
   }
@@ -653,7 +793,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
         spaeter(ruhig ? 300 : 750, stelleFrage);
       } else if (level === 2 * LEVEL) besiegeSatan();
       else if (level === LEVEL) { if (gibtHoelle()) stuerze(); else rundeGeschafft(); }
-      else laufeZu(tisch + 1);
+      else geheZu(tisch + 1);
     });
   }
 
@@ -662,7 +802,8 @@ function starteQuizshow(ziel, version, spiel = {}) {
     hoelle = an;
     box.classList.toggle("hoelle", an);
   }
-  function zeigeTitel(gross, klein) {
+  function zeigeTitel(gross, klein, art) {
+    ueberschrift.classList.toggle("klein", art === "klein");
     ueberschrift.hidden = !gross;
     if (!gross) return;
     ueberschrift.replaceChildren(el("strong", "", gross), el("span", "", klein));
@@ -788,7 +929,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
       if (zustand !== "falsch") return;
       if (raus) return ende();
       geloest.clear();
-      laufeZu(runde() * LEVEL);
+      geheZu(runde() * LEVEL);
     });
     loesung.replaceChildren(el("h3", raus ? "raus" : "", titel), el("p", "", fest(frage.warum)), b);
     ansage.textContent = `${titel}. Richtig ist: ${frage.richtig}. ${frage.warum}`;
@@ -815,6 +956,8 @@ function starteQuizshow(ziel, version, spiel = {}) {
   function ende(abgebrochen) {
     const level = levelVon(tisch);
     const verschlungen = hoelle && !abgebrochen;
+    treffen.hidden = true;
+    gast = null;
     szene = hoelle ? { art: verschlungen ? "satt" : "ruhe", zeit: uhr } : null;
     box.classList.remove("film");
     zeigeTitel();
@@ -878,7 +1021,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
   function zeigeLeiste() {
     if (zustand === "bereit") {
       punkteText.textContent = "Rekord: " + zahl(hole(rekordName()) || 0);
-      serieText.textContent = "";
+      serieText.textContent = "Ausgelost: " + figur.name;
       warnung.textContent = spiel.warnung?.[wahl.thema] || "";
     } else {
       punkteText.textContent = zahl(punkte) + " Punkte";
@@ -942,12 +1085,14 @@ function starteQuizshow(ziel, version, spiel = {}) {
         spieler.hoch = d < 66 ? 50 * (1 - (d / 66) ** 2) : 0;
       }
       if (t === 1) {
+        const { danach } = weg;
         weg = null;
         spieler.tempo = spieler.hoch = 0;
         spieler.richtung = 1;
-        stelleFrage();
+        (danach || stelleFrage)();
       }
     }
+    if (gast) bewegeGast(dt);
     kamera += (spieler.x + (spieler.richtung > 0 ? BLICK + (szene?.zoom ? 95 : 0) : -30) - kamera) * (1 - Math.exp(-dt / 75));
 
     beben = beben > 0.2 ? beben * Math.exp(-dt / 260) : 0;
@@ -1111,7 +1256,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
       blitz: getroffen ? Math.max(0, 1 - t / 260) : 0,
       rueck: getroffen && satan ? Math.sin(t / 38) * 7 * (1 - t / 900) : 0,
       statt: dran && szene?.art === "fressen" ? () => Hoelle.maleRiese(s, uhr, nr, uhr - szene.zeit, KOERPER_MITTE, "koerper") : undefined,
-      ohne: dran && szene && (szene.art === "fressen" || szene.art === "satansfall")
+      ohne: gast?.nr === nr || (dran && szene && (szene.art === "fressen" || szene.art === "satansfall"))
     });
     s.restore();
   }
@@ -1146,8 +1291,10 @@ function starteQuizshow(ziel, version, spiel = {}) {
     const redet = dran && zustand === "frage" && !ruhig;
     const nickt = dran && laune === "froh" && !ruhig ? Math.sin((uhr - jubel) / 75) * 2.5 * Math.max(0, 1 - (uhr - jubel) / 900) : 0;
     const schuettelt = dran && laune === "streng" && zeigt && !ruhig ? Math.sin((uhr - zeigt.zeit) / 65) * 3 * Math.max(0, 1 - (uhr - zeigt.zeit) / 800) : 0;
+    const unterwegs = gast?.nr === nr; // steht gerade nicht hinter seinem Tisch
     const atmet = ruhig ? 0 : Math.sin(uhr / 900 + nr) * 0.7;
     const blick = Math.max(-1, Math.min(1, (spieler.x - nr * ABSTAND) / 90));
+    if (!unterwegs) {
     s.save();
     s.translate(0, 108 + atmet);
     s.save();
@@ -1173,6 +1320,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
     s.translate(schuettelt, nickt);
     maleKopf(p, blick, redet ? 0.25 + 0.75 * Math.abs(Math.sin(uhr / 88) * Math.sin(uhr / 37)) : 0, stimmung, blinzelt(nr));
     s.restore();
+    }
 
     // Tisch mit Levelnummer
     oval(0, BODEN + 3, 70, 8, "rgba(8, 9, 28, 0.5)");
@@ -1198,21 +1346,39 @@ function starteQuizshow(ziel, version, spiel = {}) {
       s.textBaseline = "alphabetic";
       s.fillText(String(level), 0, 228);
     }
-    oval(-26, 169, 7, 5.5, p.haut);
-    if (!(dran && zeigt)) oval(26, 169, 7, 5.5, p.haut);
+    if (!unterwegs) oval(-26, 169, 7, 5.5, p.haut);
+    if (!unterwegs && !(dran && zeigt)) oval(26, 169, 7, 5.5, p.haut);
     s.restore();
   }
 
   function maleKandidat(p) {
     if (!spieler.da) return;
     const { hoch: flug, dreh, zappelt } = spieler;
-    const x = spieler.x + (zappelt && !flug ? Math.sin(uhr / 21) * 1.8 : 0);
-    const richtung = spieler.richtung;
-    const tempo = zappelt ? 0.8 : flug ? 0.9 : spieler.tempo;
-    const phase = zappelt ? uhr / 70 : spieler.phase;
-    const huepft = laune === "froh" && !ruhig ? Math.abs(Math.sin((uhr - jubel) / 130)) * 13 * Math.max(0, 1 - (uhr - jubel) / 800) : 0;
+    maleFigur(p, {
+      x: spieler.x + (zappelt && !flug ? Math.sin(uhr / 21) * 1.8 : 0), richtung: spieler.richtung, flug, dreh, zappelt, laune,
+      tempo: zappelt ? 0.8 : flug ? 0.9 : spieler.tempo,
+      phase: zappelt ? uhr / 70 : spieler.phase,
+      huepft: laune === "froh" && !ruhig ? Math.abs(Math.sin((uhr - jubel) / 130)) * 13 * Math.max(0, 1 - (uhr - jubel) / 800) : 0,
+      schatten: flug >= 0 && szene?.art !== "schacht", zu: !zappelt && blinzelt(20)
+    });
+  }
+
+  // Der Prüfer oder Dämon, der gerade unterwegs ist
+  function maleGast() {
+    if (!gast) return;
+    const { x, phase, tempo, richtung, nr } = gast;
+    const mund = zustand === "treffen" && !ruhig ? 0.2 + 0.7 * Math.abs(Math.sin(uhr / 88) * Math.sin(uhr / 37)) * (Math.sin(uhr / 900) > -0.3 ? 1 : 0) : 0;
+    if (hoelle) return Hoelle.maleWanderer(s, ruhig ? 0 : uhr, nr, x, BODEN + 26, { phase, tempo, richtung, auf: mund });
+    const p = PRUEFER[levelVon(nr) - 1];
+    maleFigur({ ...p, beine: [dunkler(p.jacke, 0.45), dunkler(p.jacke, 0.3)], schuhe: NACHT, brust: () => {
+      s.save(); s.translate(1, -116); s.scale(0.78, 0.9); form(PFAD.hemd, "#ffffff"); if (p.krawatte) form(PFAD.krawatte, p.krawatte); form(PFAD.kragen, dunkler(p.jacke, 0.22)); s.restore();
+    } }, { x, phase, tempo, richtung, mund, zu: blinzelt(nr) });
+  }
+
+  // Eine Figur von Kopf bis Fuß: der Kandidat oder ein Prüfer, der unterwegs ist. mund: 0 zu bis 1 offen
+  function maleFigur(p, { x, richtung, tempo, phase, flug = 0, dreh = 0, zappelt = false, huepft = 0, laune = "neutral", mund = 0, schatten = true, zu = false }) {
     const wippt = Math.abs(Math.sin(phase)) * 3.5 * tempo;
-    if (flug >= 0 && !(szene && szene.art === "schacht")) oval(x, BODEN + 25, Math.max(4, 26 - (huepft + flug * 0.4) * 0.6), 5.5, "rgba(8, 9, 28, 0.55)");
+    if (schatten) oval(x, BODEN + 25, Math.max(4, 26 - (huepft + flug * 0.4) * 0.6), 5.5, "rgba(8, 9, 28, 0.55)");
     s.save();
     s.translate(x, BODEN + 24 - huepft - wippt - flug);
     if (dreh) { s.translate(0, -66); s.rotate(dreh); s.translate(0, 66); }
@@ -1234,24 +1400,31 @@ function starteQuizshow(ziel, version, spiel = {}) {
       const w = Math.sin(phase + versatz) * 0.75 * tempo;
       const seite = versatz ? 14 : -14;
       const sx = seite * (1 - tempo * 0.7), sy = -80;
-      if (zappelt) { const u = Math.sin(uhr / 60 + versatz) * 7; strich(farbe, 9.5, sx, sy, sx + seite * 0.9 + u, sy - 12, sx + seite * 1.2 - u, sy - 30); oval(sx + seite * 1.2 - u, sy - 31, 5, 5, p.haut); return; }
+      if (zappelt) { const u = Math.sin(uhr / 60 + versatz) * 7; strich(farbe, 9.5, sx, sy, sx + seite * 0.9 + u, sy - 12, sx + seite * 1.2 - u, sy - 30); if (!versatz) p.inHand?.(PINSEL, sx + seite * 1.2 - u, sy - 31); oval(sx + seite * 1.2 - u, sy - 31, 5, 5, p.haut); return; }
       const ex = hoch ? sx + seite * 0.9 : sx + Math.sin(w) * 16 + seite * 0.25 * (1 - tempo), ey = hoch ? sy - 10 : sy + Math.cos(w) * 16;
       const hx = hoch ? ex + seite * 0.2 : ex + Math.sin(w + 0.7 * tempo) * 15, hy = hoch ? ey - 17 : ey + Math.cos(w + 0.7 * tempo) * 15;
+      if (!versatz) p.inHand?.(PINSEL, hx, hy);
       strich(farbe, 9.5, sx, sy, ex, ey, hx, hy);
       oval(hx, hy, 5, 5, p.haut);
     };
+    p.ruecken?.(PINSEL, Math.sin(phase * 2) * tempo);
     s.save();
     s.translate(1, -109);
+    p.hinterKopf?.(PINSEL);
     maleHaarHinten(p);
     s.restore();
-    arm(Math.PI, dunkler(p.jacke, 0.2));
+    const aermel = p.aermel || p.jacke;
+    arm(Math.PI, dunkler(aermel, 0.2));
     bein(Math.PI, p.beine?.[0] || "#4a54c4");
     bein(0, p.beine?.[1] || "#6a74e8");
     if (p.koerper) p.koerper(PINSEL); else kasten(-17, -90, 34, 53, 13, p.jacke);
-    arm(0, dunkler(p.jacke, 0.08));
+    p.brust?.(PINSEL);
+    arm(0, dunkler(aermel, 0.08));
     s.translate(1, -109);
     if (laune === "streng" && !tempo && !zappelt) { s.translate(-2, 3); s.rotate(0.14); }
-    maleGesicht(p, 1, zappelt ? 0.9 : 0, zappelt || laune === "streng" ? "traurig" : laune, !zappelt && blinzelt(20));
+    const stimmung = zappelt || laune === "streng" ? "traurig" : laune;
+    maleGesicht(p, 1, zappelt ? 0.9 : mund, stimmung, zu);
+    if (!p.kopf) p.zusatz?.(PINSEL, stimmung, zu);
     s.restore();
   }
 
@@ -1296,7 +1469,8 @@ function starteQuizshow(ziel, version, spiel = {}) {
         s.fillRect(spieler.x - 60, oben - 20, 120, BODEN + 40 - oben);
       }
     }
-    maleKandidat(FIGUREN[wahl.figur]);
+    maleGast();
+    maleKandidat(figur);
     const wirft = (uhr - schuss) / 220;
     if (wirft >= 0 && wirft < 1) Hoelle.maleBlitz(s, zeit, spieler.x + 20, 160, x, 170 - 62 * daemon().groesse, wirft);
     if (art === "fressen" || art === "satt") {
@@ -1332,7 +1506,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
       Hoelle.maleSchacht(s, uhr, { breite, oben: oben - 20, unten: HOCH + rand + 20, t: Math.min(1, (uhr - szene.zeit) / 1850) });
       s.save();
       s.translate(breite / 2 - spieler.x, (oben + HOCH) / 2 - BODEN + 42 + Math.sin(uhr / 190) * 8);
-      maleKandidat(FIGUREN[wahl.figur]);
+      maleKandidat(figur);
       s.restore();
       return;
     }
@@ -1392,7 +1566,8 @@ function starteQuizshow(ziel, version, spiel = {}) {
       s.ellipse(spieler.x, BODEN + 25, 42, 12, 0, 0, Math.PI);
       s.clip();
     }
-    maleKandidat(FIGUREN[wahl.figur]);
+    maleGast();
+    maleKandidat(figur);
     s.restore();
     malePunkte();
     s.restore();
@@ -1446,24 +1621,6 @@ function starteQuizshow(ziel, version, spiel = {}) {
     male();
   }
 
-  function figurBild(wert) {
-    const c = el("canvas");
-    c.width = c.height = 144;
-    s = c.getContext("2d");
-    s.lineCap = s.lineJoin = "round";
-    const p = FIGUREN[wert];
-    const [g, x, y] = p.bild || [2.1, 72, 76]; // Vergrößerung und Mitte des Kopfs
-    s.setTransform(g, 0, 0, g, x, y);
-    maleHaarHinten(p);
-    if (!p.kopf) form(PFAD.koerper, p.jacke);
-    maleGesicht(p, 0, 0, "froh", false);
-    s = stift;
-    const bild = el("img");
-    bild.alt = "";
-    bild.src = c.toDataURL();
-    return bild;
-  }
-
   /* ---------- Eingaben ---------- */
   karte.addEventListener("click", fragAntwort); // antippen überspringt das Vorlesen
   window.addEventListener("pointerdown", () => box.classList.remove("tasten"));
@@ -1486,7 +1643,6 @@ function starteQuizshow(ziel, version, spiel = {}) {
   /* ---------- Start ---------- */
   optionen.append(nameFeld, el("p", "show-regeln", REGELN));
   gruppe("Thema", "thema", THEMEN);
-  gruppe("Kandidat", "figur", Object.entries(FIGUREN).map(([w, f]) => [w, f.name]), figurBild);
   const hinweis = el("p", "show-hinweis");
   optionen.append(baueScoreboard(), hinweis);
   geladen.catch(() => {});

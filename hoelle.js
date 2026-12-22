@@ -637,6 +637,31 @@ const Hoelle = (() => {
     s.restore();
   }
 
+  // Dämon zu Fuß, kommt dem Kandidaten entgegen. boden: wo seine Füße stehen
+  function maleWanderer(stift, zeit, nr, x, boden, { phase, tempo, richtung, auf }) {
+    s = stift; uhr = zeit;
+    const p = DAEMONEN[nr], g = p.groesse * 0.86;
+    const hebt = Math.abs(sin(phase)) * 5 * tempo;
+    oval(x, boden, 40 * g, 7, "rgba(0, 0, 0, 0.45)");
+    s.save();
+    s.translate(x, boden - hebt);
+    s.rotate(sin(phase) * 0.07 * tempo);
+    s.scale(-richtung * g, g); // die Dämonen schauen von sich aus nach links
+    paar((seite) => { const h = Math.max(0, sin(phase + (seite > 0 ? 0 : Math.PI))) * 9 * tempo; oval(20, -5 - h, 15, 8, p.haut); [-8, 0, 8].forEach((d) => form(`M${17 + d} ${-2}L${20 + d} 5L${23 + d} ${-2}Z`, p.klaue)); });
+    s.translate(0, -106);
+    const o = { auf, blick: -0.6, wut: 0.4, zu: sin(zeit / 700 + nr) > 0.985 };
+    s.save();
+    s.beginPath(); s.rect(-300, -400, 600, 500); s.clip();
+    p.hinten(o);
+    p.kopfHinten(o);
+    p.koerper(o);
+    form("M-8 12L8 12L10 32L-10 32Z", p.haut);
+    p.kopf(o);
+    s.restore();
+    paar(() => { oval(41, 62, 9, 8, p.haut); [-5, 0, 5].forEach((d) => form(`M${38.5 + d} 66L${41 + d} 76L${43.5 + d} 66Z`, p.klaue)); });
+    s.restore();
+  }
+
   // Energieblitz vom Kandidaten zum Dämon, t von 0 bis 1
   function maleBlitz(stift, zeit, x0, y0, x1, y1, t) {
     s = stift; uhr = zeit;
@@ -646,5 +671,5 @@ const Hoelle = (() => {
     strich("#d8f7ff", 2, x - 12, y - 7, x - 3, y + 3, x + 2, y - 5, x + 12, y + 6);
   }
 
-  return { DAEMONEN, FRISST, maleHintergrund, maleVorne, maleTisch, maleGrube, maleLoch, maleRisse, maleSchacht, maleRiese, maleSatansFall, maleBlitz };
+  return { DAEMONEN, FRISST, maleHintergrund, maleVorne, maleTisch, maleGrube, maleLoch, maleRisse, maleSchacht, maleRiese, maleSatansFall, maleWanderer, maleBlitz };
 })();

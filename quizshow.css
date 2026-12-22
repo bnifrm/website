@@ -99,10 +99,6 @@
 .show-wahl { min-height: 46px; padding: 0 0.2rem; font: inherit; font-size: 0.9688rem; font-weight: 500; color: var(--tinte); background: var(--flaeche); border: 2px solid transparent; border-radius: 999px; transition: transform 0.12s; }
 .show-wahl:active { transform: scale(0.96); }
 .show-wahl[aria-pressed="true"] { background: var(--gelb); color: var(--nacht); font-weight: 600; }
-.mit-figur .show-reihe { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
-.mit-figur .show-reihe:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.mit-figur .show-wahl { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 0.55rem 0.4rem 0.5rem; border-radius: 18px; font-size: 0.875rem; line-height: 1.2; }
-.mit-figur img { display: block; width: 64px; height: 64px; background: #2a2f78; border-radius: 12px; }
 .wartung .show-hinweis { font-size: 0.9375rem; }
 
 @media (min-width: 640px) {
@@ -127,8 +123,15 @@
 .show-unten { display: grid; }
 .show-unten > * { grid-area: 1 / 1; min-width: 0; }
 .show-naechstes { place-self: center; display: grid; justify-items: center; gap: 0.6rem; text-align: center; color: var(--leise); font-size: 1.125rem; }
-.show-naechstes strong { padding: 0.35rem 1.4rem 0.5rem; font-family: var(--titel); font-weight: 800; font-size: clamp(1.875rem, 8vw, 3rem); line-height: 1.1; letter-spacing: -0.03em; color: var(--nacht); border-radius: 999px; }
-.show-tafel.da ~ .show-naechstes { visibility: hidden; }
+.show-naechstes strong { text-wrap: balance; padding: 0.35rem 1.4rem 0.5rem; font-family: var(--titel); font-weight: 800; font-size: clamp(1.875rem, 8vw, 3rem); line-height: 1.1; letter-spacing: -0.03em; color: var(--nacht); border-radius: 999px; }
+.show-tafel.da ~ .show-naechstes, .show-treffen:not([hidden]) ~ .show-naechstes { visibility: hidden; }
+
+/* Angebot eines Prüfers unterwegs */
+.show-treffen { align-self: start; animation: show-treffen 0.25s ease-out both; }
+.wartung .show-treffen .show-text { min-height: 0; font-size: 1.1875rem; }
+.show-treffen .show-thema { margin-top: 0.4rem; font-weight: 600; }
+.show-treffen .show-knoepfe { margin: 0.6rem 0 0; }
+@keyframes show-treffen { from { opacity: 0; transform: translateY(12px); } }
 
 /* Frage als Sprechblase des Prüfers, darunter die Antworten */
 .show-tafel { display: grid; gap: 0.5rem; align-content: start; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity 0.18s, transform 0.18s, visibility 0s 0.18s; }
@@ -317,6 +320,10 @@
 .show-titel strong { font-family: var(--titel); font-weight: 800; font-size: clamp(2.25rem, 10.5vw, 5rem); line-height: 1; letter-spacing: -0.035em; text-wrap: balance; text-shadow: 0 3px 0 rgba(20, 3, 6, 0.55); }
 .hoelle .show-titel strong { color: #ffd04a; text-shadow: 0 3px 0 #b3261a, 0 0 34px rgba(255, 80, 20, 0.8); }
 .show-titel span { max-width: 26em; padding: 0.5rem 1.1rem; font-size: clamp(1.0625rem, 4.4vw, 1.375rem); font-weight: 600; line-height: 1.3; background: rgba(20, 4, 8, 0.78); border-radius: 18px; text-wrap: balance; }
+/* Kurz am Anfang der Runde: wer man diesmal ist */
+.show-titel.klein { inset: 4% 4% auto; gap: 0.35rem; }
+.show-titel.klein strong { font-size: clamp(1.375rem, 6.4vw, 2.5rem); }
+.show-titel.klein span { padding: 0.25rem 0.8rem; font-size: 0.9375rem; font-weight: 500; }
 @keyframes show-titel { from { opacity: 0; transform: scale(1.5); } }
 
 /* Sechs Antworten brauchen Platz: kompakter und ab 600 Pixeln in Spalten */

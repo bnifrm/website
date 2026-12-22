@@ -79,6 +79,8 @@ const Ton = (() => {
 
   const KLAENGE = {
     /* Quizshow */
+    treffen() { [330, 392, 370, 494].forEach((hz, i) => glocke(hz, i * 0.13, 0.4, 0.07)); },
+    wagnis() { note(260, 0, 0.55, 0.07, "sine", 1040); [523, 659, 784, 1047].forEach((hz, i) => glocke(hz, 0.25 + i * 0.07, 0.45, 0.09)); },
     klick() { note(620, 0, 0.05, 0.05, "sine", 520); },
     nein() { note(300, 0, 0.09, 0.07, "triangle"); note(260, 0.1, 0.14, 0.07, "triangle"); },
     start() { [392, 523, 659, 784].forEach((hz, i) => glocke(hz, i * 0.09, 0.32, 0.1)); applaus(0.2, 1.3, 0.07); },
