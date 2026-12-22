@@ -1,8 +1,51 @@
 [
   {
+    "id": "websites",
+    "titel": "Websites erstellen",
+    "beschreibung": "Dokumentation und Patch Notes rund um meine eigenen Projekte.",
+    "eintraege": [
+      {
+        "datum": "2026-12-22",
+        "titel": "v2.0 – Neues Grundgerüst",
+        "tag": "Release",
+        "notizen": "Menü und Fußzeile auf allen Seiten.\nNeu: Über mich, Impressum, Datenschutz und 404-Seite.\nWartungsmodus, der sich über wartung.json ein- und ausschalten lässt.\nErstellt mit Claude.",
+        "dateien": []
+      },
+      {
+        "datum": "2026-12-02",
+        "titel": "v1.0 – Website mit IONOS & GitHub Pages gestartet",
+        "tag": "Release",
+        "notizen": "Grundgerüst aufgesetzt.\nDomain über IONOS per DNS-Records auf GitHub Pages verbunden.\nAlle Inhalte werden zentral über projekte.json gepflegt.",
+        "dateien": []
+      }
+    ],
+    "technik": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "GitHub Pages"
+    ]
+  },
+  {
+    "id": "ki-agent",
+    "titel": "Eigener KI-Agent",
+    "beschreibung": "In Planung: ein KI-Agent, der selbstständig an meinen Projekten mitarbeiten soll.",
+    "technik": [
+      "KI"
+    ],
+    "eintraege": [
+      {
+        "titel": "Die Idee",
+        "tag": "Planung",
+        "notizen": "Ziel ist ein eigener Agent, der möglichst unabhängig von Abos und Credits der großen KI-Anbieter läuft.",
+        "dateien": []
+      }
+    ]
+  },
+  {
     "id": "tiktok",
     "titel": "Projekt TikTok",
-    "beschreibung": "Übersicht meiner TikTok-Videos.",
+    "beschreibung": "Animierte Kurzvideos, die ich mit KI-Tools erstelle.",
     "eintraege": [
       {
         "datum": "2026-12-01",
@@ -16,21 +59,18 @@
             "pfad": ""
           }
         ]
-      }
-    ]
-  },
-  {
-    "id": "websites",
-    "titel": "Websites erstellen",
-    "beschreibung": "Dokumentation und Patch Notes rund um meine eigenen Projekte.",
-    "eintraege": [
+      },
       {
-        "datum": "2026-12-02",
-        "titel": "v1.0 – Website mit IONOS & GitHub Pages gestartet",
-        "tag": "Release",
-        "notizen": "Grundgerüst aufgesetzt.\nDomain über IONOS per DNS-Records auf GitHub Pages verbunden.\nAlle Inhalte werden zentral über projekte.json gepflegt.",
+        "titel": "Neue Serie: Nochmal in der 5. Klasse",
+        "tag": "In Arbeit",
+        "notizen": "Was wäre, wenn du nochmal in der 5. Klasse aufwachst?\nTeil 1 ist als Bilderbuch-Video entstanden, Nachbearbeitung in CapCut.",
         "dateien": []
       }
+    ],
+    "technik": [
+      "Higgsfield",
+      "Claude",
+      "CapCut"
     ]
   },
   {
@@ -39,10 +79,9 @@
     "beschreibung": "Random Notizen für mich",
     "eintraege": [
       {
-    "tag": "Wichtig",
-    "notizen": "Noch keine Notizen. Nur Grundgerüst"
+        "tag": "Wichtig",
+        "notizen": "Noch keine Notizen. Nur Grundgerüst"
       }
     ]
-
   }
 ]
