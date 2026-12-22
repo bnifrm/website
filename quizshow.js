@@ -363,8 +363,14 @@ function starteQuizshow(ziel, version, spiel = {}) {
     eintraege.forEach((e, i) => {
       if (!alle && i >= ZEIGEN && e !== neu) return;
       const rang = eintraege.findIndex((x) => x.punkte === e.punkte) + 1; // gleiche Punkte, gleicher Rang
-      const li = el("li", (e === neu ? "neu" : "") + (Number(e.level) > LEVEL ? " brennt" : "")); // bis in die Hölle gekommen
+      const li = el("li", (e === neu ? "neu" : "") + (Number(e.level) > LEVEL ? " brennt" : "") + (rang <= 3 ? " platz" + rang : "")); // brennt: bis in die Hölle gekommen
       const wer = el("span", "show-wer");
+      if (rang === 1) {
+        const krone = el("span", "show-krone");
+        krone.setAttribute("aria-hidden", "true");
+        krone.innerHTML = '<svg viewBox="0 0 40 28" width="34" height="24"><path d="M4 23L1.5 7L11.5 14L20 2L28.5 14L38.5 7L36 23Z" fill="#f2a900" stroke="#14163a" stroke-width="2.2" stroke-linejoin="round"/><path d="M4.5 22.5H35.5" stroke="#14163a" stroke-width="5" stroke-linecap="round"/><path d="M5 22.5H35" stroke="#ffd84a" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="15" r="2.6" fill="#e8335a"/><circle cx="11.5" cy="17" r="1.8" fill="#fff"/><circle cx="28.5" cy="17" r="1.8" fill="#fff"/></svg>';
+        wer.append(krone);
+      }
       wer.append(el("strong", "", e.name), el("small", "", `Bis Level ${e.level}` + (Number(e.bonus) === BONUS ? "" : `, ${e.bonus} % Bonus`)));
       li.append(el("span", "show-rang", rang + "."), wer, el("span", "show-summe", zahl(e.punkte)));
       liste.append(li);
