@@ -138,6 +138,8 @@ function starteQuizshow(ziel, version, spiel = {}) {
   name.enterKeyHint = "done";
   name.value = hole("quiz-name") || "";
   name.addEventListener("input", () => merke("quiz-name", name.value));
+  const nameFeld = el("label", "show-name", "Dein Name fürs Scoreboard");
+  nameFeld.append(name);
   name.addEventListener("keydown", (e) => { if (e.key === "Enter") name.blur(); });
 
   function gruppe(titel, schluessel, werte, bild) {
@@ -217,11 +219,63 @@ function starteQuizshow(ziel, version, spiel = {}) {
   const spaeter = (ms, tun) => aufgaben.push({ zeit: uhr + ms, tun });
   const rekordName = () => `${SPEICHER}-rekord-neu-${wahl.thema}-${wahl.zeit}-${wahl.bonus}`;
 
-  /* ---------- Scoreboard: liegt nur in diesem Browser ---------- */
+  /* ---------- Scoreboard ---------- */
+  // Ist scoreboard-online.json ausgefüllt, kommt die Liste für alle aus Supabase, sonst nur aus diesem Browser.
   const MERKEN = 100; // so viele Versuche bleiben gespeichert, die besten zuerst
   const ZEIGEN = 10;  // so viele stehen ohne Antippen da
   let bestenliste = hole(SPEICHER + "-scoreboard");
   if (!Array.isArray(bestenliste)) bestenliste = [];
+
+  let online = null;      // { adresse, schluessel }, wenn eingerichtet
+  let onlineListe = null; // null: nicht eingerichtet oder nicht erreichbar
+
+  async function frageSupabase(wege, wahlweise = {}) {
+    const abbruch = new AbortController();
+    const frist = setTimeout(() => abbruch.abort(), 8000);
+    try {
+      const antwort = await fetch(online.adresse + "/rest/v1/scoreboard?" + wege, {
+        ...wahlweise, cache: "no-store", signal: abbruch.signal,
+        headers: { apikey: online.schluessel, "Content-Type": "application/json", ...wahlweise.headers }
+      });
+      if (!antwort.ok) throw new Error(antwort.status + " " + await antwort.text());
+      return await antwort.json();
+    } finally {
+      clearTimeout(frist);
+    }
+  }
+  const SPALTEN = "select=id,name,punkte,level,bonus";
+  async function ladeOnline() {
+    onlineListe = await frageSupabase(`${SPALTEN}&spiel=eq.${SPEICHER}&order=punkte.desc,id.asc&limit=${MERKEN}`);
+  }
+  const meldeFehler = (e) => { onlineListe = null; console.warn("Online-Scoreboard:", e); };
+
+  fetch("/scoreboard-online.json", { cache: "no-store" })
+    .then((a) => (a.ok ? a.json() : {}))
+    .then((d) => {
+      if (!d.adresse || !d.schluessel) return;
+      online = { adresse: new URL(d.adresse.trim()).origin, schluessel: d.schluessel.trim() };
+      nameFeld.append(el("small", "", "Name und Punkte sind für alle sichtbar. Nimm am besten einen Spitznamen."));
+      return ladeOnline();
+    })
+    .catch(meldeFehler)
+    .then(() => { if (online) optionen.querySelector(".show-board").replaceWith(baueScoreboard()); });
+
+  // Schickt den Versuch ab und tauscht danach die Liste im Ergebnis aus.
+  async function sendeVersuch(eintrag, feld) {
+    let neu = eintrag;
+    try {
+      const [zeile] = await frageSupabase(SPALTEN, {
+        method: "POST", headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ spiel: SPEICHER, name: eintrag.name, punkte: eintrag.punkte, level: eintrag.level, bonus: Number(eintrag.bonus) })
+      });
+      await ladeOnline();
+      neu = onlineListe.find((e) => e.id === zeile.id) || zeile;
+    } catch (e) {
+      meldeFehler(e);
+    }
+    if (feld.isConnected) feld.replaceWith(baueScoreboard(neu));
+    else if (zustand === "bereit") optionen.querySelector(".show-board").replaceWith(baueScoreboard());
+  }
 
   function trageEin() {
     const eintrag = { name: name.value.trim() || "Gast", punkte, level: bestesLevel, bonus: wahl.bonus };
@@ -236,14 +290,16 @@ function starteQuizshow(ziel, version, spiel = {}) {
   function baueScoreboard(neu, alle) {
     const feld = el("section", "show-board");
     feld.append(el("h2", "", "Scoreboard"));
-    if (!bestenliste.length) {
+    if (online && !onlineListe) feld.append(el("p", "show-offline", "Das Online-Scoreboard ist gerade nicht erreichbar. Hier siehst du nur die Versuche von diesem Gerät."));
+    const eintraege = onlineListe || bestenliste;
+    if (!eintraege.length) {
       feld.append(el("p", "", "Noch kein Versuch. Spiel eine Runde, dann steht dein Name hier."));
       return feld;
     }
     const liste = el("ol");
-    bestenliste.forEach((e, i) => {
+    eintraege.forEach((e, i) => {
       if (!alle && i >= ZEIGEN && e !== neu) return;
-      const rang = bestenliste.findIndex((x) => x.punkte === e.punkte) + 1; // gleiche Punkte, gleicher Rang
+      const rang = eintraege.findIndex((x) => x.punkte === e.punkte) + 1; // gleiche Punkte, gleicher Rang
       const li = el("li", e === neu ? "neu" : "");
       const wer = el("span", "show-wer");
       wer.append(el("strong", "", e.name), el("small", "", `Bis Level ${e.level}, ${e.bonus} % Bonus`));
@@ -251,10 +307,11 @@ function starteQuizshow(ziel, version, spiel = {}) {
       liste.append(li);
     });
     feld.append(liste);
+    if (neu && !eintraege.includes(neu)) feld.append(el("p", "show-offline", `${zahl(neu.punkte)} Punkte reichen gerade nicht für die besten ${MERKEN}.`));
     const tausche = (an) => feld.replaceWith(baueScoreboard(neu, an));
     const knoepfe = el("div", "show-boardknoepfe");
-    if (bestenliste.length > ZEIGEN) knoepfe.append(knopf("show-klein", alle ? "Weniger anzeigen" : `Alle ${bestenliste.length} anzeigen`, () => tausche(!alle)));
-    if (zustand === "bereit") {
+    if (eintraege.length > ZEIGEN) knoepfe.append(knopf("show-klein", alle ? "Weniger anzeigen" : `Alle ${eintraege.length} anzeigen`, () => tausche(!alle)));
+    if (zustand === "bereit" && !online) {
       const leeren = knopf("show-klein", "Scoreboard leeren", () => {
         if (!leeren.sicher) { leeren.sicher = true; leeren.textContent = "Wirklich alles löschen?"; return; }
         bestenliste = [];
@@ -503,7 +560,14 @@ function starteQuizshow(ziel, version, spiel = {}) {
     wieder.append(knopf("show-haupt", "Nochmal spielen", () => neuesSpiel()), knopf("show-neben", "Einstellungen", zuEinstellungen));
     ergebnis.replaceChildren(titel, el("p", "show-endstand", zahl(punkte)),
       el("p", rekord ? "show-rekord neu" : "show-rekord", rekord ? "Neuer Rekord!" : `Punkte. Dein Rekord: ${zahl(Math.max(alterRekord, punkte))}`), werte, wieder);
-    ergebnis.append(baueScoreboard(punkte ? trageEin() : null));
+    const versuch = punkte ? trageEin() : null;
+    let feld = baueScoreboard(versuch);
+    if (online && versuch) {
+      feld = el("section", "show-board");
+      feld.append(el("h2", "", "Scoreboard"), el("p", "", "Dein Versuch wird eingetragen …"));
+      sendeVersuch(versuch, feld);
+    }
+    ergebnis.append(feld);
     if (falsche.length) {
       const liste = el("ol", "show-fehler");
       falsche.forEach((f) => {
@@ -980,8 +1044,6 @@ function starteQuizshow(ziel, version, spiel = {}) {
   document.fonts?.load('800 46px "Funnel Display"').then(() => male(), () => {});
 
   /* ---------- Start ---------- */
-  const nameFeld = el("label", "show-name", "Dein Name fürs Scoreboard");
-  nameFeld.append(name);
   optionen.append(nameFeld, el("p", "show-regeln", REGELN));
   gruppe("Thema", "thema", THEMEN);
   gruppe("Zeit bei Level 1", "zeit", ZEITEN);

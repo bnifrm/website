@@ -40,7 +40,11 @@
 .show-name input::placeholder { color: var(--leise); opacity: 1; }
 .show-name input:focus { outline: none; border-color: var(--blau); }
 
+.show-name small { font-family: "Funnel Sans", system-ui, sans-serif; font-weight: 400; font-size: 0.875rem; color: var(--leise); }
+
 /* Scoreboard */
+.wartung .show-offline { margin-bottom: 0.5rem; font-size: 0.9375rem; }
+.wartung .show-board ol + .show-offline { margin-top: 0.5rem; }
 .show-board h2 { font-size: 1.0625rem; letter-spacing: -0.01em; margin-bottom: 0.5rem; }
 .show-ende .show-board { margin-bottom: 1.5rem; }
 .show-ende .show-board h2 { font-size: 1.25rem; }
