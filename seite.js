@@ -1,8 +1,8 @@
 /* Gemeinsamer Code für alle Seiten: Wartungsmodus, Kopf- und Fußzeile.
    Name und Menü hier ändern, dann gilt es überall. */
-// Nach Änderungen an seite.js, style.css oder snake.js hochzählen, auch das ?v=... in den
+// Nach Änderungen an seite.js, style.css, snake.js oder quizshow.js hochzählen, auch das ?v=... in den
 // HTML-Dateien. Sonst zeigen Geräte bis zu 10 Minuten lang noch die alte Version.
-const VERSION = "11";
+const VERSION = "12";
 
 const SEITE = {
   name: "bueni.info",
@@ -93,11 +93,48 @@ function zeigeWartung(w) {
   if (w.bis) karte.append(el("p", "wartung-bis", "Voraussichtlich wieder da: " + w.bis));
   document.body.replaceChildren(karte);
 
-  // Snake zum Zeitvertreib. Fehlt snake.js, bleibt einfach nur der Hinweis stehen.
-  const spiel = el("script");
-  spiel.src = "/snake.js?v=" + VERSION;
-  spiel.onload = () => starteSnake(karte, VERSION);
-  document.head.append(spiel);
+  baueSpielwahl(karte);
+}
+
+/* ---------- Spiele auf der Wartungsseite ---------- */
+// Das erste Spiel ist beim ersten Besuch ausgewählt. Reihenfolge tauschen: Zeilen tauschen.
+const SPIELE = [
+  { name: "Snake", datei: "/snake.js", starte: (ziel) => starteSnake(ziel, VERSION) },
+  { name: "Quizshow", datei: "/quizshow.js", starte: (ziel) => starteQuizshow(ziel, VERSION) }
+];
+
+function baueSpielwahl(karte) {
+  const wahl = el("div", "spielwahl");
+  wahl.setAttribute("role", "group");
+  wahl.setAttribute("aria-label", "Spiel auswählen");
+  const felder = SPIELE.map(() => el("div", "spiel"));
+
+  // Jedes Spiel wird erst geladen, wenn es jemand auswählt.
+  function zeige(nr) {
+    SPIELE.forEach((spiel, i) => {
+      felder[i].hidden = i !== nr;
+      wahl.children[i].setAttribute("aria-pressed", String(i === nr));
+    });
+    try { localStorage.setItem("spiel", SPIELE[nr].name); } catch { /* wird nicht gemerkt */ }
+    if (felder[nr].geladen) return;
+    felder[nr].geladen = true;
+    const skript = el("script");
+    skript.src = SPIELE[nr].datei + "?v=" + VERSION;
+    skript.onload = () => SPIELE[nr].starte(felder[nr]);
+    skript.onerror = () => felder[nr].append(el("p", "spiel-fehlt", "Das Spiel konnte nicht geladen werden. Lade die Seite neu."));
+    document.head.append(skript);
+  }
+
+  SPIELE.forEach((spiel, i) => {
+    const knopf = el("button", "", spiel.name);
+    knopf.type = "button";
+    knopf.addEventListener("click", () => zeige(i));
+    wahl.append(knopf);
+  });
+  karte.append(wahl, ...felder);
+  let zuletzt = null;
+  try { zuletzt = localStorage.getItem("spiel"); } catch { /* dann das erste */ }
+  zeige(Math.max(0, SPIELE.findIndex((spiel) => spiel.name === zuletzt)));
 }
 
 /* ---------- Abschnitte, die noch nicht fertig sind ---------- */

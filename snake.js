@@ -527,7 +527,7 @@ function starteSnake(ziel, version) {
   ["pointerup", "pointercancel"].forEach((n) => window.addEventListener(n, () => { beginn = null; }));
 
   window.addEventListener("keydown", (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || box.closest("[hidden]")) return; // hidden: gerade ist ein anderes Spiel dran
     const r = TASTEN[e.key] || TASTEN[e.key.toLowerCase()];
     if (r) {
       e.preventDefault();

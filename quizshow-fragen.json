@@ -1,0 +1,1763 @@
+{
+  "stand": "Dezember 2026",
+  "fragen": [
+    {
+      "level": 1,
+      "thema": "marketing",
+      "frage": "Wofür steht das erste A in der Werbeformel AIDA?",
+      "richtig": "Attention, also Aufmerksamkeit",
+      "falsch": ["Action, also Handlung", "Advertising, also Werbung"],
+      "warum": "AIDA heißt Attention, Interest, Desire, Action: Aufmerksamkeit, Interesse, Wunsch, Handlung."
+    },
+    {
+      "level": 1,
+      "thema": "marketing",
+      "frage": "Welches Instrument gehört zu den vier P im Marketing-Mix?",
+      "richtig": "Preispolitik",
+      "falsch": ["Personalpolitik", "Produktionsplanung"],
+      "warum": "Die vier Instrumente sind Produkt-, Preis-, Kommunikations- und Distributionspolitik."
+    },
+    {
+      "level": 1,
+      "thema": "marketing",
+      "frage": "Wie kommt ein Kaufvertrag zustande?",
+      "richtig": "Durch Antrag und Annahme",
+      "falsch": ["Durch die Lieferung der Ware", "Durch die Bezahlung der Rechnung"],
+      "warum": "Zwei übereinstimmende Willenserklärungen genügen. Lieferung und Zahlung erfüllen den Vertrag erst."
+    },
+    {
+      "level": 1,
+      "thema": "marketing",
+      "frage": "Ein verärgerter Kunde ruft an. Was machen Sie als Erstes?",
+      "richtig": "Zuhören und ausreden lassen",
+      "falsch": ["Den Fehler sofort rechtfertigen", "Gleich einen Rabatt anbieten"],
+      "warum": "Erst annehmen und verstehen, dann lösen. Rechtfertigungen verärgern zusätzlich."
+    },
+    {
+      "level": 1,
+      "thema": "marketing",
+      "frage": "Was ist eine Zielgruppe?",
+      "richtig": "Alle, die eine Werbung erreichen soll",
+      "falsch": ["Alle, die im Vertrieb arbeiten", "Alle, die schon einmal reklamiert haben"],
+      "warum": "Im Werbeplan heißt sie auch Streukreis, zum Beispiel Fuhrparkleiter von Speditionen."
+    },
+    {
+      "level": 1,
+      "thema": "marketing",
+      "frage": "Welcher Verkaufsweg ist direkter Absatz?",
+      "richtig": "Der eigene Onlineshop",
+      "falsch": ["Der Verkauf über den Großhandel", "Der Verkauf über Vertragshändler"],
+      "warum": "Direkt heißt: Der Anbieter verkauft selbst an den Endkunden, ohne Händler dazwischen."
+    },
+    {
+      "level": 1,
+      "thema": "marketing",
+      "frage": "Mit welcher Frage ermitteln Sie den Bedarf eines Kunden am besten?",
+      "richtig": "Was ist Ihnen beim Service wichtig?",
+      "falsch": ["Möchten Sie das heute noch kaufen?", "Finden Sie unser Angebot auch gut?"],
+      "warum": "Offene W-Fragen bringen den Kunden zum Erzählen. Auf die anderen antwortet er nur mit Ja oder Nein."
+    },
+    {
+      "level": 1,
+      "thema": "marketing",
+      "frage": "Wofür nutzt ein Betrieb ein CRM-System?",
+      "richtig": "Für Kundendaten und Kontakte",
+      "falsch": ["Für Löhne und Gehälter", "Für Lagerbestände und Inventur"],
+      "warum": "CRM heißt Customer-Relationship-Management. Es hilft, Kunden gezielt anzusprechen."
+    },
+    {
+      "level": 1,
+      "thema": "marketing",
+      "frage": "Was ist Sponsoring?",
+      "richtig": "Geld oder Leistung gegen Imagegewinn",
+      "falsch": ["Eine Spende ohne Gegenleistung", "Ein fester Rabatt für Stammkunden"],
+      "warum": "Beispiel: Der Betrieb zahlt die Trikots eines Vereins, dafür steht sein Name darauf."
+    },
+    {
+      "level": 1,
+      "thema": "marketing",
+      "frage": "Was gehört auf jeden Fall in ein Angebot?",
+      "richtig": "Art, Menge und Preis",
+      "falsch": ["Einkaufspreis und Gewinn", "Die Namen anderer Kunden"],
+      "warum": "Dazu kommen Liefer- und Zahlungsbedingungen, Lieferzeit und Gültigkeit."
+    },
+    {
+      "level": 1,
+      "thema": "marketing",
+      "frage": "Warum ist es wichtig, Bestandskunden zu halten?",
+      "richtig": "Neue zu gewinnen ist meist teurer",
+      "falsch": ["Sie dürfen nicht mehr wechseln", "Sie zahlen immer höhere Preise"],
+      "warum": "Zufriedene Kunden kaufen wieder und empfehlen den Betrieb weiter."
+    },
+    {
+      "level": 1,
+      "thema": "personal",
+      "frage": "Welcher Betrag wird im Arbeitsvertrag vereinbart?",
+      "richtig": "Das Bruttoentgelt",
+      "falsch": ["Das Nettoentgelt", "Der Auszahlungsbetrag"],
+      "warum": "Das Netto hängt von Steuerklasse und Abgaben der Person ab, deshalb steht im Vertrag das Brutto."
+    },
+    {
+      "level": 1,
+      "thema": "personal",
+      "frage": "Wer vertritt die Beschäftigten gegenüber dem Arbeitgeber?",
+      "richtig": "Der Betriebsrat",
+      "falsch": ["Die Personalabteilung", "Die Industrie- und Handelskammer"],
+      "warum": "Er wird von der Belegschaft gewählt. Seine Rechte stehen im Betriebsverfassungsgesetz."
+    },
+    {
+      "level": 1,
+      "thema": "personal",
+      "frage": "Was ist eine Abmahnung?",
+      "richtig": "Eine Rüge mit Warnung vor Folgen",
+      "falsch": ["Eine fristlose Kündigung", "Eine Kürzung des nächsten Gehalts"],
+      "warum": "Sie benennt das Fehlverhalten, fordert Besserung und droht Folgen bis zur Kündigung an."
+    },
+    {
+      "level": 1,
+      "thema": "personal",
+      "frage": "Was bedeutet (m/w/d) in einer Stellenanzeige?",
+      "richtig": "Alle Geschlechter sind gemeint",
+      "falsch": ["Die Stelle ist mobil und dauerhaft", "Es gibt wechselnde Dienste"],
+      "warum": "Männlich, weiblich, divers. So vermeidet der Betrieb eine Benachteiligung nach dem AGG."
+    },
+    {
+      "level": 1,
+      "thema": "personal",
+      "frage": "Wie lange darf eine Probezeit höchstens dauern?",
+      "richtig": "6 Monate",
+      "falsch": ["3 Monate", "12 Monate"],
+      "warum": "In dieser Zeit gilt eine Kündigungsfrist von 2 Wochen. Bei Azubis sind höchstens 4 Monate erlaubt."
+    },
+    {
+      "level": 1,
+      "thema": "personal",
+      "frage": "Was versteht man unter Onboarding?",
+      "richtig": "Die Einarbeitung neuer Mitarbeiter",
+      "falsch": ["Die Verabschiedung in den Ruhestand", "Die jährliche Gehaltsrunde"],
+      "warum": "Dazu gehören Arbeitsplatz, IT-Zugänge, Einarbeitungsplan und ein Pate."
+    },
+    {
+      "level": 1,
+      "thema": "personal",
+      "frage": "Welcher Weg ist interne Personalbeschaffung?",
+      "richtig": "Die Übernahme eines Azubis",
+      "falsch": ["Eine Anzeige in einem Jobportal", "Ein Auftrag an einen Personalberater"],
+      "warum": "Intern heißt: Die Stelle wird mit Leuten aus dem eigenen Betrieb besetzt."
+    },
+    {
+      "level": 1,
+      "thema": "personal",
+      "frage": "Ein Mitarbeiter wird krank. Was muss er zuerst tun?",
+      "richtig": "Sich sofort beim Arbeitgeber melden",
+      "falsch": ["Drei Tage abwarten und dann anrufen", "Seinem Chef die Diagnose mitteilen"],
+      "warum": "Die Diagnose geht den Arbeitgeber nichts an. Wichtig ist, wie lange er voraussichtlich fehlt."
+    },
+    {
+      "level": 1,
+      "thema": "personal",
+      "frage": "Welche Kündigung ist wirksam?",
+      "richtig": "Ein Brief mit echter Unterschrift",
+      "falsch": ["Eine E-Mail mit Lesebestätigung", "Eine Nachricht per WhatsApp"],
+      "warum": "§ 623 BGB verlangt Schriftform. Wirksam wird die Kündigung mit dem Zugang."
+    },
+    {
+      "level": 1,
+      "thema": "personal",
+      "frage": "Wofür steht die Abkürzung AGG?",
+      "richtig": "Allgemeines Gleichbehandlungsgesetz",
+      "falsch": ["Allgemeine Gehaltsgrundordnung", "Arbeitgeber-Grundgesetz"],
+      "warum": "Es schützt zum Beispiel vor Benachteiligung wegen Alter, Geschlecht, Religion oder Behinderung."
+    },
+    {
+      "level": 1,
+      "thema": "personal",
+      "frage": "Worauf hat ein Mitarbeiter beim Ausscheiden immer Anspruch?",
+      "richtig": "Auf ein Arbeitszeugnis",
+      "falsch": ["Auf eine Abfindung", "Auf ein neues Stellenangebot"],
+      "warum": "Das steht in § 109 der Gewerbeordnung. Eine Abfindung gibt es nicht automatisch."
+    },
+    {
+      "level": 2,
+      "thema": "marketing",
+      "frage": "Was ist Primärforschung?",
+      "richtig": "Neue Daten selbst erheben",
+      "falsch": ["Vorhandene Statistiken auswerten", "Preise der Konkurrenz übernehmen"],
+      "warum": "Zum Beispiel eine eigene Kundenbefragung. Vorhandene Daten auszuwerten ist Sekundärforschung."
+    },
+    {
+      "level": 2,
+      "thema": "marketing",
+      "frage": "Zu welchem Marketinginstrument gehören Rabatt und Skonto?",
+      "richtig": "Preispolitik",
+      "falsch": ["Produktpolitik", "Kommunikationspolitik"],
+      "warum": "Sie heißt auch Kontrahierungspolitik und umfasst alle Preis- und Zahlungsbedingungen."
+    },
+    {
+      "level": 2,
+      "thema": "marketing",
+      "frage": "Worin unterscheidet sich eine Garantie von der Gewährleistung?",
+      "richtig": "Die Garantie ist freiwillig",
+      "falsch": ["Die Garantie ist gesetzlich Pflicht", "Es gibt keinen Unterschied"],
+      "warum": "Die Gewährleistung steht im Gesetz. Eine Garantie sagt der Hersteller oder Händler zusätzlich zu."
+    },
+    {
+      "level": 2,
+      "thema": "marketing",
+      "frage": "Was ist Kulanz?",
+      "richtig": "Entgegenkommen ohne rechtliche Pflicht",
+      "falsch": ["Die gesetzliche Haftung für Mängel", "Ein Vertrag über regelmäßige Wartung"],
+      "warum": "Kulanz hält gute Kunden, auch wenn sie keinen Anspruch haben."
+    },
+    {
+      "level": 2,
+      "thema": "marketing",
+      "frage": "Wie heißt der Weg eines Produkts von der Einführung bis zum Rückgang?",
+      "richtig": "Produktlebenszyklus",
+      "falsch": ["Wertschöpfungskette", "Produktpolitik"],
+      "warum": "Die Phasen sind Einführung, Wachstum, Reife, Sättigung und Rückgang."
+    },
+    {
+      "level": 2,
+      "thema": "marketing",
+      "frage": "Was passiert beim Double-Opt-in für einen Newsletter?",
+      "richtig": "Der Kunde bestätigt die Anmeldung per Link",
+      "falsch": ["Der Kunde bekommt zwei Newsletter im Monat", "Der Kunde meldet sich mit zwei Klicks ab"],
+      "warum": "So kann der Betrieb die Einwilligung später nachweisen."
+    },
+    {
+      "level": 2,
+      "thema": "marketing",
+      "frage": "Was ist in der ABC-Analyse ein A-Kunde?",
+      "richtig": "Ein Kunde mit hohem Umsatzanteil",
+      "falsch": ["Ein Kunde, der ganz neu ist", "Ein Kunde, der im Voraus bezahlt"],
+      "warum": "A-Kunden bringen den Großteil des Umsatzes und werden intensiver betreut."
+    },
+    {
+      "level": 2,
+      "thema": "marketing",
+      "frage": "Was untersucht eine SWOT-Analyse?",
+      "richtig": "Stärken, Schwächen, Chancen, Risiken",
+      "falsch": ["Standort, Werbung, Organisation, Technik", "Umsatz, Kosten, Gewinn, Steuern"],
+      "warum": "Stärken und Schwächen liegen im Betrieb, Chancen und Risiken kommen von außen."
+    },
+    {
+      "level": 2,
+      "thema": "marketing",
+      "frage": "Was ist das Ziel von Öffentlichkeitsarbeit (PR)?",
+      "richtig": "Vertrauen in das Unternehmen schaffen",
+      "falsch": ["Kurzfristig mehr Stück verkaufen", "Den richtigen Verkaufspreis berechnen"],
+      "warum": "Typisch sind Pressemitteilungen oder ein Tag der offenen Tür."
+    },
+    {
+      "level": 2,
+      "thema": "marketing",
+      "frage": "Wer verkauft als fest angestellter Mitarbeiter im Außendienst?",
+      "richtig": "Der Reisende",
+      "falsch": ["Der Handelsvertreter", "Der Makler"],
+      "warum": "Der Reisende ist weisungsgebunden und bekommt Fixum plus Provision. Ein Handelsvertreter ist selbstständig."
+    },
+    {
+      "level": 2,
+      "thema": "marketing",
+      "frage": "Was sagt der Marktanteil aus?",
+      "richtig": "Den eigenen Anteil am Umsatz aller Anbieter",
+      "falsch": ["Den Gewinn pro verkauftem Stück", "Den höchstmöglichen Umsatz am ganzen Markt"],
+      "warum": "Eigener Umsatz ÷ Marktvolumen × 100. Der höchstmögliche Umsatz heißt Marktpotenzial."
+    },
+    {
+      "level": 2,
+      "thema": "personal",
+      "frage": "Wie viel Urlaub schreibt das Gesetz bei einer 6-Tage-Woche mindestens vor?",
+      "richtig": "24 Werktage",
+      "falsch": ["20 Werktage", "30 Werktage"],
+      "warum": "Bei einer 5-Tage-Woche sind das 20 Arbeitstage. Viele Verträge geben mehr."
+    },
+    {
+      "level": 2,
+      "thema": "personal",
+      "frage": "Wer zahlt die gesetzliche Unfallversicherung?",
+      "richtig": "Nur der Arbeitgeber",
+      "falsch": ["Nur der Arbeitnehmer", "Beide je zur Hälfte"],
+      "warum": "Die Beiträge gehen an die Berufsgenossenschaft."
+    },
+    {
+      "level": 2,
+      "thema": "personal",
+      "frage": "Was steht nur in einem qualifizierten Zeugnis?",
+      "richtig": "Leistung und Verhalten",
+      "falsch": ["Art und Dauer der Tätigkeit", "Name und Geburtsdatum"],
+      "warum": "Ein einfaches Zeugnis nennt nur Art und Dauer der Tätigkeit."
+    },
+    {
+      "level": 2,
+      "thema": "personal",
+      "frage": "Wie lange zahlt der Arbeitgeber bei Krankheit das Gehalt weiter?",
+      "richtig": "Bis zu 6 Wochen",
+      "falsch": ["Bis zu 2 Wochen", "Bis zu 6 Monate"],
+      "warum": "Danach zahlt die Krankenkasse Krankengeld."
+    },
+    {
+      "level": 2,
+      "thema": "personal",
+      "frage": "Woran erkennen Sie einen Minijob?",
+      "richtig": "An der monatlichen Verdienstgrenze",
+      "falsch": ["An der Arbeit nur am Wochenende", "An einem Vertrag ohne Urlaub"],
+      "warum": "2027 liegt die Grenze bei 633 € im Monat. Urlaub gibt es auch im Minijob."
+    },
+    {
+      "level": 2,
+      "thema": "personal",
+      "frage": "Was gehört in eine Personalakte?",
+      "richtig": "Der Arbeitsvertrag",
+      "falsch": ["Die Diagnose vom Hausarzt", "Fotos aus privaten Profilen"],
+      "warum": "Hinein darf nur, was mit dem Arbeitsverhältnis zu tun hat."
+    },
+    {
+      "level": 2,
+      "thema": "personal",
+      "frage": "Wie viel Pause ist bei mehr als 6 Stunden Arbeit Pflicht?",
+      "richtig": "30 Minuten",
+      "falsch": ["15 Minuten", "60 Minuten"],
+      "warum": "Sie darf in Abschnitte von mindestens 15 Minuten geteilt werden. Über 9 Stunden sind es 45 Minuten."
+    },
+    {
+      "level": 2,
+      "thema": "personal",
+      "frage": "Welche Frage ist im Vorstellungsgespräch unzulässig?",
+      "richtig": "Planen Sie Kinder?",
+      "falsch": ["Warum möchten Sie wechseln?", "Wann könnten Sie anfangen?"],
+      "warum": "Sie benachteiligt wegen des Geschlechts. Bewerber dürfen hier die Unwahrheit sagen."
+    },
+    {
+      "level": 2,
+      "thema": "personal",
+      "frage": "Was bedeutet Fluktuation im Personalbereich?",
+      "richtig": "Den Weggang von Mitarbeitern",
+      "falsch": ["Die Schwankung der Überstunden", "Den Ausfall durch Krankheit"],
+      "warum": "Eine hohe Quote kostet Geld, weil ständig neue Leute gesucht und eingearbeitet werden."
+    },
+    {
+      "level": 2,
+      "thema": "personal",
+      "frage": "Welche Steuer behält der Arbeitgeber vom Bruttolohn ein?",
+      "richtig": "Die Lohnsteuer",
+      "falsch": ["Die Umsatzsteuer", "Die Gewerbesteuer"],
+      "warum": "Er führt sie direkt an das Finanzamt ab, je nach Person auch Kirchensteuer und Solidaritätszuschlag."
+    },
+    {
+      "level": 2,
+      "thema": "personal",
+      "frage": "Was ist ein Assessment Center?",
+      "richtig": "Ein Auswahlverfahren mit mehreren Aufgaben",
+      "falsch": ["Eine Schulung für neue Führungskräfte", "Eine Abteilung für die Lohnabrechnung"],
+      "warum": "Bewerber lösen zum Beispiel Gruppenaufgaben und Rollenspiele, mehrere Beobachter bewerten."
+    },
+    {
+      "level": 2,
+      "thema": "personal",
+      "frage": "Welche Versicherung gehört zur Sozialversicherung?",
+      "richtig": "Die Rentenversicherung",
+      "falsch": ["Die Haftpflichtversicherung", "Die Rechtsschutzversicherung"],
+      "warum": "Dazu kommen Kranken-, Pflege-, Arbeitslosen- und Unfallversicherung."
+    },
+    {
+      "level": 3,
+      "thema": "marketing",
+      "frage": "Sie werten Zahlen des Statistischen Bundesamts aus. Welche Marktforschung ist das?",
+      "richtig": "Sekundärforschung",
+      "falsch": ["Primärforschung", "Feldforschung"],
+      "warum": "Die Daten sind schon vorhanden. Das geht schnell und ist günstig, passt aber nicht immer genau."
+    },
+    {
+      "level": 3,
+      "thema": "marketing",
+      "frage": "Ihr Betrieb lädt zum kostenlosen Fahrzeugcheck ein. Welches Instrument ist das?",
+      "richtig": "Verkaufsförderung",
+      "falsch": ["Öffentlichkeitsarbeit", "Distributionspolitik"],
+      "warum": "Verkaufsförderung setzt kurzfristige Anreize. PR zielt auf das Image des ganzen Unternehmens."
+    },
+    {
+      "level": 3,
+      "thema": "marketing",
+      "frage": "Was ist ein Werbeträger?",
+      "richtig": "Die Zeitung, in der die Anzeige steht",
+      "falsch": ["Die gestaltete Anzeige selbst", "Die Agentur, die die Anzeige entwirft"],
+      "warum": "Das Medium ist der Werbeträger, die Anzeige oder der Flyer ist das Werbemittel."
+    },
+    {
+      "level": 3,
+      "thema": "marketing",
+      "frage": "Welcher Punkt einer SWOT-Analyse kommt von außen?",
+      "richtig": "Ein neuer Wettbewerber in der Region",
+      "falsch": ["Lange Wartezeiten in der Werkstatt", "Viele erfahrene eigene Mitarbeiter"],
+      "warum": "Chancen und Risiken sind extern, Stärken und Schwächen intern."
+    },
+    {
+      "level": 3,
+      "thema": "marketing",
+      "frage": "Welches Werbeziel ist SMART formuliert?",
+      "richtig": "15 neue Verträge bis zum 31. Mai",
+      "falsch": ["Deutlich mehr Kunden als im Vorjahr", "Die bekannteste Werkstatt werden"],
+      "warum": "SMART heißt spezifisch, messbar, attraktiv, realistisch und terminiert."
+    },
+    {
+      "level": 3,
+      "thema": "marketing",
+      "frage": "Wann ist vergleichende Werbung erlaubt?",
+      "richtig": "Wenn sie sachlich und nachprüfbar ist",
+      "falsch": ["Wenn der eigene Preis niedriger ist", "Nie, sie ist in Deutschland verboten"],
+      "warum": "Sie darf Mitbewerber nicht herabsetzen und nicht irreführen."
+    },
+    {
+      "level": 3,
+      "thema": "marketing",
+      "frage": "In einem Angebot steht „freibleibend“. Was bedeutet das?",
+      "richtig": "Der Verkäufer ist nicht daran gebunden",
+      "falsch": ["Die Lieferung ist für den Kunden kostenlos", "Der Kunde kann die Ware zurückgeben"],
+      "warum": "Freizeichnungsklauseln heben die Bindung auf, zum Beispiel auch „solange Vorrat reicht“."
+    },
+    {
+      "level": 3,
+      "thema": "marketing",
+      "frage": "Welche Kennzahl fragt, ob Kunden den Betrieb weiterempfehlen?",
+      "richtig": "Net Promoter Score",
+      "falsch": ["Wiederkaufrate", "Beschwerdequote"],
+      "warum": "Kunden antworten auf einer Skala von 0 bis 10."
+    },
+    {
+      "level": 3,
+      "thema": "marketing",
+      "frage": "Wem gehört ein geleastes Fahrzeug?",
+      "richtig": "Dem Leasinggeber",
+      "falsch": ["Dem Leasingnehmer", "Beiden je zur Hälfte"],
+      "warum": "Der Kunde zahlt Raten für die Nutzung. Das schont die Liquidität, er wird aber nicht Eigentümer."
+    },
+    {
+      "level": 3,
+      "thema": "marketing",
+      "frage": "Welche Werbung geht ohne Einwilligung, solange niemand widerspricht?",
+      "richtig": "Ein Werbebrief",
+      "falsch": ["Eine Werbe-E-Mail", "Ein Werbeanruf bei Privatleuten"],
+      "warum": "E-Mail-Werbung braucht vorher eine Einwilligung, Anrufe bei Verbrauchern auch."
+    },
+    {
+      "level": 3,
+      "thema": "marketing",
+      "frage": "In welcher Reihenfolge läuft Beschwerdemanagement ab?",
+      "richtig": "Annehmen, bearbeiten, reagieren, auswerten",
+      "falsch": ["Bearbeiten, auswerten, annehmen, reagieren", "Auswerten, annehmen, reagieren, bearbeiten"],
+      "warum": "Das Auswerten am Ende stellt die Ursache ab, damit der Fehler nicht wieder passiert."
+    },
+    {
+      "level": 3,
+      "thema": "marketing",
+      "frage": "Welche Pflicht hat der Käufer aus dem Kaufvertrag?",
+      "richtig": "Zahlen und die Ware abnehmen",
+      "falsch": ["Das Eigentum verschaffen", "Die Ware mangelfrei übergeben"],
+      "warum": "Mangelfreie Übergabe und Eigentum schuldet der Verkäufer."
+    },
+    {
+      "level": 3,
+      "thema": "marketing",
+      "frage": "Im Netz steht scharfe Kritik an Ihrem Betrieb. Wie reagieren Sie?",
+      "richtig": "Sachlich antworten und Lösung anbieten",
+      "falsch": ["Nicht antworten, das vergeht wieder", "Selbst eine gute Bewertung schreiben"],
+      "warum": "Andere Kunden lesen mit. Selbst erfundene Bewertungen sind irreführende Werbung."
+    },
+    {
+      "level": 3,
+      "thema": "personal",
+      "frage": "Welche Kündigungsfrist gilt in der Probezeit?",
+      "richtig": "2 Wochen",
+      "falsch": ["4 Wochen", "Gar keine Frist"],
+      "warum": "§ 622 BGB. Der letzte Tag muss nicht auf den 15. oder das Monatsende fallen."
+    },
+    {
+      "level": 3,
+      "thema": "personal",
+      "frage": "Sie beschreiben, welche Person Sie suchen. Wie heißt das Dokument?",
+      "richtig": "Anforderungsprofil",
+      "falsch": ["Stellenbeschreibung", "Stellenplan"],
+      "warum": "Die Stellenbeschreibung beschreibt die Stelle, das Anforderungsprofil die passende Person."
+    },
+    {
+      "level": 3,
+      "thema": "personal",
+      "frage": "Eine Bank fragt am Telefon nach dem Gehalt eines Mitarbeiters. Was tun Sie?",
+      "richtig": "Ohne seine Einwilligung nichts sagen",
+      "falsch": ["Nur das Nettogehalt nennen", "Antworten, wenn die Nummer stimmt"],
+      "warum": "Das verlangt der Datenschutz. Der Mitarbeiter kann selbst eine Gehaltsbescheinigung vorlegen."
+    },
+    {
+      "level": 3,
+      "thema": "personal",
+      "frage": "Wonach fragt der qualitative Personalbedarf?",
+      "richtig": "Welche Qualifikationen gebraucht werden",
+      "falsch": ["Wie viele Leute gebraucht werden", "Ab wann neue Leute gebraucht werden"],
+      "warum": "„Wie viele“ ist der quantitative Bedarf, „ab wann“ der zeitliche und „wo“ der örtliche."
+    },
+    {
+      "level": 3,
+      "thema": "personal",
+      "frage": "Welcher Vorteil spricht für eine interne Besetzung?",
+      "richtig": "Die Person kennt den Betrieb schon",
+      "falsch": ["Die Auswahl ist besonders groß", "Es entsteht nirgends eine Lücke"],
+      "warum": "Dazu kommen geringe Kosten und Motivation. Dafür fehlt die Person an ihrer alten Stelle."
+    },
+    {
+      "level": 3,
+      "thema": "personal",
+      "frage": "Welcher Satz ist in einer Stellenanzeige heikel?",
+      "richtig": "Verstärkung für unser junges Team",
+      "falsch": ["Sehr gute Deutschkenntnisse erwünscht", "Kaufmännische Ausbildung erforderlich"],
+      "warum": "„Jung“ kann Ältere benachteiligen und verstößt dann gegen das AGG."
+    },
+    {
+      "level": 3,
+      "thema": "personal",
+      "frage": "Welche Weiterbildung findet „on the job“ statt?",
+      "richtig": "Job-Rotation im eigenen Betrieb",
+      "falsch": ["Ein Seminar in einem Tagungshotel", "Ein Fernlehrgang am Abend"],
+      "warum": "On the job heißt: Lernen am Arbeitsplatz durch wechselnde oder neue Aufgaben."
+    },
+    {
+      "level": 3,
+      "thema": "personal",
+      "frage": "Wie viel Ruhezeit muss zwischen zwei Arbeitstagen mindestens liegen?",
+      "richtig": "11 Stunden",
+      "falsch": ["8 Stunden", "9 Stunden"],
+      "warum": "Wer um 22 Uhr aufhört, darf frühestens um 9 Uhr wieder anfangen (§ 5 Arbeitszeitgesetz)."
+    },
+    {
+      "level": 3,
+      "thema": "personal",
+      "frage": "Wo ruft der Arbeitgeber eine elektronische Krankschreibung ab?",
+      "richtig": "Bei der Krankenkasse",
+      "falsch": ["Direkt beim Hausarzt", "Bei der Agentur für Arbeit"],
+      "warum": "Der Mitarbeiter muss sich trotzdem selbst sofort krankmelden."
+    },
+    {
+      "level": 3,
+      "thema": "personal",
+      "frage": "Wer ist für Anmeldung und Abgaben eines Minijobs zuständig?",
+      "richtig": "Die Minijob-Zentrale",
+      "falsch": ["Die Agentur für Arbeit", "Das Finanzamt"],
+      "warum": "Bei Midijobs und normalen Stellen ist es die Krankenkasse des Mitarbeiters."
+    },
+    {
+      "level": 3,
+      "thema": "personal",
+      "frage": "Was erledigen Sie vor dem ersten Arbeitstag einer neuen Kollegin?",
+      "richtig": "Arbeitsplatz und IT-Zugänge einrichten",
+      "falsch": ["Das Gespräch zum Ende der Probezeit führen", "Ein Zwischenzeugnis schreiben"],
+      "warum": "Dazu kommen Einarbeitungsplan und Pate."
+    },
+    {
+      "level": 3,
+      "thema": "personal",
+      "frage": "Welches Merkmal schützt das AGG nicht?",
+      "richtig": "Die Berufserfahrung",
+      "falsch": ["Das Alter", "Die Religion"],
+      "warum": "Geschützt sind auch Herkunft, Geschlecht, Behinderung, Weltanschauung und sexuelle Identität."
+    },
+    {
+      "level": 4,
+      "thema": "marketing",
+      "frage": "Dürfen Sie einer Firma ohne Einwilligung eine Werbe-E-Mail schicken?",
+      "richtig": "Nein, auch Firmen müssen vorher zustimmen",
+      "falsch": ["Ja, das Verbot schützt nur Verbraucher", "Ja, wenn die Adresse im Impressum steht"],
+      "warum": "§ 7 UWG gilt auch zwischen Unternehmen. Eine Ausnahme gibt es nur bei Bestandskunden."
+    },
+    {
+      "level": 4,
+      "thema": "marketing",
+      "frage": "Sie senken für Verbraucher einen Preis. Welchen Vergleichspreis geben Sie an?",
+      "richtig": "Den niedrigsten der letzten 30 Tage",
+      "falsch": ["Den höchsten der letzten 30 Tage", "Die unverbindliche Preisempfehlung"],
+      "warum": "Das verlangt die Preisangabenverordnung. So lassen sich Preise vorher nicht künstlich erhöhen."
+    },
+    {
+      "level": 4,
+      "thema": "marketing",
+      "frage": "Ein Produkt ist in der Sättigungsphase. Welche Maßnahme passt?",
+      "richtig": "Relaunch oder neue Zielgruppe",
+      "falsch": ["Einführungswerbung starten", "Den Preis deutlich erhöhen"],
+      "warum": "Ziel ist neues Interesse oder ein neuer Markt, bevor der Rückgang beginnt."
+    },
+    {
+      "level": 4,
+      "thema": "marketing",
+      "frage": "Hoher Marktanteil, aber der Markt wächst kaum. Wie heißt dieses BCG-Feld?",
+      "richtig": "Cash Cow",
+      "falsch": ["Star", "Question Mark"],
+      "warum": "Cash Cows bringen Gewinne, die man abschöpft und zum Beispiel in Stars steckt."
+    },
+    {
+      "level": 4,
+      "thema": "marketing",
+      "frage": "Was gilt beim kritischen Umsatz von Reisendem und Handelsvertreter?",
+      "richtig": "Beide kosten gleich viel",
+      "falsch": ["Der Betrieb macht keinen Gewinn mehr", "Die Provision des Reisenden endet"],
+      "warum": "Darunter ist der Handelsvertreter günstiger, darüber der Reisende."
+    },
+    {
+      "level": 4,
+      "thema": "marketing",
+      "frage": "Welches Recht hat ein Käufer bei einem Mangel zuerst?",
+      "richtig": "Nacherfüllung",
+      "falsch": ["Rücktritt", "Minderung"],
+      "warum": "Er wählt Reparatur oder Ersatz. Erst wenn das scheitert, kommen die anderen Rechte."
+    },
+    {
+      "level": 4,
+      "thema": "marketing",
+      "frage": "Wie lange haftet der Verkäufer gesetzlich für Mängel an neuer Ware?",
+      "richtig": "2 Jahre",
+      "falsch": ["6 Monate", "3 Jahre"],
+      "warum": "Die Frist beginnt mit der Übergabe. Repariert der Händler für einen Verbraucher, kommen einmalig 12 Monate dazu."
+    },
+    {
+      "level": 4,
+      "thema": "marketing",
+      "frage": "Ein Kunde fragt, welche Daten Sie über ihn speichern. Was gilt?",
+      "richtig": "Er bekommt kostenlos Auskunft",
+      "falsch": ["Das bleibt ein Betriebsgeheimnis", "Auskunft gibt es nur vor Gericht"],
+      "warum": "Das Recht steht in der DSGVO. Prüfen Sie vorher, ob die Anfrage wirklich von ihm kommt."
+    },
+    {
+      "level": 4,
+      "thema": "marketing",
+      "frage": "Welchen Nachteil hat der Verkauf über Händler?",
+      "richtig": "Die Handelsspanne mindert den Erlös",
+      "falsch": ["Die Reichweite wird viel kleiner", "Sie brauchen mehr eigene Verkäufer"],
+      "warum": "Dazu kommt weniger Kontrolle über Preis und Beratung. Vorteil ist die große Reichweite."
+    },
+    {
+      "level": 4,
+      "thema": "marketing",
+      "frage": "Eine Influencerin wirbt bezahlt für Ihren Betrieb. Was ist Pflicht?",
+      "richtig": "Den Beitrag als Werbung kennzeichnen",
+      "falsch": ["Den Beitrag nach 24 Stunden löschen", "Im Beitrag die Bezahlung beziffern"],
+      "warum": "Ohne Kennzeichnung ist es Schleichwerbung und damit unlauter."
+    },
+    {
+      "level": 4,
+      "thema": "marketing",
+      "frage": "Was meint im Werbeplan das Streugebiet?",
+      "richtig": "Wo geworben wird",
+      "falsch": ["Wann geworben wird", "Wer erreicht werden soll"],
+      "warum": "Streuzeit ist der Zeitraum, Streukreis die Zielgruppe."
+    },
+    {
+      "level": 4,
+      "thema": "marketing",
+      "frage": "Wie machen Sie den Außendienst günstiger und umweltfreundlicher?",
+      "richtig": "Touren bündeln und per Video beraten",
+      "falsch": ["Öfter spontan bei Kunden vorbeifahren", "Mehr gedruckte Prospekte verteilen"],
+      "warum": "Das spart Fahrten, Zeit und Kosten. Mit Umweltaussagen werben Sie aber nur mit Nachweis."
+    },
+    {
+      "level": 4,
+      "thema": "personal",
+      "frage": "Ein Mitarbeiter schickt ein Foto seiner unterschriebenen Kündigung. Ist sie wirksam?",
+      "richtig": "Nein, das Original muss ankommen",
+      "falsch": ["Ja, die Unterschrift ist zu sehen", "Ja, sobald der Chef es gelesen hat"],
+      "warum": "Schriftform heißt: Papier mit eigenhändiger Unterschrift, das den Arbeitgeber erreicht."
+    },
+    {
+      "level": 4,
+      "thema": "personal",
+      "frage": "Eine Befristung wurde nur mündlich vereinbart. Welche Folge hat das?",
+      "richtig": "Der Vertrag gilt als unbefristet",
+      "falsch": ["Der ganze Vertrag ist ungültig", "Die Befristung gilt trotzdem"],
+      "warum": "Eine Befristung muss schriftlich sein. Fehlt das, läuft der Vertrag unbefristet weiter (Stand Dezember 2026)."
+    },
+    {
+      "level": 4,
+      "thema": "personal",
+      "frage": "Wie lange dürfen Sie einen Vertrag ohne Sachgrund höchstens befristen?",
+      "richtig": "2 Jahre",
+      "falsch": ["1 Jahr", "3 Jahre"],
+      "warum": "Bis zu drei Verlängerungen sind möglich. Geplant sind 4 Jahre, das gilt aber noch nicht (Stand Dezember 2026)."
+    },
+    {
+      "level": 4,
+      "thema": "personal",
+      "frage": "Der Betriebsrat wurde vor einer Kündigung nicht angehört. Was ist die Folge?",
+      "richtig": "Die Kündigung ist unwirksam",
+      "falsch": ["Die Kündigungsfrist verdoppelt sich", "Der Betrieb zahlt nur ein Bußgeld"],
+      "warum": "§ 102 BetrVG verlangt die Anhörung vor jeder Kündigung."
+    },
+    {
+      "level": 4,
+      "thema": "personal",
+      "frage": "Bis zu welchem Monatsverdienst ist eine Stelle 2027 ein Minijob?",
+      "richtig": "633 €",
+      "falsch": ["603 €", "2.000 €"],
+      "warum": "Die Grenze folgt dem Mindestlohn: 14,60 € × 130 ÷ 3, aufgerundet. Bis 2.000 € reicht der Midijob."
+    },
+    {
+      "level": 4,
+      "thema": "personal",
+      "frage": "Ab wann ist ohne andere Anordnung ein Attest nötig?",
+      "richtig": "Bei mehr als 3 Kalendertagen",
+      "falsch": ["Schon ab dem ersten Tag", "Bei mehr als 7 Kalendertagen"],
+      "warum": "Der Arbeitgeber darf es früher verlangen. Eine Pflicht ab Tag 1 ist geplant, gilt aber noch nicht (Stand Dezember 2026)."
+    },
+    {
+      "level": 4,
+      "thema": "personal",
+      "frage": "Wovon wird die Kirchensteuer berechnet?",
+      "richtig": "Von der Lohnsteuer",
+      "falsch": ["Vom Bruttolohn", "Vom Nettolohn"],
+      "warum": "In den meisten Bundesländern sind es 9 % der Lohnsteuer, in Bayern und Baden-Württemberg 8 %."
+    },
+    {
+      "level": 4,
+      "thema": "personal",
+      "frage": "Wie lang ist die Mutterschutzfrist im Normalfall?",
+      "richtig": "6 Wochen vor, 8 Wochen nach der Geburt",
+      "falsch": ["8 Wochen vor, 6 Wochen nach der Geburt", "6 Wochen vor, 6 Wochen nach der Geburt"],
+      "warum": "Bei Früh- und Mehrlingsgeburten sind es danach 12 Wochen."
+    },
+    {
+      "level": 4,
+      "thema": "personal",
+      "frage": "Jemand übernimmt zusätzlich gleichartige Aufgaben. Wie heißt das?",
+      "richtig": "Job-Enlargement",
+      "falsch": ["Job-Enrichment", "Job-Rotation"],
+      "warum": "Enrichment bedeutet mehr Verantwortung, Rotation einen Wechsel des Arbeitsplatzes."
+    },
+    {
+      "level": 4,
+      "thema": "personal",
+      "frage": "Wann entsteht der volle gesetzliche Urlaubsanspruch?",
+      "richtig": "Nach 6 Monaten im Betrieb",
+      "falsch": ["Am ersten Arbeitstag", "Nach 12 Monaten im Betrieb"],
+      "warum": "Vorher gibt es Teilurlaub: ein Zwölftel für jeden vollen Monat."
+    },
+    {
+      "level": 4,
+      "thema": "personal",
+      "frage": "Eine Mitarbeiterin möchte ihre Personalakte sehen. Was gilt?",
+      "richtig": "Sie darf sie einsehen",
+      "falsch": ["Das darf nur der Betriebsrat", "Das geht erst nach einer Kündigung"],
+      "warum": "§ 83 BetrVG. Sie darf ein Betriebsratsmitglied mitnehmen und eine Gegendarstellung beifügen."
+    },
+    {
+      "level": 4,
+      "thema": "personal",
+      "frage": "Wie lange kann ein Elternteil pro Kind höchstens Elternzeit nehmen?",
+      "richtig": "3 Jahre",
+      "falsch": ["1 Jahr", "14 Monate"],
+      "warum": "In der Elternzeit besteht besonderer Kündigungsschutz. 14 Monate kennt man vom Elterngeld."
+    },
+    {
+      "level": 5,
+      "thema": "marketing",
+      "frage": "Eine Firma zahlt nicht, es gab weder Mahnung noch Termin. Wann beginnt spätestens der Verzug?",
+      "richtig": "30 Tage nach Fälligkeit und Rechnung",
+      "falsch": ["14 Tage nach der Lieferung", "Erst nach der dritten Mahnung"],
+      "warum": "Bei Verbrauchern gilt das nur, wenn die Rechnung darauf hinweist."
+    },
+    {
+      "level": 5,
+      "thema": "marketing",
+      "frage": "Wie lange kann ein Schuldner dem Mahnbescheid widersprechen?",
+      "richtig": "2 Wochen",
+      "falsch": ["1 Woche", "1 Monat"],
+      "warum": "Auch für den Einspruch gegen den Vollstreckungsbescheid sind es 2 Wochen."
+    },
+    {
+      "level": 5,
+      "thema": "marketing",
+      "frage": "Ab wann laufen die drei Jahre Verjährung einer Forderung?",
+      "richtig": "Ab dem Ende des Jahres, in dem sie entstand",
+      "falsch": ["Ab dem Tag nach der Lieferung der Ware", "Ab dem Datum der letzten Mahnung"],
+      "warum": "Eine Forderung aus dem Mai 2026 verjährt also erst nach dem 31. Dezember 2029."
+    },
+    {
+      "level": 5,
+      "thema": "marketing",
+      "frage": "Wie schnell müssen Sie eine Datenauskunft nach der DSGVO erteilen?",
+      "richtig": "Innerhalb eines Monats",
+      "falsch": ["Innerhalb von 3 Tagen", "Innerhalb von 6 Monaten"],
+      "warum": "Die Auskunft nennt Daten, Zweck, Herkunft, Empfänger und Speicherdauer."
+    },
+    {
+      "level": 5,
+      "thema": "marketing",
+      "frage": "Was brauchen Sie für einen Werbeanruf bei einer Privatperson?",
+      "richtig": "Ihre ausdrückliche Einwilligung",
+      "falsch": ["Ein vermutetes Interesse", "Einen Eintrag im Telefonbuch"],
+      "warum": "Das vermutete Interesse reicht nur bei Unternehmen."
+    },
+    {
+      "level": 5,
+      "thema": "marketing",
+      "frage": "Ein Privatkunde reklamiert nach 8 Monaten. Wer muss etwas beweisen?",
+      "richtig": "Der Händler, dass die Ware in Ordnung war",
+      "falsch": ["Der Kunde, dass der Mangel von Anfang an da war", "Niemand, der Anspruch ist schon verjährt"],
+      "warum": "Beim Kauf durch Verbraucher wird im ersten Jahr vermutet, dass der Mangel schon bei Übergabe vorlag."
+    },
+    {
+      "level": 5,
+      "thema": "marketing",
+      "frage": "Wie berechnen Sie die Werberendite?",
+      "richtig": "Umsatzzuwachs ÷ Werbekosten",
+      "falsch": ["Werbekosten ÷ Umsatzzuwachs", "Umsatzzuwachs − Werbekosten"],
+      "warum": "Ein Wert über 1 heißt: Der Umsatz ist stärker gestiegen, als die Werbung gekostet hat."
+    },
+    {
+      "level": 5,
+      "thema": "marketing",
+      "frage": "Sie möchten mit „klimaneutral“ werben. Was brauchen Sie?",
+      "richtig": "Einen belastbaren Nachweis",
+      "falsch": ["Ein grünes Firmenlogo", "Eine Erlaubnis der IHK"],
+      "warum": "Unbelegte Umweltaussagen sind Greenwashing und damit irreführende Werbung."
+    },
+    {
+      "level": 5,
+      "thema": "marketing",
+      "frage": "Warum verursacht ein Reisender mehr feste Kosten als ein Handelsvertreter?",
+      "richtig": "Er bekommt ein Fixum",
+      "falsch": ["Er bekommt mehr Provision", "Er vertritt mehrere Firmen"],
+      "warum": "Das Fixum fällt auch ohne Umsatz an. Handelsvertreter bekommen meist nur Provision."
+    },
+    {
+      "level": 5,
+      "thema": "marketing",
+      "frage": "Ein Verbraucher kauft in Ihrem Onlineshop. Wie lange kann er widerrufen?",
+      "richtig": "14 Tage",
+      "falsch": ["7 Tage", "30 Tage"],
+      "warum": "Die Frist beginnt in der Regel, wenn er die Ware erhalten hat."
+    },
+    {
+      "level": 5,
+      "thema": "marketing",
+      "frage": "Welche Kennzahl für Werbeerfolg ist außerökonomisch?",
+      "richtig": "Bekanntheit",
+      "falsch": ["Umsatzzuwachs", "Kosten pro Neukunde"],
+      "warum": "Außerökonomisch sind auch Image, Reichweite und Klickrate."
+    },
+    {
+      "level": 5,
+      "thema": "personal",
+      "frage": "Bis wann muss ein Mitarbeiter gegen seine Kündigung klagen?",
+      "richtig": "3 Wochen nach Zugang",
+      "falsch": ["2 Wochen nach Zugang", "6 Wochen nach Zugang"],
+      "warum": "§ 4 Kündigungsschutzgesetz. Danach gilt die Kündigung in der Regel als wirksam."
+    },
+    {
+      "level": 5,
+      "thema": "personal",
+      "frage": "Wie lautet die gesetzliche Grundkündigungsfrist?",
+      "richtig": "4 Wochen zum 15. oder zum Monatsende",
+      "falsch": ["4 Wochen zum Ende des Quartals", "1 Monat zum 15. oder zum Monatsende"],
+      "warum": "§ 622 BGB. 4 Wochen sind 28 Tage, kein ganzer Monat."
+    },
+    {
+      "level": 5,
+      "thema": "personal",
+      "frage": "Wie lange kann der Arbeitgeber fristlos kündigen, nachdem er den Grund kennt?",
+      "richtig": "2 Wochen",
+      "falsch": ["3 Tage", "1 Monat"],
+      "warum": "§ 626 BGB. Danach bleibt nur die ordentliche Kündigung."
+    },
+    {
+      "level": 5,
+      "thema": "personal",
+      "frage": "Wann gilt das Kündigungsschutzgesetz?",
+      "richtig": "Über 10 Arbeitnehmer und über 6 Monate dabei",
+      "falsch": ["Über 5 Arbeitnehmer und über 3 Monate dabei", "Für alle ab dem ersten Arbeitstag"],
+      "warum": "Dann sind nur personen-, verhaltens- oder betriebsbedingte Kündigungen zulässig."
+    },
+    {
+      "level": 5,
+      "thema": "personal",
+      "frage": "Ein Mitarbeiter arbeitet mehr als 9 Stunden. Wie viel Pause ist Pflicht?",
+      "richtig": "45 Minuten",
+      "falsch": ["30 Minuten", "60 Minuten"],
+      "warum": "Bis 9 Stunden reichen 30 Minuten. Mehr als 10 Stunden am Tag sind in der Regel nicht erlaubt."
+    },
+    {
+      "level": 5,
+      "thema": "personal",
+      "frage": "Wann müssen Sie ein Betriebliches Eingliederungsmanagement anbieten?",
+      "richtig": "Bei über 6 Wochen Krankheit in 12 Monaten",
+      "falsch": ["Bei über 3 Krankmeldungen in einem Jahr", "Nach jedem gemeldeten Arbeitsunfall"],
+      "warum": "Es klärt, wie die Person wieder gesund arbeiten kann. Die Teilnahme ist freiwillig."
+    },
+    {
+      "level": 5,
+      "thema": "personal",
+      "frage": "„Stets zu unserer vollen Zufriedenheit“: Welche Note steckt dahinter?",
+      "richtig": "Gut",
+      "falsch": ["Sehr gut", "Befriedigend"],
+      "warum": "Sehr gut heißt „stets zu unserer vollsten Zufriedenheit“. Ohne „stets“ ist es befriedigend."
+    },
+    {
+      "level": 5,
+      "thema": "personal",
+      "frage": "Wie lange nach der Geburt darf einer Mutter nicht gekündigt werden?",
+      "richtig": "4 Monate",
+      "falsch": ["8 Wochen", "12 Monate"],
+      "warum": "Das Verbot beginnt mit der Schwangerschaft. In der Elternzeit besteht weiter Kündigungsschutz."
+    },
+    {
+      "level": 5,
+      "thema": "personal",
+      "frage": "Ab wann verlängert sich die Kündigungsfrist für den Arbeitgeber zum ersten Mal?",
+      "richtig": "Ab 2 Jahren im Betrieb",
+      "falsch": ["Ab 1 Jahr im Betrieb", "Ab 5 Jahren im Betrieb"],
+      "warum": "Dann gilt 1 Monat zum Monatsende, ab 5 Jahren 2 Monate, ab 8 Jahren 3 Monate."
+    },
+    {
+      "level": 5,
+      "thema": "personal",
+      "frage": "Wie lange kann der Betriebsrat einer ordentlichen Kündigung widersprechen?",
+      "richtig": "1 Woche",
+      "falsch": ["3 Tage", "2 Wochen"],
+      "warum": "3 Tage hat er bei einer fristlosen Kündigung, um Bedenken zu äußern."
+    },
+    {
+      "level": 5,
+      "thema": "personal",
+      "frage": "Ein Mitarbeiter wird im Urlaub krank und hat ein Attest. Was passiert mit den Tagen?",
+      "richtig": "Sie zählen nicht als Urlaub",
+      "falsch": ["Sie sind verbraucht", "Sie werden ausbezahlt"],
+      "warum": "§ 9 Bundesurlaubsgesetz. Er darf den Urlaub aber nicht einfach selbst verlängern."
+    },
+    {
+      "level": 6,
+      "thema": "marketing",
+      "frage": "Ihr Chef hat 500 E-Mail-Adressen gekauft und will Werbung senden. Was raten Sie?",
+      "richtig": "Nicht senden, die Einwilligungen fehlen",
+      "falsch": ["Senden, aber mit einem Abmeldelink", "Senden, aber nur an die Firmen darunter"],
+      "warum": "Es drohen Abmahnungen. Alternativen sind Werbebriefe oder eine Anmeldung mit Double-Opt-in."
+    },
+    {
+      "level": 6,
+      "thema": "marketing",
+      "frage": "Dürfen Sie eine fremde Spedition wegen Wartungsverträgen anrufen?",
+      "richtig": "Ja, wenn ihr Interesse zu vermuten ist",
+      "falsch": ["Nein, Werbeanrufe sind immer verboten", "Ja, bei Firmen gilt gar keine Regel"],
+      "warum": "Bei Unternehmen genügt die mutmaßliche Einwilligung, zum Beispiel weil sie einen eigenen Fuhrpark haben."
+    },
+    {
+      "level": 6,
+      "thema": "marketing",
+      "frage": "Zwei Wochen nach Ihrer Reparatur ist der Fehler wieder da. Was steht dem Kunden zuerst zu?",
+      "richtig": "Nacherfüllung durch Ihre Werkstatt",
+      "falsch": ["Die Rückzahlung der ganzen Rechnung", "Eine fremde Werkstatt auf Ihre Kosten"],
+      "warum": "Eine Reparatur ist ein Werkvertrag. Selbstvornahme, Rücktritt und Minderung kommen erst danach."
+    },
+    {
+      "level": 6,
+      "thema": "marketing",
+      "frage": "Wer entscheidet bei einer mangelhaften Reparatur, wie nachgebessert wird?",
+      "richtig": "Die Werkstatt",
+      "falsch": ["Der Kunde", "Ein Gutachter"],
+      "warum": "Beim Werkvertrag wählt der Unternehmer, beim Kaufvertrag der Käufer."
+    },
+    {
+      "level": 6,
+      "thema": "marketing",
+      "frage": "Sie melden Ihrem Großhändler sichtbare Schäden erst nach sechs Wochen. Was gilt?",
+      "richtig": "Die Ware gilt als genehmigt",
+      "falsch": ["Die Gewährleistung läuft normal weiter", "Der Großhändler muss trotzdem umtauschen"],
+      "warum": "§ 377 HGB: Kaufleute müssen Ware sofort prüfen und Mängel sofort rügen."
+    },
+    {
+      "level": 6,
+      "thema": "marketing",
+      "frage": "Ein guter Stammkunde ist vier Wochen im Zahlungsrückstand. Womit fangen Sie an?",
+      "richtig": "Mit einem freundlichen Anruf",
+      "falsch": ["Mit einem Mahnbescheid", "Mit einem Inkassobüro"],
+      "warum": "Vielleicht ist es ein Versehen. Eine Ratenzahlung halten Sie schriftlich fest."
+    },
+    {
+      "level": 6,
+      "thema": "marketing",
+      "frage": "Ein Kunde nimmt Ihr Angebot ohne Frist erst nach drei Monaten an. Was gilt?",
+      "richtig": "Das ist ein neuer Antrag an Sie",
+      "falsch": ["Der Vertrag gilt zum alten Preis", "Der Kunde muss den neuen Preis zahlen"],
+      "warum": "Unter Abwesenden bindet ein Angebot nur, solange üblicherweise eine Antwort zu erwarten ist."
+    },
+    {
+      "level": 6,
+      "thema": "marketing",
+      "frage": "Nach der Kampagne steigt der Umsatz. Warum beweist das noch keinen Werbeerfolg?",
+      "richtig": "Auch Saison und Konkurrenz wirken mit",
+      "falsch": ["Umsatz lässt sich nicht genau messen", "Werbung wirkt frühestens nach einem Jahr"],
+      "warum": "Außerdem ist Umsatz nicht Gewinn. Fragen Sie neue Kunden, wie sie auf Sie gekommen sind."
+    },
+    {
+      "level": 6,
+      "thema": "marketing",
+      "frage": "Der Umsatz liegt sicher weit über dem kritischen Umsatz. Wer ist günstiger?",
+      "richtig": "Der Reisende",
+      "falsch": ["Der Handelsvertreter", "Beide kosten gleich viel"],
+      "warum": "Das Fixum verteilt sich auf viel Umsatz, und seine Provision ist niedriger."
+    },
+    {
+      "level": 6,
+      "thema": "marketing",
+      "frage": "Wie hoch sind die Verzugszinsen zwischen zwei Unternehmen?",
+      "richtig": "9 Prozentpunkte über dem Basiszinssatz",
+      "falsch": ["5 Prozentpunkte über dem Basiszinssatz", "9 Prozent fest pro Jahr"],
+      "warum": "5 Prozentpunkte gelten, wenn ein Verbraucher beteiligt ist."
+    },
+    {
+      "level": 6,
+      "thema": "marketing",
+      "frage": "Wofür dürfen Sie Bestandskunden ohne Einwilligung E-Mails schicken?",
+      "richtig": "Für eigene ähnliche Waren, mit Widerspruchshinweis",
+      "falsch": ["Für Angebote Ihrer Partnerfirmen, mit Abmeldelink", "Für jede Werbung, solange sie Kunden sind"],
+      "warum": "§ 7 Absatz 3 UWG: Adresse aus einem Verkauf, ähnliche Ware, kein Widerspruch, Hinweis auf dieses Recht."
+    },
+    {
+      "level": 6,
+      "thema": "marketing",
+      "frage": "Ihre AGB liegen erst der Rechnung bei. Was gilt für diesen Vertrag?",
+      "richtig": "Sie gelten nicht, das war zu spät",
+      "falsch": ["Sie gelten ab der Bezahlung", "Sie gelten immer automatisch"],
+      "warum": "Der Kunde muss schon beim Vertragsschluss auf sie hingewiesen werden und sie lesen können."
+    },
+    {
+      "level": 6,
+      "thema": "personal",
+      "frage": "Zwei Tage krank, kein Attest, nichts anderes angeordnet. Wie beurteilen Sie das?",
+      "richtig": "In Ordnung, die Krankmeldung genügt",
+      "falsch": ["Als Verstoß, Attest ist immer Pflicht", "Als Grund für eine Abmahnung"],
+      "warum": "Nötig ist es erst bei mehr als 3 Kalendertagen (Stand Dezember 2026). Sie dürfen es künftig ab Tag 1 verlangen."
+    },
+    {
+      "level": 6,
+      "thema": "personal",
+      "frage": "Jemand kommt trotz eines Gesprächs weiter zu spät. Was ist der nächste Schritt?",
+      "richtig": "Eine schriftliche Abmahnung",
+      "falsch": ["Eine fristlose Kündigung", "Ein Abzug von zwei Urlaubstagen"],
+      "warum": "Erst nach einer erfolglosen Abmahnung kommt meist eine verhaltensbedingte Kündigung infrage."
+    },
+    {
+      "level": 6,
+      "thema": "personal",
+      "frage": "Der Betrieb will die Arbeitszeit per App erfassen. Welches Recht hat der Betriebsrat?",
+      "richtig": "Er bestimmt mit",
+      "falsch": ["Er wird nur informiert", "Er hat hier kein Recht"],
+      "warum": "§ 87 BetrVG: Arbeitszeit und technische Überwachung sind mitbestimmungspflichtig."
+    },
+    {
+      "level": 6,
+      "thema": "personal",
+      "frage": "Der Betriebsrat lehnt eine Einstellung ab. Was kann der Arbeitgeber tun?",
+      "richtig": "Das Arbeitsgericht anrufen",
+      "falsch": ["Die Ablehnung ignorieren", "Den Betriebsrat neu wählen lassen"],
+      "warum": "Das Gericht kann die Zustimmung ersetzen. Vorher lohnt sich ein Gespräch über die Gründe."
+    },
+    {
+      "level": 6,
+      "thema": "personal",
+      "frage": "Eine Mitarbeiterin sagt Ihnen, dass sie schwanger ist. Wen müssen Sie informieren?",
+      "richtig": "Die zuständige Aufsichtsbehörde",
+      "falsch": ["Alle Kollegen in ihrem Team", "Das Finanzamt"],
+      "warum": "Welche das ist, regelt das Bundesland, in Hessen das Regierungspräsidium. Das Team erfährt es nur, wenn sie das möchte."
+    },
+    {
+      "level": 6,
+      "thema": "personal",
+      "frage": "Ein Mitarbeiter ist seit sieben Wochen durchgehend krank. Wer zahlt jetzt?",
+      "richtig": "Die Krankenkasse",
+      "falsch": ["Der Arbeitgeber", "Die Rentenversicherung"],
+      "warum": "Nach 6 Wochen Entgeltfortzahlung gibt es Krankengeld."
+    },
+    {
+      "level": 6,
+      "thema": "personal",
+      "frage": "Ein Sachbearbeiter verhandelt jetzt selbst Preise. Wie heißt diese Entwicklung?",
+      "richtig": "Job-Enrichment",
+      "falsch": ["Job-Enlargement", "Job-Rotation"],
+      "warum": "Er bekommt anspruchsvollere Aufgaben und mehr Verantwortung."
+    },
+    {
+      "level": 6,
+      "thema": "personal",
+      "frage": "Ihre Rechnung ergibt einen negativen Nettopersonalbedarf. Was heißt das?",
+      "richtig": "Es gibt mehr Personal als nötig",
+      "falsch": ["Es fehlen dringend neue Leute", "Die Krankenquote ist zu hoch"],
+      "warum": "Mögliche Schritte: Überstunden abbauen, versetzen, frei werdende Stellen nicht neu besetzen."
+    },
+    {
+      "level": 6,
+      "thema": "personal",
+      "frage": "In einer Anzeige steht „Muttersprache Deutsch“. Wo liegt das Problem?",
+      "richtig": "Benachteiligung wegen der Herkunft",
+      "falsch": ["Benachteiligung wegen des Alters", "Es gibt keins, das ist üblich"],
+      "warum": "Besser ist „sehr gute Deutschkenntnisse in Wort und Schrift“."
+    },
+    {
+      "level": 6,
+      "thema": "personal",
+      "frage": "Darf jemand 10 Stunden am Tag arbeiten?",
+      "richtig": "Ja, wenn der Schnitt bei 8 Stunden bleibt",
+      "falsch": ["Nein, nach 8 Stunden ist immer Schluss", "Ja, wenn die Überstunden bezahlt werden"],
+      "warum": "Der Ausgleich muss innerhalb von 6 Monaten erfolgen (Stand Dezember 2026)."
+    },
+    {
+      "level": 6,
+      "thema": "personal",
+      "frage": "Welchen Beitrag zur Sozialversicherung zahlt der Arbeitnehmer allein?",
+      "richtig": "Den Kinderlosenzuschlag zur Pflege",
+      "falsch": ["Den Zusatzbeitrag der Krankenkasse", "Den Beitrag zur Unfallversicherung"],
+      "warum": "Den Zusatzbeitrag teilen sich beide, die Unfallversicherung zahlt nur der Arbeitgeber."
+    },
+    {
+      "level": 6,
+      "thema": "personal",
+      "frage": "Ein Drittel der Belegschaft geht bald in Rente. Was schlagen Sie zuerst vor?",
+      "richtig": "Nachfolge planen und Wissen weitergeben",
+      "falsch": ["Die Probezeit für Neue verlängern", "Alle Überstunden sofort auszahlen"],
+      "warum": "Dazu passen mehr Ausbildung, Tandems aus Jung und Alt und eine frühe Personalsuche."
+    },
+    {
+      "level": 7,
+      "thema": "marketing",
+      "frage": "Marktvolumen 2 Millionen €, Ihr Umsatz 300.000 €. Wie hoch ist Ihr Marktanteil?",
+      "richtig": "15 %",
+      "falsch": ["6,7 %", "30 %"],
+      "rechnen": true,
+      "warum": "300.000 ÷ 2.000.000 × 100 = 15 %."
+    },
+    {
+      "level": 7,
+      "thema": "marketing",
+      "frage": "Eine Kampagne kostet 4.000 € und bringt 20.000 € mehr Umsatz. Wie hoch ist die Werberendite?",
+      "richtig": "5",
+      "falsch": ["0,2", "16"],
+      "rechnen": true,
+      "warum": "20.000 ÷ 4.000 = 5. Jeder Euro Werbung brachte 5 € Umsatz, aber nicht 5 € Gewinn."
+    },
+    {
+      "level": 7,
+      "thema": "marketing",
+      "frage": "Reisender: 2.000 € Fixum und 2 %. Handelsvertreter: 10 %. Wo liegt der kritische Umsatz?",
+      "richtig": "25.000 €",
+      "falsch": ["20.000 €", "16.667 €"],
+      "rechnen": true,
+      "warum": "2.000 ÷ (0,10 − 0,02) = 25.000 €."
+    },
+    {
+      "level": 7,
+      "thema": "marketing",
+      "frage": "Selbstkosten 800 €, Gewinnzuschlag 25 %. Wie hoch ist der Barverkaufspreis?",
+      "richtig": "1.000 €",
+      "falsch": ["825 €", "1.067 €"],
+      "rechnen": true,
+      "warum": "800 × 1,25 = 1.000 €. Der Gewinn wird vom Hundert gerechnet."
+    },
+    {
+      "level": 7,
+      "thema": "marketing",
+      "frage": "Eine Rechnung über 500 € wird mit 2 % Skonto bezahlt. Wie viel überweist der Kunde?",
+      "richtig": "490 €",
+      "falsch": ["498 €", "480 €"],
+      "rechnen": true,
+      "warum": "500 × 0,98 = 490 €."
+    },
+    {
+      "level": 7,
+      "thema": "marketing",
+      "frage": "3.000 € Werbekosten bringen 12 neue Kunden. Was hat ein Neukunde gekostet?",
+      "richtig": "250 €",
+      "falsch": ["300 €", "360 €"],
+      "rechnen": true,
+      "warum": "3.000 ÷ 12 = 250 €. Den Wert vergleichen Sie mit dem Gewinn, den ein Kunde bringt."
+    },
+    {
+      "level": 7,
+      "thema": "marketing",
+      "frage": "Eine Forderung entstand am 12. August 2025. Wann ist sie verjährt?",
+      "richtig": "Nach dem 31. Dezember 2028",
+      "falsch": ["Nach dem 12. August 2028", "Nach dem 31. Dezember 2027"],
+      "warum": "Drei Jahre ab dem Ende des Entstehungsjahres: 31. Dezember 2025 plus 3 Jahre."
+    },
+    {
+      "level": 7,
+      "thema": "marketing",
+      "frage": "Geringer Marktanteil, stark wachsender Markt: Was tun Sie mit diesem Question Mark?",
+      "richtig": "Gezielt investieren oder aussteigen",
+      "falsch": ["Nur noch Gewinne abschöpfen", "Alles lassen, wie es ist"],
+      "warum": "Abschöpfen passt zur Cash Cow. Ein Question Mark kann zum Star werden, kostet aber erst Geld."
+    },
+    {
+      "level": 7,
+      "thema": "marketing",
+      "frage": "Ein Lieferant verpasst einen fest vereinbarten Kalendertag. Ab wann ist er in Verzug?",
+      "richtig": "Sofort, auch ohne Mahnung",
+      "falsch": ["Erst nach einer Mahnung", "Erst nach 30 Tagen"],
+      "warum": "Bei einem kalendermäßig bestimmten Termin tritt der Verzug ohne Mahnung ein."
+    },
+    {
+      "level": 7,
+      "thema": "marketing",
+      "frage": "Nettopreis 400 €, Umsatzsteuer 19 %. Wie hoch ist der Bruttopreis?",
+      "richtig": "476 €",
+      "falsch": ["419 €", "494 €"],
+      "rechnen": true,
+      "warum": "400 × 1,19 = 476 €. Verbrauchern nennen Sie immer den Bruttopreis."
+    },
+    {
+      "level": 7,
+      "thema": "personal",
+      "frage": "6 von durchschnittlich 50 Mitarbeitern haben gekündigt. Wie hoch ist die Fluktuationsquote?",
+      "richtig": "12 %",
+      "falsch": ["8,3 %", "6 %"],
+      "rechnen": true,
+      "warum": "6 ÷ 50 × 100 = 12 %. Vergleichen Sie mit dem Vorjahr und der Branche."
+    },
+    {
+      "level": 7,
+      "thema": "personal",
+      "frage": "10 Mitarbeiter mit je 200 Soll-Tagen, zusammen 100 Krankheitstage. Wie hoch ist die Krankenquote?",
+      "richtig": "5 %",
+      "falsch": ["10 %", "50 %"],
+      "rechnen": true,
+      "warum": "100 ÷ (10 × 200) × 100 = 5 %."
+    },
+    {
+      "level": 7,
+      "thema": "personal",
+      "frage": "Bedarf 40 Stellen, besetzt 36, dazu 3 Abgänge und 1 Zugang. Wie viele Leute fehlen?",
+      "richtig": "6",
+      "falsch": ["4", "8"],
+      "rechnen": true,
+      "warum": "40 − (36 − 3 + 1) = 6."
+    },
+    {
+      "level": 7,
+      "thema": "personal",
+      "frage": "30 Tage Jahresurlaub, Start am 1. September. Wie viel Urlaub gibt es im ersten Jahr?",
+      "richtig": "10 Tage",
+      "falsch": ["15 Tage", "30 Tage"],
+      "rechnen": true,
+      "warum": "4 volle Monate × 30 ÷ 12 = 10 Tage. Die Wartezeit von 6 Monaten ist noch nicht erfüllt."
+    },
+    {
+      "level": 7,
+      "thema": "personal",
+      "frage": "40 Stunden im Monat zum Mindestlohn von 14,60 €: Welche Beschäftigung ist das 2027?",
+      "richtig": "Minijob mit 584 €",
+      "falsch": ["Midijob mit 640 €", "Midijob mit 684 €"],
+      "rechnen": true,
+      "warum": "40 × 14,60 € = 584 €. Das liegt unter der Grenze von 633 €."
+    },
+    {
+      "level": 7,
+      "thema": "personal",
+      "frage": "Eine Teilzeitkraft arbeitet 3 Tage pro Woche. Wie viel Urlaub steht ihr gesetzlich mindestens zu?",
+      "richtig": "12 Tage",
+      "falsch": ["15 Tage", "20 Tage"],
+      "rechnen": true,
+      "warum": "24 ÷ 6 × 3 = 12 Tage. Auch damit hat sie vier Wochen frei."
+    },
+    {
+      "level": 7,
+      "thema": "personal",
+      "frage": "Anwesend von 7:00 bis 17:30 Uhr, 45 Minuten Pause. Wie lang war die Arbeitszeit?",
+      "richtig": "9,75 Stunden",
+      "falsch": ["10,5 Stunden", "9,25 Stunden"],
+      "rechnen": true,
+      "warum": "10,5 Stunden Anwesenheit minus 0,75 Stunden Pause. Erlaubt ist das nur mit späterem Ausgleich."
+    },
+    {
+      "level": 7,
+      "thema": "personal",
+      "frage": "Lohnsteuer 300 €, Kirchensteuer 9 %. Wie viel Kirchensteuer fällt an?",
+      "richtig": "27 €",
+      "falsch": ["2,70 €", "39 €"],
+      "rechnen": true,
+      "warum": "300 × 0,09 = 27 €. Grundlage ist die Lohnsteuer, nicht das Brutto."
+    },
+    {
+      "level": 7,
+      "thema": "personal",
+      "frage": "Was verlangt die EU-Entgelttransparenzrichtlinie vor dem Vorstellungsgespräch?",
+      "richtig": "Angaben zum Einstiegsgehalt",
+      "falsch": ["Einen Nachweis des alten Gehalts", "Eine Liste aller Gehälter im Betrieb"],
+      "warum": "Nach dem bisherigen Gehalt darf man dann nicht mehr fragen. In Deutschland fehlt noch das Gesetz (Stand Dezember 2026)."
+    },
+    {
+      "level": 7,
+      "thema": "personal",
+      "frage": "In einer Abmahnung steht nur „häufig unpünktlich“. Was fehlt?",
+      "richtig": "Datum und Uhrzeit der Vorfälle",
+      "falsch": ["Die Unterschrift des Betriebsrats", "Die Höhe des Gehalts"],
+      "warum": "Das Fehlverhalten muss konkret benannt sein, dazu Aufforderung und Androhung von Folgen."
+    },
+    {
+      "level": 7,
+      "thema": "personal",
+      "frage": "„Sie hat sich bemüht, die Aufgaben zu erledigen.“ Was bedeutet dieser Zeugnissatz?",
+      "richtig": "Mangelhafte Leistung",
+      "falsch": ["Befriedigende Leistung", "Gute Leistung mit viel Einsatz"],
+      "warum": "„Bemüht“ heißt in der Zeugnissprache: Der Erfolg blieb aus."
+    },
+    {
+      "level": 8,
+      "thema": "marketing",
+      "frage": "Reisender 3.000 € plus 2 %, Handelsvertreter 8 %, Umsatz 60.000 €. Wer ist günstiger?",
+      "richtig": "Der Reisende um 600 €",
+      "falsch": ["Der Handelsvertreter um 600 €", "Beide kosten 4.800 €"],
+      "rechnen": true,
+      "warum": "3.000 + 1.200 = 4.200 € gegen 4.800 €. Der kritische Umsatz liegt bei 50.000 €."
+    },
+    {
+      "level": 8,
+      "thema": "marketing",
+      "frage": "Eine Firma erhält am 1. Juni eine sofort fällige Rechnung. Ab wann ist sie ohne Mahnung in Verzug?",
+      "richtig": "Ab dem 2. Juli",
+      "falsch": ["Ab dem 2. Juni", "Ab dem 15. Juni"],
+      "warum": "30 Tage nach Fälligkeit und Zugang: Die Frist endet am 1. Juli."
+    },
+    {
+      "level": 8,
+      "thema": "marketing",
+      "frage": "In wessen Namen verkauft ein Kommissionär?",
+      "richtig": "In eigenem Namen für fremde Rechnung",
+      "falsch": ["In fremdem Namen für fremde Rechnung", "In eigenem Namen für eigene Rechnung"],
+      "warum": "In fremdem Namen handelt der Handelsvertreter, auf eigene Rechnung der Händler."
+    },
+    {
+      "level": 8,
+      "thema": "marketing",
+      "frage": "Von 200 Befragten geben 100 die Note 9 oder 10 und 40 die Note 0 bis 6. Net Promoter Score?",
+      "richtig": "30",
+      "falsch": ["50", "60"],
+      "rechnen": true,
+      "warum": "50 % Empfehler minus 20 % Kritiker ergibt 30. Die Noten 7 und 8 zählen nur bei der Gesamtzahl."
+    },
+    {
+      "level": 8,
+      "thema": "marketing",
+      "frage": "Welches Recht hat der Kunde beim Werkvertrag, das es beim Kauf so nicht gibt?",
+      "richtig": "Selbstvornahme mit Kostenersatz",
+      "falsch": ["Minderung der Vergütung", "Rücktritt vom Vertrag"],
+      "warum": "Er darf den Mangel nach erfolgloser Frist selbst beheben lassen und die Kosten verlangen (§ 637 BGB)."
+    },
+    {
+      "level": 8,
+      "thema": "marketing",
+      "frage": "Warum rechnen Sie den Kundenrabatt „im Hundert“?",
+      "richtig": "Er wird vom höheren Listenpreis abgezogen",
+      "falsch": ["Er wird auf den Einkaufspreis aufgeschlagen", "Er ist von der Umsatzsteuer befreit"],
+      "warum": "Der bekannte Preis ist schon der verminderte Wert, zum Beispiel 90 %. Also teilen Sie durch 0,90."
+    },
+    {
+      "level": 8,
+      "thema": "marketing",
+      "frage": "Der Schuldner widerspricht dem Mahnbescheid. Wie geht es weiter?",
+      "richtig": "Mit einem Klageverfahren",
+      "falsch": ["Mit der Zwangsvollstreckung", "Mit einem zweiten Mahnbescheid"],
+      "warum": "Auf Antrag geht der Streit an das zuständige Gericht. Nur ohne Widerspruch folgt der Vollstreckungsbescheid."
+    },
+    {
+      "level": 8,
+      "thema": "marketing",
+      "frage": "Zielverkaufspreis 900 €, Kundenrabatt 10 %. Wie hoch ist der Listenverkaufspreis?",
+      "richtig": "1.000 €",
+      "falsch": ["990 €", "810 €"],
+      "rechnen": true,
+      "warum": "900 ÷ 0,90 = 1.000 €. Mit 900 × 1,10 käme zu wenig heraus."
+    },
+    {
+      "level": 8,
+      "thema": "marketing",
+      "frage": "Ab wann laufen die 2 Jahre Gewährleistung bei einer Reparatur?",
+      "richtig": "Ab der Abnahme",
+      "falsch": ["Ab dem Rechnungsdatum", "Ab dem Jahresende"],
+      "warum": "Beim Kauf beginnt die Frist mit der Übergabe der Ware."
+    },
+    {
+      "level": 8,
+      "thema": "marketing",
+      "frage": "Jemand verlangt nach Ihrem Werbebrief, keine Werbung mehr zu bekommen. Was gilt?",
+      "richtig": "Sie müssen das sofort beachten",
+      "falsch": ["Briefwerbung bleibt trotzdem erlaubt", "Das wirkt erst ab dem nächsten Jahr"],
+      "warum": "Gegen Werbung kann man nach der DSGVO jederzeit widersprechen. Die Adresse kommt auf eine Sperrliste."
+    },
+    {
+      "level": 8,
+      "thema": "personal",
+      "frage": "6 Jahre im Betrieb, die Kündigung des Arbeitgebers geht am 10. März zu. Wann endet der Vertrag?",
+      "richtig": "Am 31. Mai",
+      "falsch": ["Am 15. April", "Am 30. April"],
+      "warum": "Ab 5 Jahren gelten 2 Monate zum Monatsende: 10. Mai, also Ende Mai."
+    },
+    {
+      "level": 8,
+      "thema": "personal",
+      "frage": "Ein Mitarbeiter mit 6 Jahren im Betrieb kündigt selbst am 10. März. Wann endet der Vertrag?",
+      "richtig": "Am 15. April",
+      "falsch": ["Am 31. März", "Am 31. Mai"],
+      "warum": "Für ihn gilt die Grundfrist: 4 Wochen sind am 7. April um, das Ende ist am 15. Nur der Vertrag kann mehr verlangen."
+    },
+    {
+      "level": 8,
+      "thema": "personal",
+      "frage": "Eine Aushilfe soll 2027 statt 40 nun 48 Stunden im Monat zu 14,60 € arbeiten. Was ändert sich?",
+      "richtig": "Sie wechselt in den Midijob",
+      "falsch": ["Nichts, es bleibt ein Minijob", "Sie braucht einen zweiten Minijob"],
+      "rechnen": true,
+      "warum": "48 × 14,60 € = 700,80 €. Das liegt über 633 €: volle Versicherung mit reduzierten Beiträgen."
+    },
+    {
+      "level": 8,
+      "thema": "personal",
+      "frage": "Wie viele Stunden im Monat sind 2027 bei 15 € Stundenlohn höchstens ein Minijob?",
+      "richtig": "42 Stunden",
+      "falsch": ["43 Stunden", "45 Stunden"],
+      "rechnen": true,
+      "warum": "633 ÷ 15 = 42,2. Bei 43 Stunden wären es schon 645 €."
+    },
+    {
+      "level": 8,
+      "thema": "personal",
+      "frage": "Der Chef weiß seit fünf Wochen von einem Diebstahl und will jetzt fristlos kündigen. Geht das?",
+      "richtig": "Nein, die 2 Wochen sind vorbei",
+      "falsch": ["Ja, bei Diebstahl gibt es keine Frist", "Ja, aber nur nach einer Abmahnung"],
+      "warum": "§ 626 BGB: 2 Wochen ab Kenntnis. Möglich bleibt eine ordentliche Kündigung."
+    },
+    {
+      "level": 8,
+      "thema": "personal",
+      "frage": "Welches Kriterium zählt bei der Sozialauswahl nicht?",
+      "richtig": "Die Höhe des Gehalts",
+      "falsch": ["Das Lebensalter", "Die Unterhaltspflichten"],
+      "warum": "Es zählen Betriebszugehörigkeit, Alter, Unterhaltspflichten und Schwerbehinderung."
+    },
+    {
+      "level": 8,
+      "thema": "personal",
+      "frage": "Wer muss zustimmen, bevor Sie einem schwerbehinderten Mitarbeiter kündigen?",
+      "richtig": "Das Integrationsamt",
+      "falsch": ["Die Krankenkasse", "Die Agentur für Arbeit"],
+      "warum": "Ohne Zustimmung ist die Kündigung unwirksam. Der Schutz gilt nach 6 Monaten im Betrieb."
+    },
+    {
+      "level": 8,
+      "thema": "personal",
+      "frage": "Welches Risiko hat ein Aufhebungsvertrag für den Arbeitnehmer?",
+      "richtig": "Eine Sperrzeit beim Arbeitslosengeld",
+      "falsch": ["Der Verlust seiner Rentenpunkte", "Ein Eintrag im Führungszeugnis"],
+      "warum": "Außerdem gibt es keine Kündigungsfrist, und der Betriebsrat wird nicht angehört."
+    },
+    {
+      "level": 8,
+      "thema": "personal",
+      "frage": "Eine Kündigung geht am Montag, dem 3. Mai 2027, zu. Wann endet die Klagefrist?",
+      "richtig": "Am 24. Mai",
+      "falsch": ["Am 17. Mai", "Am 3. Juni"],
+      "warum": "3 Wochen nach Zugang, also am Montag, dem 24. Mai."
+    },
+    {
+      "level": 8,
+      "thema": "personal",
+      "frage": "Muss der Betriebsrat auch vor einer Kündigung in der Probezeit angehört werden?",
+      "richtig": "Ja, vor jeder Kündigung",
+      "falsch": ["Nein, erst nach 6 Monaten", "Nein, nur bei fristlosen Kündigungen"],
+      "warum": "§ 102 BetrVG macht keine Ausnahme für die Probezeit."
+    },
+    {
+      "level": 9,
+      "thema": "marketing",
+      "frage": "Barverkaufspreis 970 €, Kundenskonto 3 %. Wie hoch ist der Zielverkaufspreis?",
+      "richtig": "1.000,00 €",
+      "falsch": ["999,10 €", "940,90 €"],
+      "rechnen": true,
+      "warum": "970 ÷ 0,97 = 1.000 €. Skonto wird im Hundert gerechnet."
+    },
+    {
+      "level": 9,
+      "thema": "marketing",
+      "frage": "10.000 € offen, 11 % Zinsen im Jahr, 30 Tage Verzug, 360 Zinstage. Wie viel Zinsen?",
+      "richtig": "91,67 €",
+      "falsch": ["110,00 €", "366,67 €"],
+      "rechnen": true,
+      "warum": "10.000 × 0,11 × 30 ÷ 360 = 91,67 €. Zwischen Unternehmen kommen 40 € Pauschale dazu."
+    },
+    {
+      "level": 9,
+      "thema": "marketing",
+      "frage": "Selbstkosten 1.000 €, 20 % Gewinn, 4 % Kundenskonto. Wie hoch ist der Zielverkaufspreis?",
+      "richtig": "1.250 €",
+      "falsch": ["1.248 €", "1.240 €"],
+      "rechnen": true,
+      "warum": "1.000 × 1,20 = 1.200 €, dann ÷ 0,96 = 1.250 €."
+    },
+    {
+      "level": 9,
+      "thema": "marketing",
+      "frage": "Auf den Mahnbescheid kommt weder Geld noch Widerspruch. Was beantragen Sie?",
+      "richtig": "Den Vollstreckungsbescheid",
+      "falsch": ["Die sofortige Pfändung", "Einen neuen Mahnbescheid"],
+      "warum": "Er ist die Grundlage für die Zwangsvollstreckung. Einspruch ist 2 Wochen lang möglich."
+    },
+    {
+      "level": 9,
+      "thema": "marketing",
+      "frage": "Reisender 2.400 € plus 2 %, Handelsvertreter 10 %, Umsatz 25.000 €. Wer ist günstiger?",
+      "richtig": "Der Handelsvertreter um 400 €",
+      "falsch": ["Der Reisende um 400 €", "Der Reisende um 100 €"],
+      "rechnen": true,
+      "warum": "2.400 + 500 = 2.900 € gegen 2.500 €. Der kritische Umsatz liegt bei 30.000 €."
+    },
+    {
+      "level": 9,
+      "thema": "marketing",
+      "frage": "Ihr Marktanteil steigt von 10 % auf 12 %. Wie beschreiben Sie das richtig?",
+      "richtig": "2 Prozentpunkte, also 20 % mehr",
+      "falsch": ["2 Prozent, also 2 % mehr", "12 Prozentpunkte, also 12 % mehr"],
+      "warum": "Der Unterschied zweier Prozentwerte sind Prozentpunkte. 2 von 10 sind 20 %."
+    },
+    {
+      "level": 9,
+      "thema": "marketing",
+      "frage": "Welche Pauschale dürfen Sie einem säumigen Firmenkunden zusätzlich berechnen?",
+      "richtig": "40 €",
+      "falsch": ["25 €", "100 €"],
+      "warum": "§ 288 Absatz 5 BGB. Bei Verbrauchern gibt es diese Pauschale nicht."
+    },
+    {
+      "level": 9,
+      "thema": "marketing",
+      "frage": "Sie verkaufen als Händler Gebrauchtes an eine Privatperson. Wie kurz darf die Gewährleistung sein?",
+      "richtig": "1 Jahr, ausdrücklich vereinbart",
+      "falsch": ["6 Monate, mit Hinweis im Vertrag", "Gar keine, gekauft wie gesehen"],
+      "warum": "§ 476 BGB: Bei gebrauchter Ware für Verbraucher ist ein Jahr das Minimum."
+    },
+    {
+      "level": 9,
+      "thema": "marketing",
+      "frage": "Ein großer Kunde will nach Ihrem Fehler wechseln. Womit begründen Sie teure Kulanz?",
+      "richtig": "Mit seinem Wert als A-Kunde",
+      "falsch": ["Mit einer gesetzlichen Pflicht", "Mit der längeren Gewährleistung"],
+      "warum": "Sie wägen die Kulanzkosten gegen den künftigen Umsatz ab. Eine Pflicht zur Kulanz gibt es nicht."
+    },
+    {
+      "level": 9,
+      "thema": "personal",
+      "frage": "12 Jahre im Betrieb: Welche Frist gilt für die Kündigung durch den Arbeitgeber?",
+      "richtig": "5 Monate zum Monatsende",
+      "falsch": ["4 Monate zum Monatsende", "6 Monate zum Monatsende"],
+      "warum": "Ab 10 Jahren sind es 4 Monate, ab 12 Jahren 5, ab 15 Jahren 6 und ab 20 Jahren 7."
+    },
+    {
+      "level": 9,
+      "thema": "personal",
+      "frage": "Welcher Paragraf regelt die Zustimmung des Betriebsrats zu einer Einstellung?",
+      "richtig": "§ 99 BetrVG",
+      "falsch": ["§ 87 BetrVG", "§ 102 BetrVG"],
+      "warum": "§ 87 betrifft soziale Angelegenheiten, § 102 die Anhörung vor Kündigungen."
+    },
+    {
+      "level": 9,
+      "thema": "personal",
+      "frage": "Brutto 2.800 €, Arbeitnehmeranteil 21,15 %. Wie viel geht für die Sozialversicherung ab?",
+      "richtig": "592,20 €",
+      "falsch": ["560,00 €", "609,20 €"],
+      "rechnen": true,
+      "warum": "2.800 × 0,2115 = 592,20 €. Der Arbeitgeber zahlt etwa denselben Betrag noch einmal."
+    },
+    {
+      "level": 9,
+      "thema": "personal",
+      "frage": "Gehalt 9.000 € im Monat. Aus welchem Betrag zahlt man 2027 Beiträge zur Krankenversicherung?",
+      "richtig": "6.375 €",
+      "falsch": ["8.850 €", "9.000 €"],
+      "warum": "Das ist die Beitragsbemessungsgrenze. 8.850 € gelten für Renten- und Arbeitslosenversicherung."
+    },
+    {
+      "level": 9,
+      "thema": "personal",
+      "frage": "Eine Elternzeitvertretung soll drei Jahre befristet werden. Geht das?",
+      "richtig": "Ja, Vertretung ist ein Sachgrund",
+      "falsch": ["Nein, nach 2 Jahren ist Schluss", "Nur, wenn die Krankenkasse zustimmt"],
+      "warum": "Die Grenze von 2 Jahren gilt nur für Befristungen ohne Sachgrund."
+    },
+    {
+      "level": 9,
+      "thema": "personal",
+      "frage": "Der Arbeitgeber hat nie auf offenen Urlaub hingewiesen. Was passiert am Jahresende?",
+      "richtig": "Der Urlaub verfällt nicht automatisch",
+      "falsch": ["Der Urlaub verfällt am 31. Dezember", "Der Urlaub wird immer ausbezahlt"],
+      "warum": "Er muss auffordern, den Urlaub zu nehmen, und vor dem Verfall warnen."
+    },
+    {
+      "level": 9,
+      "thema": "personal",
+      "frage": "Ab welcher Größe braucht eine Einstellung die Zustimmung des Betriebsrats?",
+      "richtig": "Bei mehr als 20 Wahlberechtigten",
+      "falsch": ["Bei mehr als 5 Wahlberechtigten", "Bei mehr als 100 Wahlberechtigten"],
+      "warum": "§ 99 BetrVG gilt in Unternehmen mit in der Regel mehr als 20 wahlberechtigten Arbeitnehmern."
+    },
+    {
+      "level": 9,
+      "thema": "personal",
+      "frage": "Wofür bekommt der Betrieb Geld aus der Umlage U2 zurück?",
+      "richtig": "Für Aufwendungen bei Mutterschaft",
+      "falsch": ["Für Lohn bei langer Krankheit", "Für Löhne nach einer Insolvenz"],
+      "warum": "U1 gilt für Krankheit in kleineren Betrieben, dazu kommt die Insolvenzgeldumlage."
+    },
+    {
+      "level": 9,
+      "thema": "personal",
+      "frage": "Ein Azubi ist seit acht Monaten im Betrieb. Wie kann der Betrieb ihm noch kündigen?",
+      "richtig": "Nur aus wichtigem Grund",
+      "falsch": ["Mit einer Frist von 4 Wochen", "Mit einer Frist von 2 Wochen"],
+      "warum": "Das schützt nach der Probezeit § 22 BBiG. Der Azubi selbst kann mit 4 Wochen Frist aufhören."
+    },
+    {
+      "level": 10,
+      "thema": "marketing",
+      "frage": "Selbstkosten 900 €, 15 % Gewinn, 2 % Skonto, 10 % Rabatt. Wie hoch ist der Listenverkaufspreis?",
+      "richtig": "1.173,47 €",
+      "falsch": ["1.161,27 €", "1.143,00 €"],
+      "rechnen": true,
+      "warum": "900 × 1,15 = 1.035 €, ÷ 0,98 = 1.056,12 €, ÷ 0,90 = 1.173,47 €."
+    },
+    {
+      "level": 10,
+      "thema": "marketing",
+      "frage": "18.000 € mehr Umsatz, 4.500 € Werbekosten, 20 % Handelsspanne. Hat sich die Werbung gelohnt?",
+      "richtig": "Nein, es kamen nur 3.600 € Ertrag herein",
+      "falsch": ["Ja, denn die Werberendite beträgt 4", "Ja, es bleiben 13.500 € Gewinn übrig"],
+      "rechnen": true,
+      "warum": "20 % von 18.000 € sind 3.600 €. Das deckt die 4.500 € nicht, trotz guter Werberendite."
+    },
+    {
+      "level": 10,
+      "thema": "marketing",
+      "frage": "Ein Kunde will nach zwei Nachbesserungen wegen eines winzigen Kratzers zurücktreten. Was gilt?",
+      "richtig": "Dafür ist der Mangel zu gering",
+      "falsch": ["Dafür reicht jeder Mangel aus", "Das geht erst nach einem Jahr"],
+      "warum": "Bei unerheblichen Mängeln gibt es keinen Rücktritt. Den Preis mindern kann er trotzdem."
+    },
+    {
+      "level": 10,
+      "thema": "marketing",
+      "frage": "Auf welchen Paragrafen stützen Sie sich bei E-Mail-Werbung?",
+      "richtig": "§ 7 UWG",
+      "falsch": ["§ 84 HGB", "§ 437 BGB"],
+      "warum": "§ 84 HGB beschreibt den Handelsvertreter, § 437 BGB die Rechte bei Mängeln."
+    },
+    {
+      "level": 10,
+      "thema": "marketing",
+      "frage": "Sie mailen einer Bestandskundin Werbung für ähnliche Ware. Was macht das trotzdem unzulässig?",
+      "richtig": "Der Hinweis auf ihr Widerspruchsrecht fehlt",
+      "falsch": ["Sie hat als Firma und nicht privat gekauft", "Ihr letzter Kauf liegt vier Wochen zurück"],
+      "warum": "Alle Bedingungen aus § 7 Absatz 3 UWG müssen gleichzeitig erfüllt sein."
+    },
+    {
+      "level": 10,
+      "thema": "marketing",
+      "frage": "Wer prüft beim Mahnbescheid, ob Ihre Forderung wirklich berechtigt ist?",
+      "richtig": "Niemand, das klärt erst eine Klage",
+      "falsch": ["Das Mahngericht, es hört beide Seiten an", "Ein Gutachter, aber erst ab 5.000 €"],
+      "warum": "Deshalb ist das Mahnverfahren schnell und günstig. Der Schuldner kann aber widersprechen."
+    },
+    {
+      "level": 10,
+      "thema": "marketing",
+      "frage": "Ein Handelsvertreter hat viele Kunden geworben und scheidet aus. Was kann er verlangen?",
+      "richtig": "Einen Ausgleich nach § 89b HGB",
+      "falsch": ["Eine Abfindung nach dem KSchG", "Eine Rente vom Unternehmen"],
+      "warum": "Der Betrieb verdient an diesen Kunden weiter. Das Kündigungsschutzgesetz gilt nur für Arbeitnehmer."
+    },
+    {
+      "level": 10,
+      "thema": "marketing",
+      "frage": "Ein Händler repariert mangelhafte Ware für einen Verbraucher. Was gilt seit Ende Juli 2026?",
+      "richtig": "Die Gewährleistung läuft 12 Monate länger",
+      "falsch": ["Die Gewährleistung beginnt ganz von vorn", "Die Gewährleistung bleibt unverändert"],
+      "warum": "§ 475e Absatz 5 BGB: Die 12 Monate kommen einmalig dazu, bei Käufen ab dem 31. Juli 2026."
+    },
+    {
+      "level": 10,
+      "thema": "marketing",
+      "frage": "2 % Skonto bei Zahlung in 10 statt 30 Tagen. Welchem Jahreszins entspricht das ungefähr?",
+      "richtig": "36 %",
+      "falsch": ["2 %", "24 %"],
+      "rechnen": true,
+      "warum": "2 % für 20 Tage: 2 × 360 ÷ 20 = 36 %. Skonto zu nutzen lohnt sich deshalb fast immer."
+    },
+    {
+      "level": 10,
+      "thema": "personal",
+      "frage": "Eintritt am 1. Juli 2018, Kündigung durch den Arbeitgeber am 20. Januar 2027. Wann ist Schluss?",
+      "richtig": "Am 30. April 2027",
+      "falsch": ["Am 31. März 2027", "Am 31. Mai 2027"],
+      "warum": "Ab 8 Jahren gelten 3 Monate zum Monatsende. 20. Januar plus 3 Monate ist der 20. April."
+    },
+    {
+      "level": 10,
+      "thema": "personal",
+      "frage": "Eine Mitarbeiterin in der Probezeit ist schwanger. Darf ihr ordentlich gekündigt werden?",
+      "richtig": "Nein, das Verbot gilt auch in der Probezeit",
+      "falsch": ["Ja, in der Probezeit ist das immer möglich", "Ja, wenn der Betriebsrat zustimmt"],
+      "warum": "§ 17 Mutterschutzgesetz. Nur die Aufsichtsbehörde kann in besonderen Fällen eine Ausnahme zulassen."
+    },
+    {
+      "level": 10,
+      "thema": "personal",
+      "frage": "Betrieb mit 12 Arbeitnehmern, Kündigung nach 5 Monaten. Warum greift das Kündigungsschutzgesetz nicht?",
+      "richtig": "Die 6 Monate im Betrieb fehlen",
+      "falsch": ["Der Betrieb ist noch zu klein", "Es gibt keinen Betriebsrat"],
+      "warum": "Beide Bedingungen müssen erfüllt sein: mehr als 10 Arbeitnehmer und mehr als 6 Monate im Betrieb."
+    },
+    {
+      "level": 10,
+      "thema": "personal",
+      "frage": "Brutto 2.800 €, Arbeitgeberanteil 21,15 %, Umlagen und Unfallversicherung 2 %. Gesamtkosten?",
+      "richtig": "3.448,20 €",
+      "falsch": ["3.392,20 €", "2.856,00 €"],
+      "rechnen": true,
+      "warum": "2.800 + 592,20 + 56,00 = 3.448,20 € im Monat."
+    },
+    {
+      "level": 10,
+      "thema": "personal",
+      "frage": "Brutto 2.800 €, Lohnsteuer 290 €, 9 % Kirchensteuer, Sozialversicherung 592,20 €. Netto?",
+      "richtig": "1.891,70 €",
+      "falsch": ["1.917,80 €", "1.665,80 €"],
+      "rechnen": true,
+      "warum": "Kirchensteuer: 290 × 0,09 = 26,10 €. 2.800 − 290 − 26,10 − 592,20 = 1.891,70 €."
+    },
+    {
+      "level": 10,
+      "thema": "personal",
+      "frage": "Der Betriebsrat schweigt eine Woche lang zu einer geplanten Einstellung. Was gilt?",
+      "richtig": "Die Zustimmung gilt als erteilt",
+      "falsch": ["Die Zustimmung gilt als verweigert", "Das Arbeitsgericht muss entscheiden"],
+      "warum": "§ 99 Absatz 3 BetrVG: Eine Ablehnung muss er innerhalb einer Woche schriftlich begründen."
+    },
+    {
+      "level": 10,
+      "thema": "personal",
+      "frage": "Sie stellen vorläufig ein, der Betriebsrat bestreitet die Dringlichkeit. Was müssen Sie tun?",
+      "richtig": "Innerhalb von 3 Tagen zum Arbeitsgericht",
+      "falsch": ["Innerhalb von 4 Wochen neu ausschreiben", "Nichts, vorläufig ist immer erlaubt"],
+      "warum": "§ 100 BetrVG erlaubt vorläufige Einstellungen nur, wenn sie dringend nötig sind."
+    },
+    {
+      "level": 10,
+      "thema": "personal",
+      "frage": "Wann müssen Eltern Elternzeit für ihr einjähriges Kind spätestens anmelden?",
+      "richtig": "7 Wochen vorher",
+      "falsch": ["4 Wochen vorher", "13 Wochen vorher"],
+      "warum": "13 Wochen gelten erst, wenn das Kind mindestens drei Jahre alt ist."
+    }
+  ]
+}
