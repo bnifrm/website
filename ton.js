@@ -139,10 +139,15 @@ const Ton = (() => {
   const LAUFMUSTER = [0, 1, 2, 1, 3, 1, 2, 1];
   let modus = null;             // null, "lauf" (zum nächsten Tisch), "denk" (Zeit läuft), "knapp" (letzte Sekunden)
   let stufe = 1;                // Level 1 bis 10: Die Musik wird höher und dichter
+  const TREIBT_AB = 5;          // ab diesem Level kommen Trommel, Shaker und mehr Tempo dazu
   let schrittNr = 0, naechster = 0, musikUhr = null;
   const SCHRITT = 60 / 104 / 4; // Sechzehntel bei 104 Schlägen pro Minute
   // Musikstile. Weitere kommen über Ton.erweitere() dazu, siehe hoelle-ton.js.
-  const STILE = { show: { schritt: SCHRITT, laut: MUSIK, spiele: spieleSchritt } };
+  const STILE = { show: {
+    // Ab TREIBT_AB 4 % schneller, dann mit jedem Level noch 1 %
+    get schritt() { return stufe < TREIBT_AB ? SCHRITT : SCHRITT / (1.04 + (stufe - TREIBT_AB) * 0.01); },
+    laut: MUSIK, spiele: spieleSchritt
+  } };
   let stil = STILE.show;
 
   function spieleSchritt(nr, ab) {
@@ -152,7 +157,11 @@ const Ton = (() => {
     const hoch = Math.floor((stufe - 1) / 2); // alle zwei Level einen Halbton höher
     const ton = (n) => hoeher(440, n + hoch);
     const puls = (laut) => { note(ton(bass - 24), ab, 0.24, laut, "triangle"); note(ton(bass - 12), ab, 0.16, laut * 0.55, "triangle"); };
+    const treibt = stufe >= TREIBT_AB;
+    const trommel = (laut) => note(150, ab, 0.13, laut, "sine", 52, 0.003);
     if (modus === "lauf") {
+      if (treibt && i % 8 === 0) trommel(0.13);
+      if (treibt && i % 2 === 0) geraeusch(ab, 0.03, i % 4 ? 0.045 : 0.025, 6500, 1);
       if (i % 4 === 0) puls(0.09);
       if (i % 8 === 4) geraeusch(ab, 0.06, 0.09, 2100, 2.5); // Fingerschnippen
       if (i % 4 === 2) note(ton(toene[(i >> 2) % 4]), ab, 0.1, 0.03);
@@ -161,11 +170,13 @@ const Ton = (() => {
     const knapp = modus === "knapp";
     // Herzschlag: bumm-bumm, am Ende doppelt so oft
     if (i % 8 === 0 || i % 8 === 2 || (knapp && i % 2 === 0)) puls(i % 8 === 0 ? 0.12 : 0.08);
-    // gezupftes Laufmuster
-    if (i % 2 === 0 || knapp || stufe >= 8) note(ton(toene[LAUFMUSTER[(i >> 1) % 8]] + (i % 2 ? 12 : 0)), ab, 0.12, i % 2 ? 0.018 : 0.036, "triangle");
+    if (treibt && (i % 8 === 0 || i === 14)) trommel(i === 14 ? 0.07 : 0.13);
+    // gezupftes Laufmuster, ab TREIBT_AB leise mit Zwischentönen
+    if (i % 2 === 0 || knapp || treibt) note(ton(toene[LAUFMUSTER[(i >> 1) % 8]] + (i % 2 ? 12 : 0)), ab, 0.12, i % 2 ? (knapp || stufe >= 8 ? 0.018 : 0.012) : 0.036, "triangle");
     // liegende Streicher
-    if (i === 0) toene.slice(0, 3).forEach((n) => note(ton(n - 12), ab, SCHRITT * 17, 0.022, "sawtooth", undefined, SCHRITT * 7));
+    if (i === 0) toene.slice(0, 3).forEach((n) => note(ton(n - 12), ab, SCHRITT * 17, treibt ? 0.027 : 0.022, "sawtooth", undefined, SCHRITT * 7));
     if (stufe >= 4 && i % 4 === 2) geraeusch(ab, 0.03, 0.05, 6500, 1);
+    if (treibt && i % 4 === 0) geraeusch(ab, 0.03, 0.025, 6500, 1);
     const m = takt >= 4 && MELODIE[takt - 4].find(([wann]) => wann === i);
     if (m) glocke(ton(m[1]), ab, 0.7, 0.045);
   }
