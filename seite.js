@@ -5,7 +5,7 @@
 const VERSION = "5";
 
 const SEITE = {
-  name: "Bünyamin Furmaniak",
+  name: "bueni.info",
   menue: [
     { text: "Start", ziel: "/index.html" },
     { text: "Projekte", ziel: "/index.html#projekte" },
