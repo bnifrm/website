@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIN-Liste – bueni.info</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css?v=7" />
+  <link rel="stylesheet" href="/lernen.css?v=7" />
+  <script src="/seite.js?v=7"></script>
+  <script src="/tresor.js?v=7"></script>
+</head>
+<body>
+  <!-- Diese Seite ändert nichts auf der Website. Sie baut nur eine neue lebenslauf.json,
+       die erst durch das Hochladen ins Repo gilt. -->
+  <main>
+    <h1>PIN-Liste</h1>
+    <p id="text" class="unterzeile">Gib eine PIN ein, die gerade gilt. Danach kannst du die Liste und den Lebenslauf ändern.</p>
+    <form id="pin" class="felder oben">
+      <label class="eingabe">Gültige PIN
+        <input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+      </label>
+      <button class="knopf voll" type="submit">Weiter</button>
+      <p class="hinweis" role="status"></p>
+    </form>
+
+    <div id="bearbeiten" hidden>
+      <label class="eingabe oben" for="liste">Alle PINs, die gelten sollen</label>
+      <p class="hinweis">Eine pro Zeile. Nach einem Leerzeichen kannst du eine Notiz schreiben, z. B. wer die PIN bekommen hat. Die Notizen bleiben nur auf diesem Gerät. Wer nicht in der Liste steht, kommt nicht mehr hinein.</p>
+      <textarea id="liste" rows="8" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-top:.75rem; max-width:720px"></textarea>
+      <p id="warnung" class="hinweis" role="status"></p>
+      <details style="margin-top:1rem">
+        <summary>Text des Lebenslaufs bearbeiten</summary>
+        <textarea id="inhalt" rows="20" aria-label="Lebenslauf als HTML" autocapitalize="off" autocorrect="off" spellcheck="false" style="font-size:.9375rem"></textarea>
+      </details>
+      <div class="knoepfe">
+        <button id="datei" class="knopf voll" type="button">Datei erstellen</button>
+        <button id="kopie" class="knopf" type="button">Inhalt kopieren</button>
+      </div>
+      <p id="ergebnis" class="hinweis" role="status"></p>
+    </div>
+  </main>
+
+  <script>
+    starte(() => {
+      const $ = (id) => document.getElementById(id);
+      const zeilen = () => $("liste").value.split("\n").map((z) => z.trim()).filter(Boolean);
+      const pins = () => [...new Set(zeilen().map((z) => z.split(/\s+/)[0]))];
+
+      const pruefe = () => {
+        const kurz = pins().filter((p) => p.length < 8);
+        $("warnung").textContent = kurz.length
+          ? `Leicht zu knacken: ${kurz.join(", ")}. Wer die Datei herunterlädt, kann kurze PINs mit einem Programm durchprobieren. Sicherer sind mindestens 10 zufällige Buchstaben und Ziffern.`
+          : "";
+      };
+
+      const baue = async () => {
+        if (!pins().length) { $("ergebnis").textContent = "Trag mindestens eine PIN ein."; return null; }
+        $("ergebnis").textContent = "Die Datei wird erstellt.";
+        try { localStorage.setItem("lebenslauf-pins", $("liste").value); } catch { /* Liste wird dann nicht gemerkt */ }
+        return JSON.stringify(await verschliesse($("inhalt").value, pins()));
+      };
+      const anzahl = () => `${pins().length} ${pins().length === 1 ? "PIN gilt" : "PINs gelten"}`;
+
+      pinFormular($("pin"), (html, pin) => {
+        $("pin").remove();
+        $("text").textContent = "Ändere die Liste, erstelle die Datei und lade sie als lebenslauf.json in dein Repo hoch. Erst dann gilt die neue Liste.";
+        let gemerkt = "";
+        try { gemerkt = localStorage.getItem("lebenslauf-pins") || ""; } catch { /* keine gemerkte Liste */ }
+        $("liste").value = gemerkt || pin;
+        $("inhalt").value = html;
+        $("bearbeiten").hidden = false;
+        pruefe();
+      });
+
+      $("liste").addEventListener("input", pruefe);
+      $("datei").addEventListener("click", async () => {
+        const json = await baue();
+        if (!json) return;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+        a.download = "lebenslauf.json";
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        $("ergebnis").textContent = `Fertig, ${anzahl()} nach dem Hochladen. Die Datei muss genau lebenslauf.json heißen, ohne Zusatz wie „2“.`;
+      });
+      $("kopie").addEventListener("click", async () => {
+        const json = await baue();
+        if (!json) return;
+        try {
+          await navigator.clipboard.writeText(json);
+          $("ergebnis").textContent = `Kopiert, ${anzahl()} nach dem Speichern. Öffne lebenslauf.json auf GitHub, ersetze den ganzen Inhalt und speichere.`;
+        } catch {
+          $("ergebnis").textContent = "Kopieren hat nicht geklappt. Nimm stattdessen „Datei erstellen“.";
+        }
+      });
+    });
+  </script>
+</body>
+</html>

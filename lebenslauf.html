@@ -4,95 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lebenslauf – bueni.info</title>
-  <meta name="description" content="Lebenslauf" />
   <meta name="robots" content="noindex" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/style.css?v=7" />
+  <link rel="stylesheet" href="/lernen.css?v=7" />
   <script src="/seite.js?v=7"></script>
+  <script src="/tresor.js?v=7"></script>
 </head>
 <body>
   <main class="cv">
-    <div class="cv-kopf">
-      <h1 class="zelle">Bünyamin Furmaniak</h1>
-      <div class="knoepfe">
-        <button class="knopf voll" type="button" onclick="window.print()">Als PDF speichern oder drucken</button>
-      </div>
-    </div>
-    <p class="einstieg">Angehender Kaufmann für Büromanagement aus dem Raum Gießen mit Interesse an der Schnittstelle von Büro, Vertrieb und IT.</p>
-    <p class="kontakt">E-Mail: <a href="mailto:mail@bueni.info">mail@bueni.info</a></p>
-
-    <!-- Neue Station: einen Block von <div class="station"> bis zum passenden </div> kopieren. -->
-    <section class="abschnitt">
-      <h2>Berufspraxis</h2>
-      <div>
-        <div class="station">
-          <div class="zeit">seit 03/2025</div>
-          <div>
-            <h3>Ausbildung zum Kaufmann für Büromanagement</h3>
-            <p class="ort">ETC Eurotruckcenter GmbH, Heuchelheim</p>
-            <ul>
-              <li>Verkürzte Ausbildung, Abschluss voraussichtlich 01/2027</li>
-              <li>Wahlqualifikationen: Marketing und Vertrieb, Personalwirtschaft</li>
-              <li>Abschlussprüfung Teil 1 mit 84 Punkten (Note 2)</li>
-              <li>Zuvor bei der Sanisa GmbH, Butzbach</li>
-            </ul>
-          </div>
-        </div>
-        <div class="station">
-          <div class="zeit">früher</div>
-          <div>
-            <h3>Minijobs</h3>
-            <p class="ort">Takko und Esso-Tankstelle</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="abschnitt">
-      <h2>Schule</h2>
-      <div>
-        <div class="station">
-          <div class="zeit">begleitend</div>
-          <div>
-            <h3>Berufsschule</h3>
-            <p class="ort">Max-Weber-Schule, Gießen</p>
-          </div>
-        </div>
-        <div class="station">
-          <div class="zeit">Abschluss</div>
-          <div>
-            <h3>Mittlere Reife</h3>
-            <p class="ort">Abendschule Gießen</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="abschnitt">
-      <h2>Kenntnisse</h2>
-      <div>
-        <dl class="paare">
-          <dt>Automatisierung</dt><dd>Excel-Makros, AutoHotkey-Skripte</dd>
-          <dt>KI-Tools</dt><dd>Claude, Higgsfield</dd>
-          <dt>Web</dt><dd>GitHub Pages, Domain und DNS über IONOS</dd>
-          <dt>Sprachen</dt><dd>Deutsch (Muttersprache), Englisch (fließend)</dd>
-        </dl>
-      </div>
-    </section>
-
-    <section class="abschnitt">
-      <h2>Projekte</h2>
-      <div>
-        <div class="zeile">
-          <h3>Eigene Website</h3>
-          <p>Aufbau mit KI-Unterstützung, Hosting über GitHub Pages, eigene Domain. Zu sehen auf <a href="https://bueni.info">bueni.info</a>.</p>
-        </div>
-      </div>
-    </section>
+    <h1>Lebenslauf</h1>
+    <p class="unterzeile">Dieser Bereich ist mit einer PIN geschützt.</p>
+    <form id="pin" class="felder oben">
+      <label class="eingabe">PIN
+        <input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+      </label>
+      <button class="knopf voll" type="submit">Lebenslauf öffnen</button>
+      <p class="hinweis" role="status"></p>
+    </form>
   </main>
 
   <script>
-    starte();
+    starte(() => pinFormular(document.getElementById("pin"), (html) => {
+      document.querySelector("main").innerHTML = html;
+      scrollTo(0, 0);
+    }));
   </script>
 </body>
 </html>
