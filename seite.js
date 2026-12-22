@@ -1,5 +1,9 @@
 /* Gemeinsamer Code für alle Seiten: Wartungsmodus, Kopf- und Fußzeile.
    Name und Menü hier ändern, dann gilt es überall. */
+// Nach Änderungen an seite.js, style.css oder snake.js hochzählen, auch das ?v=... in den
+// HTML-Dateien. Sonst zeigen Geräte bis zu 10 Minuten lang noch die alte Version.
+const VERSION = "4";
+
 const SEITE = {
   name: "bueni.info",
   menue: [
@@ -88,8 +92,8 @@ function zeigeWartung(w) {
 
   // Snake zum Zeitvertreib. Fehlt snake.js, bleibt einfach nur der Hinweis stehen.
   const spiel = el("script");
-  spiel.src = "/snake.js";
-  spiel.onload = () => starteSnake(karte);
+  spiel.src = "/snake.js?v=" + VERSION;
+  spiel.onload = () => starteSnake(karte, VERSION);
   document.head.append(spiel);
 }
 
