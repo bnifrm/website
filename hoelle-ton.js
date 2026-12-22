@@ -160,6 +160,13 @@ function baueHoellenton(w) {
     aufschlag() { note(120, 0, 0.55, 0.4, "sine", 30, 0.003); geraeusch(0, 0.45, 0.3, 240, 0.5); geraeusch(0.02, 0.6, 0.12, 2600, 0.4); },
     sprung() { note(260, 0, 0.16, 0.06, "sine", 520); },
     blitz() { note(1900, 0, 0.2, 0.05, "sawtooth", 320); note(2600, 0, 0.16, 0.05, "sine", 700); },
+    // drei Blitze kurz nacheinander, Einschlag nach 0,22 Sekunden mit hellem Nachklang
+    kritisch() {
+      [0.05, 0.1].forEach((t) => note(2200, t, 0.18, 0.05, "sawtooth", 380));
+      geraeusch(0.22, 0.55, 0.3, 900, 0.4); geraeusch(0.22, 0.12, 0.22, 4200, 0.6);
+      note(210, 0.22, 0.6, 0.38, "sine", 28, 0.002);
+      [1047, 1568, 2093].forEach((hz, i) => glocke(hz, 0.26 + i * 0.07, 0.6, 0.075));
+    },
     daemonTod(nr = 0) { geraeusch(0, 0.3, 0.26, 520, 0.5); note(150, 0, 0.3, 0.3, "sine", 40, 0.003); bruell(0.04, 0.6, stimme(nr) * 1.35, 0.16, stimme(nr) * 0.5); },
     satanTreffer() { geraeusch(0, 0.3, 0.32, 420, 0.5); note(130, 0, 0.4, 0.36, "sine", 34, 0.003); bruell(0.05, 0.85, 62, 0.2, 44); },
     lachen(nr = 0) { [0, 0.17, 0.34, 0.51, 0.68].forEach((t, i) => bruell(t, 0.14, stimme(nr) * (1.5 - i * 0.12), 0.13)); },

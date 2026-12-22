@@ -149,6 +149,16 @@
 .show-zeit { height: 8px; margin: 0.5rem 0 0.6rem; background: var(--grund); border-radius: 4px; overflow: hidden; }
 .show-zeit span { display: block; height: 100%; background: var(--blau); border-radius: 4px; transform-origin: left; }
 .liest .show-zeit span { transform: none !important; }
+/* Solange es den Blitzbonus noch gibt, ist der Balken golden und das Extra steht bei den Punkten. */
+.show .schnell .show-zeit span { background: linear-gradient(90deg, #ff9d00, #ffc933); }
+.show-level { flex: none; }
+.show-wert { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hoelle .schnell .show-wert span { display: none; }
+.show-wert b { display: none; font-weight: 700; color: var(--gold); }
+.schnell .show-wert b { display: inline; }
+.show { --gold: #a35c00; }
+.show.hoelle { --gold: #ffd04a; }
+@media (prefers-color-scheme: dark) { .show { --gold: #ffd04a; } }
 .knapp .show-zeit span { background: var(--rot); }
 .knapp .show-sekunden { color: var(--rot); animation: show-puls 1s infinite; }
 @keyframes show-puls { 0%, 60%, 100% { transform: none; } 20% { transform: scale(1.18); } }
@@ -328,6 +338,11 @@
 .show-titel.klein { inset: 4% 4% auto; gap: 0.35rem; }
 .show-titel.klein strong { font-size: clamp(1.375rem, 6.4vw, 2.5rem); }
 .show-titel.klein span { padding: 0.25rem 0.8rem; font-size: 0.9375rem; font-weight: 500; }
+/* Blitzbonus und kritischer Treffer */
+@media (max-width: 374px) { .hoelle .schnell .show-wert b { display: none; } .hoelle .schnell .show-wert span { display: inline; } }
+.show-titel.blitz strong { font-size: clamp(1.5rem, min(8.2vw, 7.2vh), 3.25rem); color: #ffe45c; text-shadow: 0 3px 0 #14163a, 0 0 26px rgba(255, 190, 40, 0.75); }
+.hoelle .show-titel.blitz strong { color: #fff; text-shadow: 0 3px 0 #b3261a, 0 0 30px #ff7a1f; }
+.show-titel.blitz span { font-weight: 700; color: #14163a; background: #ffe45c; }
 @keyframes show-titel { from { opacity: 0; transform: scale(1.5); } }
 
 /* Sechs Antworten brauchen Platz: kompakter und ab 600 Pixeln in Spalten */

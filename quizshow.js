@@ -23,6 +23,8 @@ function starteQuizshow(ziel, version) {
   const ZEIT_PRO_RUNDE = 0.85;  // jede weitere Runde hat 15 % weniger Zeit
   const ZEIT_MINDESTENS = 10;   // Sekunden
   const RECHENZEIT = 20;        // Sekunden extra bei Rechenfragen
+  const BLITZ_ZEIT = 5;         // wer schneller als in 5 Sekunden richtig antwortet, bekommt den Blitzbonus
+  const BLITZ_BONUS = 50;       // Prozent extra auf die Punkte dieser Frage
   const FRAGEN_TISCH_10 = 1;    // so viele richtige Antworten am 10. Tisch öffnen das Loch zur Hölle
   const FRAGEN_SATAN = 5;       // so viele richtige Antworten besiegen Satan
   const TREFFEN_CHANCE = 0.1;   // so oft kommt einem unterwegs ein Prüfer entgegen: 0.1 = 10 %
@@ -61,7 +63,7 @@ function starteQuizshow(ziel, version) {
   // Farbe je Level, in CSS als --stufe benutzt
   const FARBEN = ["#86efc5", "#86efc5", "#add6ff", "#add6ff", "#ffe45c", "#ffe45c", "#ffc085", "#ffc085", "#ffb3d9", "#ffb3d9",
     "#ffb870", "#ffab60", "#ff9e52", "#ff9148", "#ff8640", "#ff7c3c", "#ff723c", "#ff683c", "#ff5f3e", "#ff5540"]; // Hölle
-  const REGELN = "An jedem Tisch wartet eine Prüferfrage aus deinen Themen. Bei Level 1 hast du 30 Sekunden Zeit und bekommst 100 Punkte, bei Level 10 sind es 1.000 Punkte, aber weniger Zeit. Jede richtige Antwort in Folge macht die nächste Frage 10 % mehr wert, und der Bonus stapelt sich. Bei einem Fehler ist er weg, du wirst verwarnt und fängst wieder bei Level 1 an. Beim dritten Fehler bist du raus. Wen du schon aus einer früheren Runde kennst, der kommt dir manchmal entgegen und bietet dir eine Abkürzung an.";
+  const REGELN = "An jedem Tisch wartet eine Prüferfrage aus deinen Themen. Bei Level 1 hast du 30 Sekunden Zeit und bekommst 100 Punkte, bei Level 10 sind es 1.000 Punkte, aber weniger Zeit. Jede richtige Antwort in Folge macht die nächste Frage 10 % mehr wert, und der Bonus stapelt sich. Antwortest du in unter 5 Sekunden richtig, gibt es noch 50 % extra. Bei einem Fehler ist die Serie weg, du wirst verwarnt und fängst wieder bei Level 1 an. Beim dritten Fehler bist du raus. Wen du schon aus einer früheren Runde kennst, der kommt dir manchmal entgegen und bietet dir eine Abkürzung an.";
   const DATEI = "/quizshow-fragen.json";
   const SPEICHER = "quizshow"; // unter diesem Namen liegen Rekorde und Einstellungen im Browser und im Online-Scoreboard
 
@@ -301,6 +303,7 @@ function starteQuizshow(ziel, version) {
   let amTisch = 0;             // richtige Antworten am aktuellen Tisch
   let szene = null;            // { art, zeit }: Film ohne Frage, z. B. der Sturz oder wenn der Dämon zubeißt
   let schuss = -9999;          // wann zuletzt ein Dämon getroffen wurde
+  let blitz = false;           // die letzte richtige Antwort kam blitzschnell: Jubel oder kritischer Treffer
   let beben = 0;               // wie stark die Bühne wackelt, klingt von selbst ab
   let staub = -9999;
   let zoom = 1;                // kleiner als 1: die Kamera geht zurück, damit große Dämonen ins Bild passen
@@ -319,6 +322,7 @@ function starteQuizshow(ziel, version) {
   const noetig = (level) => (level === LEVEL ? FRAGEN_TISCH_10 : level === 2 * LEVEL ? FRAGEN_SATAN : 1);
   const faktor = () => (1 + BONUS / 100) ** serie; // Serie 3 bei 10 %: 1,1 * 1,1 * 1,1
   const wertVon = (level) => Math.round(level * PUNKTE * faktor());
+  const blitzExtra = (wert) => Math.round(wert * BLITZ_BONUS / 100);
   const spaeter = (ms, tun) => aufgaben.push({ zeit: uhr + ms, tun });
   // Ein Rekord für alles, wie im Scoreboard. Früher gab es ihn je Thema, dann zählt der beste davon.
   const REKORD = `${SPEICHER}-rekord-${ZEIT}-${BONUS}`;
@@ -451,6 +455,7 @@ function starteQuizshow(ziel, version) {
     szene = null;
     amTisch = beben = 0;
     schuss = staub = -9999;
+    blitz = false;
     glut = 1;
     zeigeTitel();
     tisch = 0;
@@ -504,7 +509,7 @@ function starteQuizshow(ziel, version) {
     if (!ruhig) spieler.x -= 170; // Auftritt von links
     laufeZu(tisch);
     zeigeTitel(figur.name, "So trittst du in dieser Runde an", "klein");
-    spaeter(2300, () => { if (!szene) zeigeTitel(); });
+    spaeter(2300, () => { if (!szene && !ueberschrift.classList.contains("blitz")) zeigeTitel(); });
   }
 
   function vollbild(an) {
@@ -738,7 +743,8 @@ function starteQuizshow(ziel, version) {
 
     box.style.setProperty("--stufe", FARBEN[level - 1]);
     levelText.textContent = "Level " + level;
-    wertText.textContent = zahl(wertVon(level)) + " Punkte" + (noetig(level) > 1 ? ` (${amTisch + 1}/${noetig(level)})` : "");
+    // Das „+ 50“ steht nur da, solange der Blitzbonus noch zu holen ist.
+    wertText.replaceChildren(zahl(wertVon(level)), el("b", "", " + " + zahl(blitzExtra(wertVon(level)))), el("span", "", " Punkte" + (noetig(level) > 1 ? ` (${amTisch + 1}/${noetig(level)})` : "")));
     themaText.textContent = `${hoelle ? daemon().name : PRUEFER[level - 1].name}, ${THEMEN[frage.thema]?.[1] || frage.thema}`;
     worte = fest(frage.frage).split(" ").map((w) => el("span", "", w));
     frageText.replaceChildren(...worte.flatMap((w) => [w, " "]));
@@ -791,19 +797,23 @@ function starteQuizshow(ziel, version) {
 
   function richtig() {
     zustand = "richtig";
-    const plus = wertVon(levelVon(tisch)); // so viel stand auf der Karte
+    const wert = wertVon(levelVon(tisch)); // so viel stand auf der Karte
+    blitz = gesamt - rest < BLITZ_ZEIT;
+    const plus = wert + (blitz ? blitzExtra(wert) : 0);
     serie++;
     richtige++;
     besteSerie = Math.max(besteSerie, serie);
     amTisch++;
     const level = levelVon(tisch);
     const fertig = amTisch >= noetig(level); // Tisch geschafft
-    Ton.leiser(hoelle ? 0.5 : 1);
+    Ton.leiser((hoelle ? 0.5 : 1) + (blitz ? 0.6 : 0));
     Ton.spiele("richtig", serie);
+    if (blitz && !hoelle) { spaeter(120, () => Ton.spiele("blitzjubel")); kanonen(); }
     if (hoelle) {
       schuss = uhr;
       Ton.spiele("blitz");
-      spaeter(220, () => { beben = fertig ? 9 : 6; Ton.spiele(level === 2 * LEVEL ? "satanTreffer" : "daemonTod", tisch); });
+      if (blitz) Ton.spiele("kritisch");
+      spaeter(220, () => { beben = blitz ? 20 : fertig ? 9 : 6; Ton.spiele(level === 2 * LEVEL ? "satanTreffer" : "daemonTod", tisch); });
     }
     if (!zaehltNicht()) {
       gesehen[kennung(frage)] = mal(frage) + 1;
@@ -814,8 +824,11 @@ function starteQuizshow(ziel, version) {
     jubel = uhr;
     schwebt = { text: "+" + zahl(plus), zeit: uhr };
     if (fertig && level < 2 * LEVEL) geloest.add(tisch);
-    ansage.textContent = `Richtig. ${zahl(plus)} Punkte.`;
-    spaeter(hoelle ? 1250 : 1050, () => {
+    // In der Hölle sieht man erst den Einschlag, dann die Schrift
+    if (blitz) spaeter(hoelle ? 560 : 0, () => zeigeTitel(hoelle ? "Kritischer Treffer!" : "Blitzschnell!", `+${zahl(plus - wert)} Bonuspunkte`, "blitz"));
+    else ansage.textContent = `Richtig. ${zahl(plus)} Punkte.`;
+    spaeter((hoelle ? 1250 : 1050) + (blitz ? (hoelle ? 850 : 550) : 0), () => {
+      if (blitz) zeigeTitel();
       if (!fertig) { // gleicher Tisch, nächste Frage
         zustand = "weg";
         laune = "neutral";
@@ -835,7 +848,8 @@ function starteQuizshow(ziel, version) {
     box.classList.toggle("hoelle", an);
   }
   function zeigeTitel(gross, klein, art) {
-    ueberschrift.classList.toggle("klein", art === "klein");
+    ueberschrift.classList.toggle("klein", art === "klein" || art === "blitz");
+    ueberschrift.classList.toggle("blitz", art === "blitz");
     ueberschrift.hidden = !gross;
     if (!gross) return;
     ueberschrift.replaceChildren(el("strong", "", gross), el("span", "", klein));
@@ -1077,6 +1091,7 @@ function starteQuizshow(ziel, version) {
     }
     balken.firstChild.style.transform = `scaleX(${Math.max(0, rest / gesamt)})`;
     karte.classList.toggle("knapp", rest <= 5);
+    karte.classList.toggle("schnell", gesamt - rest < BLITZ_ZEIT); // goldener Balken: jetzt gibt es noch den Blitzbonus
   }
 
   /* ---------- Bewegung ---------- */
@@ -1159,6 +1174,15 @@ function starteQuizshow(ziel, version) {
     if (ruhig) return;
     for (let i = 0; i < 90; i++)
       funken.push({ x: Math.random(), y: -Math.random() * 0.6, fall: 0.25 + Math.random() * 0.3, dreh: Math.random() * 9, farbe: FARBEN[(i * 2) % 10], zeit: uhr });
+  }
+
+  // Zwei Konfettikanonen links und rechts, für blitzschnelle Antworten
+  function kanonen() {
+    if (ruhig) return;
+    for (let i = 0; i < 70; i++) {
+      const seite = i % 2 ? 1 : -1;
+      funken.push({ seite, vx: -seite * (40 + Math.random() * 190), vy: 330 + Math.random() * 260, dreh: Math.random() * 9, farbe: FARBEN[i % 10], zeit: uhr });
+    }
   }
 
   /* ---------- Zeichnen: Grundformen ---------- */
@@ -1273,6 +1297,7 @@ function starteQuizshow(ziel, version) {
     const t = uhr - schuss - 220; // Zeit seit dem Treffer
     const satan = nr === LEVEL - 1;
     const getroffen = dran && t > 0 && t < 900;
+    const kritisch = getroffen && blitz;
     const o = {
       auf: dran && zustand === "frage" && !ruhig ? 0.12 + 0.5 * Math.abs(Math.sin(uhr / 88) * Math.sin(uhr / 37)) : dran && laune === "streng" ? 0.55 + 0.3 * Math.sin(uhr / 70) : getroffen ? 0.7 : 0,
       blick: Math.max(-1, Math.min(1, (spieler.x - nr * ABSTAND) / 90)),
@@ -1284,8 +1309,8 @@ function starteQuizshow(ziel, version) {
     s.translate(nr * ABSTAND, 0);
     Hoelle.maleTisch(s, ruhig ? 0 : uhr, nr, levelVon(nr), {
       o, weg: fort, BODEN,
-      blitz: getroffen ? Math.max(0, 1 - t / 260) : 0,
-      rueck: getroffen && satan ? Math.sin(t / 38) * 7 * (1 - t / 900) : 0,
+      blitz: getroffen ? Math.max(0, 1 - t / (kritisch ? 520 : 260)) : 0,
+      rueck: kritisch && !ruhig ? (Math.sin(t / 30) * 9 + 16) * (1 - t / 900) : getroffen && satan ? Math.sin(t / 38) * 7 * (1 - t / 900) : 0,
       statt: dran && szene?.art === "fressen" ? () => Hoelle.maleRiese(s, uhr, nr, uhr - szene.zeit, KOERPER_MITTE, "koerper") : undefined,
       ohne: gast?.nr === nr || (dran && szene && (szene.art === "fressen" || szene.art === "satansfall"))
     });
@@ -1461,7 +1486,7 @@ function starteQuizshow(ziel, version) {
   // Punkte, die nach einer richtigen Antwort aufsteigen
   function malePunkte() {
     const t = schwebt ? (uhr - schwebt.zeit) / 1300 : 1;
-    if (t >= 1) return;
+    if (t >= 1 || (blitz && (hoelle || oben > -60) && t > 0.35)) return; // da steht dann die große Schrift
     s.globalAlpha = Math.min(1, (1 - t) * 2.5);
     s.font = '800 25px "Funnel Display", system-ui, sans-serif';
     s.textAlign = "center";
@@ -1471,6 +1496,39 @@ function starteQuizshow(ziel, version) {
     const y = 96 - (ruhig ? 0 : t * 34);
     s.strokeText(schwebt.text, spieler.x + 6, y);
     s.fillText(schwebt.text, spieler.x + 6, y);
+    s.globalAlpha = 1;
+  }
+
+  // Kritischer Treffer: heller Zackenstern am Dämon, Druckwelle und Funken, die herausspritzen. t: Millisekunden seit dem Einschlag
+  function maleKritisch(x, y, t) {
+    if (t < 0 || t > 950) return;
+    if (t < 420) {
+      const g = ruhig ? 1 : Math.min(1, 0.35 + t / 110);
+      s.save();
+      s.translate(x, y);
+      s.rotate(0.2 + (ruhig ? 0 : t / 1600));
+      s.globalAlpha = Math.min(1, (420 - t) / 220);
+      [[96, 44, "#ff7a1f"], [74, 32, "#ffe45c"], [46, 20, "#ffffff"]].forEach(([aussen, innen, farbe]) => {
+        s.fillStyle = farbe;
+        s.beginPath();
+        for (let i = 0; i < 20; i++) { const w = (i / 20) * VOLL, r = (i % 2 ? innen : aussen * (i % 4 ? 0.78 : 1)) * g; s.lineTo(Math.cos(w) * r, Math.sin(w) * r); }
+        s.fill();
+      });
+      s.restore();
+    }
+    if (ruhig) return;
+    const u = t / 950;
+    s.globalAlpha = (1 - u) * 0.8;
+    s.strokeStyle = "#ffe9a8";
+    s.lineWidth = 9 * (1 - u) + 1;
+    s.beginPath(); s.arc(x, y, 30 + 190 * (1 - (1 - u) ** 3), 0, VOLL); s.stroke();
+    s.globalAlpha = 1 - u * u;
+    for (let i = 0; i < 30; i++) {
+      const w = i * 2.4, tempo = 90 + (i * 47) % 150, sek = t / 1000;
+      const px = x + Math.cos(w) * tempo * sek * 1.5, py = y + Math.sin(w) * tempo * sek * 1.3 - 70 * sek + 260 * sek * sek;
+      const lx = Math.cos(w) * 9, ly = Math.sin(w) * 9 + 5 * sek;
+      strich(i % 3 ? "#ffd23a" : "#ffffff", 3.5 * (1 - u) + 1, px - lx, py - ly, px, py);
+    }
     s.globalAlpha = 1;
   }
 
@@ -1502,7 +1560,9 @@ function starteQuizshow(ziel, version) {
     maleGast();
     maleKandidat(figur);
     const wirft = (uhr - schuss) / 220;
-    if (wirft >= 0 && wirft < 1) Hoelle.maleBlitz(s, zeit, spieler.x + 20, 160, x, 170 - 62 * daemon().groesse, wirft);
+    const mitte = 170 - 62 * daemon().groesse;
+    if (wirft >= 0 && wirft < 1) (blitz ? [-34, 26, 0] : [0]).forEach((d) => Hoelle.maleBlitz(s, zeit, spieler.x + 20, 160 + d, x, mitte + d * 0.3, wirft));
+    if (blitz && zustand !== "ende") maleKritisch(x, mitte, uhr - schuss - 220);
     if (art === "fressen" || art === "satt") {
       s.save(); s.translate(x, 0);
       if (art === "fressen") Hoelle.maleRiese(s, uhr, tisch, t, KOERPER_MITTE, "kopf");
@@ -1550,10 +1610,11 @@ function starteQuizshow(ziel, version) {
     s.fillRect(0, oben, breite, BODEN - oben);
     // Lichterwand, bewegt sich langsamer als die Tische
     const fern = kamera * 0.55 - breite / 2;
-    const tanzt = !ruhig && uhr - jubel < 1100;
+    const tanzt = !ruhig && uhr - jubel < (blitz ? 1900 : 1100);
+    const tobt = tanzt && blitz; // das Publikum reißt die Arme hoch
     for (let i = Math.floor(fern / 34); i < (fern + breite) / 34 + 1; i++) {
       const h = Math.max(9, 50 + 34 * Math.sin(i * 1.7) + 16 * Math.sin(i * 0.6) + (tanzt ? 26 * Math.sin(uhr / 90 + i) : 0));
-      kasten(i * 34 - fern - 5, 132 - h, 10, h * 2, 5, i % 5 ? "rgba(151, 162, 255, 0.10)" : "rgba(151, 162, 255, 0.2)");
+      kasten(i * 34 - fern - 5, 132 - h, 10, h * 2, 5, tobt ? (i + Math.floor(uhr / 120)) % 3 ? "rgba(255, 228, 92, 0.22)" : "rgba(255, 228, 92, 0.5)" : i % 5 ? "rgba(151, 162, 255, 0.10)" : "rgba(151, 162, 255, 0.2)");
     }
     s.fillStyle = "#1a1e4a";
     s.fillRect(0, BODEN, breite, HOCH + rand - BODEN);
@@ -1606,18 +1667,20 @@ function starteQuizshow(ziel, version) {
     const nah = kamera * 1.2 - breite / 2;
     for (let i = Math.floor(nah / 31) - 1; i < (nah + breite) / 31 + 1; i++) {
       const wer = Math.abs(Math.sin(i * 12.9898) * 43758.5) % 1;
-      const huepft = tanzt ? Math.abs(Math.sin(uhr / 110 + wer * 6)) * 7 : 0;
+      const huepft = tanzt ? Math.abs(Math.sin(uhr / 110 + wer * 6)) * (tobt ? 13 : 7) : 0;
       const x = i * 31 - nah + wer * 9, y = 294 + rand - wer * 6 - huepft;
       oval(x, y, 9.5, 10.5, "#090a1e");
       oval(x, y + 19, 16, 12, "#090a1e");
+      if (tobt) [-1, 1].forEach((k) => { const w = Math.sin(uhr / 95 + wer * 9 + k) * 3; strich("#090a1e", 6, x + k * 12, y + 16, x + k * 15 + w, y - 4, x + k * 13 + w * 1.6, y - 20); });
     }
 
     // Konfetti fällt über das ganze Bild
-    funken = funken.filter((f) => f.y + (uhr - f.zeit) / 1000 * f.fall < 1.1);
+    funken = funken.filter((f) => (f.seite ? uhr - f.zeit < 2600 : f.y + (uhr - f.zeit) / 1000 * f.fall < 1.1));
     funken.forEach((f) => {
       const t = (uhr - f.zeit) / 1000;
       s.save();
-      s.translate(f.x * breite + Math.sin(t * 3 + f.dreh) * 8, oben + (f.y + t * f.fall) * (HOCH - oben));
+      if (f.seite) s.translate((f.seite < 0 ? 0 : breite) + f.vx * (1 - Math.exp(-1.6 * t)) + Math.sin(t * 3 + f.dreh) * 6, HOCH + rand - f.vy * t * Math.exp(-0.9 * t) + 70 * t * t);
+      else s.translate(f.x * breite + Math.sin(t * 3 + f.dreh) * 8, oben + (f.y + t * f.fall) * (HOCH - oben));
       s.rotate(f.dreh + t * 4);
       s.fillStyle = f.farbe;
       s.fillRect(-3, -5, 6, 10 * Math.abs(Math.cos(t * 5 + f.dreh)));

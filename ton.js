@@ -95,6 +95,13 @@ const Ton = (() => {
       [1568, 2093, 2637].forEach((hz, i) => note(hz, 0.24 + i * 0.05, 0.09, 0.025)); // die Punkte steigen auf
       if (serie >= 3) applaus(0.15, serie >= 6 ? 1.3 : 0.9, Math.min(0.09, 0.035 + serie * 0.007));
     },
+    // Antwort in unter 5 Sekunden: Fanfare, Jubelrufe und kräftiger Applaus
+    blitzjubel() {
+      [[784, 0], [784, 0.1], [784, 0.2], [1047, 0.3], [1319, 0.42]].forEach(([hz, ab], i) => glocke(hz, ab, i > 2 ? 0.7 : 0.16, 0.09));
+      [392, 523, 659].forEach((hz) => note(hz, 0.3, 0.8, 0.03, "sawtooth", undefined, 0.03));
+      [300, 340, 390, 430, 520].forEach((hz, i) => note(hz, 0.12 + i * 0.04, 0.85, 0.02, "triangle", hz * 1.7, 0.2)); // „Woo!“
+      applaus(0.05, 1.7, 0.13);
+    },
     falsch() { note(247, 0, 0.2, 0.09, "triangle"); note(196, 0.16, 0.36, 0.09, "triangle", 185); },
     zeitaus() { [0, 0.2].forEach((ab) => { note(208, ab, 0.16, 0.07, "square"); note(196, ab, 0.16, 0.07, "triangle"); }); },
     // Der Prüfer zieht die Karte: kurzer Pfiff, dazu ein enttäuschtes „Oh“ aus dem Publikum
@@ -139,13 +146,13 @@ const Ton = (() => {
   const LAUFMUSTER = [0, 1, 2, 1, 3, 1, 2, 1];
   let modus = null;             // null, "lauf" (zum nächsten Tisch), "denk" (Zeit läuft), "knapp" (letzte Sekunden)
   let stufe = 1;                // Level 1 bis 10: Die Musik wird höher und dichter
-  const TREIBT_AB = 5;          // ab diesem Level kommen Trommel, Shaker und mehr Tempo dazu
+  const TREIBT_AB = 5;          // ab diesem Level wird es spannend: Trommel, treibende Bässe, flirrende Geigen, mehr Tempo
   let schrittNr = 0, naechster = 0, musikUhr = null;
   const SCHRITT = 60 / 104 / 4; // Sechzehntel bei 104 Schlägen pro Minute
   // Musikstile. Weitere kommen über Ton.erweitere() dazu, siehe hoelle-ton.js.
   const STILE = { show: {
-    // Ab TREIBT_AB 4 % schneller, dann mit jedem Level noch 1 %
-    get schritt() { return stufe < TREIBT_AB ? SCHRITT : SCHRITT / (1.04 + (stufe - TREIBT_AB) * 0.01); },
+    // Ab TREIBT_AB 7 % schneller, dann mit jedem Level noch 1,5 %
+    get schritt() { return stufe < TREIBT_AB ? SCHRITT : SCHRITT / (1.07 + (stufe - TREIBT_AB) * 0.015); },
     laut: MUSIK, spiele: spieleSchritt
   } };
   let stil = STILE.show;
@@ -159,6 +166,7 @@ const Ton = (() => {
     const puls = (laut) => { note(ton(bass - 24), ab, 0.24, laut, "triangle"); note(ton(bass - 12), ab, 0.16, laut * 0.55, "triangle"); };
     const treibt = stufe >= TREIBT_AB;
     const trommel = (laut) => note(150, ab, 0.13, laut, "sine", 52, 0.003);
+    if (treibt) spieleSpannung(ab, i, takt, ton, bass, toene);
     if (modus === "lauf") {
       if (treibt && i % 8 === 0) trommel(0.13);
       if (treibt && i % 2 === 0) geraeusch(ab, 0.03, i % 4 ? 0.045 : 0.025, 6500, 1);
@@ -179,6 +187,27 @@ const Ton = (() => {
     if (treibt && i % 4 === 0) geraeusch(ab, 0.03, 0.025, 6500, 1);
     const m = takt >= 4 && MELODIE[takt - 4].find(([wann]) => wann === i);
     if (m) glocke(ton(m[1]), ab, 0.7, 0.045);
+  }
+
+  // Kommt ab TREIBT_AB über die normale Musik. Alle vier Takte steigert es sich und bricht dann ab.
+  const TREIBT = [0, 3, 6, 8, 11, 14];
+  function spieleSpannung(ab, i, takt, ton, bass, toene) {
+    const viertel = takt % 4, mehr = (stufe - TREIBT_AB) / 5; // mehr: 0 bei Level 5, 1 bei Level 10
+    const bogen = (viertel * 16 + i) / 64;                    // 0 bis 1 über vier Takte
+    // kurze tiefe Streicher im versetzten Rhythmus
+    if (TREIBT.includes(i)) { note(ton(bass - 12), ab, 0.13, 0.045 + mehr * 0.012, "sawtooth"); note(ton(bass - 24), ab, 0.15, 0.04, "sawtooth"); }
+    if (modus === "lauf") return;
+    // Uhr: tick, tack
+    if (i % 4 === 0) note(i % 8 ? 1250 : 1670, ab, 0.035, 0.022, "square");
+    // Geigen flirren zwischen zwei Nachbartönen und werden dabei lauter
+    if (viertel >= 2 || mehr >= 0.6) note(ton(toene[3] + (i % 2)), ab, 0.09, 0.01 + bogen * (0.022 + mehr * 0.01), "sawtooth", undefined, 0.02);
+    // Im vierten Takt schwillt ein Rauschen an, dazu ein Paukenwirbel
+    if (viertel === 3) {
+      geraeusch(ab, 0.13, 0.012 + 0.05 * (i / 15) ** 2, 700 + i * 330, 1.6);
+      if (i >= 8) note(98, ab, 0.16, 0.05 + (i - 8) * 0.012, "sine", 62, 0.004);
+    }
+    // danach ein Schlag zum Neubeginn
+    if (viertel === 0 && i === 0 && schrittNr > 1) { note(110, ab, 0.7, 0.2, "sine", 34, 0.003); geraeusch(ab, 0.5, 0.05, 3200, 0.4); }
   }
 
   function spieleVoraus() {
