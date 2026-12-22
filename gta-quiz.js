@@ -7,7 +7,7 @@ const GTA_QUIZ = {
   themen: [["beide", "Beide"], ["story", "Story"], ["welt", "Welt"]],
   themaLang: { story: "Story", welt: "Welt und Fakten" },
   warnung: { beide: "Achtung, Spoiler", story: "Achtung, Spoiler" }, // steht vor dem Start auf der Bühne
-  regeln: "An jedem Tisch wartet eine Frage zu GTA 6. Die Story-Fragen verraten die Handlung bis zum Ende, bei „Welt“ geht es um Orte, Spielwelt und Entstehung. Höhere Level bringen mehr Punkte, aber weniger Zeit. Bei einem Fehler wirst du verwarnt und fängst wieder bei Level 1 an. Beim dritten Fehler bist du raus.",
+  regeln: "An jedem Tisch wartet eine Frage zu GTA 6. Die Story-Fragen verraten die Handlung bis zum Ende, bei „Welt“ geht es um Orte, Spielwelt und Entstehung. Level 1 bringt 100 Punkte, Level 10 schon 1.000. Mit jeder richtigen Antwort in Folge wird die nächste Frage mehr wert, und der Bonus stapelt sich. Bei einem Fehler ist er weg, du wirst verwarnt und fängst wieder bei Level 1 an. Beim dritten Fehler bist du raus.",
   stand: "Stand",
   zusatz: "Inoffizielles Fanquiz, nicht von Rockstar Games.",
   fehlerTitel: "Hier lagst du daneben",

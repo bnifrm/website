@@ -6,7 +6,7 @@
 function starteQuizshow(ziel, version, spiel = {}) {
   /* ---------- Spielregeln: hier kannst du Werte ändern ---------- */
   const LEVEL = 10;             // Tische pro Runde
-  const PUNKTE = 10000;         // Punkte pro Level: Level 1 = 10.000, Level 10 = 100.000
+  const PUNKTE = 100;           // Basispunkte mal Level: Level 1 = 100, Level 10 = 1.000
   const FEHLER = 3;             // beim dritten Fehler ist Schluss
   const ZEIT_LEVEL_10 = 0.6;    // bei Level 10 bleiben 60 % der Zeit von Level 1
   const ZEIT_PRO_RUNDE = 0.85;  // jede weitere Runde hat 15 % weniger Zeit
@@ -16,7 +16,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
   /* ---------- Auswahl vor dem Start: der erste Wert steht links ---------- */
   const THEMEN = spiel.themen || [["beide", "Beide"], ["marketing", "Marketing"], ["personal", "Personal"]];
   const ZEITEN = [["20", "20 s"], ["30", "30 s"], ["45", "45 s"]];        // Zeit bei Level 1
-  const BONUS = [["0.01", "0,01 %"], ["1", "1 %"], ["5", "5 %"]];         // mehr Punkte je richtiger Antwort in Folge
+  const BONUS = [["5", "5 %"], ["10", "10 %"], ["20", "20 %"]];         // je richtiger Antwort in Folge, stapelt sich wie Zinseszins
   const FIGUREN = spiel.figuren || {
     alex: { name: "Alex", haut: "#f2c9a4", haar: "#6b4327", frisur: "kurz", jacke: "#ffe45c" },
     mika: { name: "Mika", haut: "#8d5b3e", haar: "#2a1d22", frisur: "locken", jacke: "#86efc5" },
@@ -40,13 +40,13 @@ function starteQuizshow(ziel, version, spiel = {}) {
   // Farbe je Level, in CSS als --stufe benutzt
   const FARBEN = ["#86efc5", "#86efc5", "#add6ff", "#add6ff", "#ffe45c", "#ffe45c", "#ffc085", "#ffc085", "#ffb3d9", "#ffb3d9"];
   const THEMA_LANG = spiel.themaLang || { marketing: "Marketing und Vertrieb", personal: "Personalwirtschaft" };
-  const REGELN = spiel.regeln || "An jedem Tisch wartet eine Prüferfrage. Höhere Level bringen mehr Punkte, aber weniger Zeit. Bei einem Fehler wirst du verwarnt und fängst wieder bei Level 1 an. Beim dritten Fehler bist du raus.";
+  const REGELN = spiel.regeln || "An jedem Tisch wartet eine Prüferfrage. Level 1 bringt 100 Punkte, Level 10 schon 1.000. Mit jeder richtigen Antwort in Folge wird die nächste Frage mehr wert, und der Bonus stapelt sich. Bei einem Fehler ist er weg, du wirst verwarnt und fängst wieder bei Level 1 an. Beim dritten Fehler bist du raus.";
   const DATEI = spiel.fragen || "/quizshow-fragen.json";
   const SPEICHER = spiel.speicher || "quizshow"; // jedes Spiel merkt sich eigene Rekorde und Einstellungen
 
   const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const zahl = (n) => Math.round(n).toLocaleString("de-DE");
-  const prozent = (n) => n.toLocaleString("de-DE", { maximumFractionDigits: 2 }) + "\u00a0%";
+  const prozent = (n) => n.toLocaleString("de-DE", { maximumFractionDigits: 0 }) + "\u00a0%";
   // Zahl und Einheit bleiben in einer Zeile.
   const fest = (t) => t.replace(/(\d) (?=[€%])/g, "$1\u00a0").replace(/§ (?=\d)/g, "§\u00a0");
   const merke = (name, wert) => { try { localStorage.setItem(name, JSON.stringify(wert)); } catch { /* wird nicht gemerkt */ } };
@@ -121,7 +121,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
   ziel.append(box);
 
   /* ---------- Einstellungen ---------- */
-  const wahl = { thema: "beide", zeit: "30", bonus: "0.01", figur: Object.keys(FIGUREN)[0] };
+  const wahl = { thema: "beide", zeit: "30", bonus: "10", figur: Object.keys(FIGUREN)[0] };
   const alt = hole(SPEICHER + "-wahl") || {};
   if (THEMEN.some(([w]) => w === alt.thema)) wahl.thema = alt.thema;
   if (ZEITEN.some(([w]) => w === alt.zeit)) wahl.zeit = alt.zeit;
@@ -200,8 +200,10 @@ function starteQuizshow(ziel, version, spiel = {}) {
 
   const levelVon = (t) => (t % LEVEL) + 1;
   const runde = () => Math.floor(tisch / LEVEL);
+  const faktor = () => (1 + Number(wahl.bonus) / 100) ** serie; // Serie 3 bei 10 %: 1,1 * 1,1 * 1,1
+  const wertVon = (level) => Math.round(level * PUNKTE * faktor());
   const spaeter = (ms, tun) => aufgaben.push({ zeit: uhr + ms, tun });
-  const rekordName = () => `${SPEICHER}-rekord-${wahl.thema}-${wahl.zeit}-${wahl.bonus}`;
+  const rekordName = () => `${SPEICHER}-rekord-neu-${wahl.thema}-${wahl.zeit}-${wahl.bonus}`;
 
   function setzeZurueck() {
     tisch = 0;
@@ -287,7 +289,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
     const level = levelVon(tisch);
     const schild = el("strong", "", (bis < spieler.x ? "Zurück zu Level " : "Level ") + level);
     schild.style.background = FARBEN[level - 1];
-    naechstes.replaceChildren(schild, el("span", "", zahl(level * PUNKTE) + " Punkte"));
+    naechstes.replaceChildren(schild, el("span", "", zahl(wertVon(level)) + " Punkte"));
     box.scrollTop = 0;
     if (ruhig || strecke < 1) {
       spieler.x = bis;
@@ -312,7 +314,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
 
     box.style.setProperty("--stufe", FARBEN[level - 1]);
     levelText.textContent = "Level " + level;
-    wertText.textContent = zahl(level * PUNKTE) + " Punkte";
+    wertText.textContent = zahl(wertVon(level)) + " Punkte";
     themaText.textContent = `${PRUEFER[level - 1].name}, ${THEMA_LANG[frage.thema]}`;
     worte = fest(frage.frage).split(" ").map((w) => el("span", "", w));
     frageText.replaceChildren(...worte.flatMap((w) => [w, " "]));
@@ -358,19 +360,18 @@ function starteQuizshow(ziel, version, spiel = {}) {
 
   function richtig() {
     zustand = "richtig";
+    const plus = wertVon(levelVon(tisch)); // so viel stand auf der Karte
     serie++;
     richtige++;
     besteSerie = Math.max(besteSerie, serie);
     gesehen[kennung(frage)] = mal(frage) + 1;
     merke(SPEICHER + "-gesehen", gesehen);
-    const grund = levelVon(tisch) * PUNKTE;
-    const plus = Math.round(grund * serie * Number(wahl.bonus) / 100);
-    punkte += grund + plus;
+    punkte += plus;
     laune = "froh";
     jubel = uhr;
-    schwebt = { text: "+" + zahl(grund + plus), zeit: uhr };
+    schwebt = { text: "+" + zahl(plus), zeit: uhr };
     geloest.add(tisch);
-    ansage.textContent = `Richtig. ${zahl(grund + plus)} Punkte.`;
+    ansage.textContent = `Richtig. ${zahl(plus)} Punkte.`;
     spaeter(1050, () => (levelVon(tisch) === LEVEL ? rundeGeschafft() : laufeZu(tisch + 1)));
   }
 
@@ -463,7 +464,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
       warnung.textContent = spiel.warnung?.[wahl.thema] || "";
     } else {
       punkteText.textContent = zahl(punkte) + " Punkte";
-      serieText.textContent = serie ? `Serie ${serie}, +${prozent(serie * Number(wahl.bonus))}` : "Noch keine Serie";
+      serieText.textContent = serie ? `Serie ${serie}, +${prozent((faktor() - 1) * 100)} Bonus` : "Noch keine Serie";
     }
     karten.hidden = zustand === "bereit";
     [...karten.children].forEach((k, i) => { k.className = i >= fehler ? "" : i === FEHLER - 1 ? "rot" : "gelb"; });
