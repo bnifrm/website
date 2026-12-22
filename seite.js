@@ -85,6 +85,12 @@ function zeigeWartung(w) {
   );
   if (w.bis) karte.append(el("p", "wartung-bis", "Voraussichtlich wieder da: " + w.bis));
   document.body.replaceChildren(karte);
+
+  // Snake zum Zeitvertreib. Fehlt snake.js, bleibt einfach nur der Hinweis stehen.
+  const spiel = el("script");
+  spiel.src = "/snake.js";
+  spiel.onload = () => starteSnake(karte);
+  document.head.append(spiel);
 }
 
 /* ---------- Kopf- und Fußzeile ---------- */
