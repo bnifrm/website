@@ -4,37 +4,37 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>bueni.info</title>
-  <meta name="description" content="Projekte rund um Web und KI und ein kostenloser Prüfungstrainer für Kaufleute für Büromanagement." />
+  <meta name="description" content="Lernseiten und Projekte, darunter ein kostenloser Prüfungstrainer für Kaufleute für Büromanagement." />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/style.css?v=7" />
-  <script src="/seite.js?v=7"></script>
+  <link rel="stylesheet" href="/style.css?v=8" />
+  <link rel="stylesheet" href="/lernen.css?v=8" />
+  <script src="/seite.js?v=8"></script>
 </head>
 <body>
   <main>
     <h1 class="zelle">bueni.info</h1>
-    <p class="einstieg">Projekte rund um Web und KI, mit Notizen und Patch Notes. Dazu ein kostenloser Prüfungstrainer für das Fachgespräch der Kaufleute für Büromanagement.</p>
+    <p class="einstieg">Lernseiten und Projekte zum Ausprobieren. Den Anfang macht ein kostenloser Prüfungstrainer für das Fachgespräch der Kaufleute für Büromanagement.</p>
     <div class="knoepfe">
       <a class="knopf voll" href="/lernen.html">Prüfungstrainer öffnen</a>
-      <a class="knopf" href="#projekte">Projekte ansehen</a>
     </div>
-
-    <section class="abschnitt" id="projekte">
-      <h2>Projekte</h2>
-      <div id="liste"></div>
-    </section>
 
     <section class="abschnitt">
       <h2>Lernen</h2>
-      <div>
+      <div id="lernen">
         <a class="zeile" href="/lernen.html#lernen"><h3>Lernstoff und Aufgaben</h3><p>22 Kapitel zu Marketing und Vertrieb und Personalwirtschaft.</p></a>
         <a class="zeile" href="/lernen.html#quiz"><h3>Quiz</h3><p>117 Fragen mit Erklärung, gemischt oder nach Kapitel.</p></a>
         <a class="zeile" href="/lernen.html#faelle"><h3>Probeprüfung</h3><p>Fallaufgabe ziehen, 20 Minuten vorbereiten, vortragen und Nachfragen beantworten.</p></a>
       </div>
     </section>
+
+    <section class="abschnitt" id="projekte">
+      <h2>Projekte</h2>
+      <div id="liste"></div>
+    </section>
   </main>
 
   <script>
-    starte(async () => {
+    const zeigeProjekte = async () => {
       const liste = document.getElementById("liste");
       const hinweis = (text) => {
         const zeile = el("div", "zeile");
@@ -60,6 +60,11 @@
         hinweis("Die Projekte konnten nicht geladen werden. Meist steckt ein Tippfehler in projekte.json.");
       }
       // Die Liste kommt erst nach dem Laden dazu, deshalb hier noch einmal zum Ziel springen.
+      if (location.hash === "#projekte") document.getElementById("projekte").scrollIntoView();
+    };
+    starte(() => {
+      zeigeAbschnitt("lernen", document.getElementById("lernen"), () => {});
+      zeigeAbschnitt("projekte", document.getElementById("liste"), zeigeProjekte);
       if (location.hash === "#projekte") document.getElementById("projekte").scrollIntoView();
     });
   </script>

@@ -2,7 +2,7 @@
    Name und Menü hier ändern, dann gilt es überall. */
 // Nach Änderungen an seite.js, style.css oder snake.js hochzählen, auch das ?v=... in den
 // HTML-Dateien. Sonst zeigen Geräte bis zu 10 Minuten lang noch die alte Version.
-const VERSION = "7";
+const VERSION = "8";
 
 const SEITE = {
   name: "bueni.info",
@@ -14,8 +14,7 @@ const SEITE = {
   fuss: [
     { text: "Impressum", ziel: "/impressum.html" },
     { text: "Datenschutz", ziel: "/datenschutz.html" },
-    { text: "Lebenslauf", ziel: "/lebenslauf.html" },
-    { text: "GitHub", ziel: "https://github.com/bnifrm" }
+    { text: "Lebenslauf", ziel: "/lebenslauf.html" }
   ]
 };
 
@@ -101,6 +100,73 @@ function zeigeWartung(w) {
   document.head.append(spiel);
 }
 
+/* ---------- Abschnitte, die noch nicht fertig sind ---------- */
+// In abschnitte.json steht für jeden Abschnitt true (für alle sichtbar) oder false (nur mit PIN).
+// Es gelten dieselben PINs wie für den Lebenslauf. Die Freigabe gilt, bis der Tab geschlossen wird.
+let FERTIG = { lernen: true };
+
+async function ladeAbschnitte() {
+  try {
+    const antwort = await fetch("/abschnitte.json", { cache: "no-store" });
+    if (!antwort.ok) return;
+    const text = await antwort.text();
+    try {
+      FERTIG = JSON.parse(text);
+    } catch {
+      // Tippfehler in der Datei: Schalter trotzdem erkennen.
+      FERTIG = Object.fromEntries([...text.matchAll(/"(\w+)"\s*:\s*"?(true|false)/gi)].map((t) => [t[1], t[2].toLowerCase() === "true"]));
+    }
+  } catch { /* Dann gilt die Voreinstellung oben. */ }
+}
+
+function merkeFreigabe() {
+  try { sessionStorage.setItem("abschnitte-offen", "ja"); } catch { /* gilt dann nur für diese Seite */ }
+}
+function istOffen(name) {
+  if (FERTIG[name] === true || FERTIG[name] === "true") return true;
+  try { return sessionStorage.getItem("abschnitte-offen") === "ja"; } catch { return false; }
+}
+
+let tresorGeladen;
+function ladeTresor() {
+  if (typeof pinFormular === "function") return Promise.resolve();
+  return tresorGeladen ||= new Promise((fertig, fehler) => {
+    const s = el("script");
+    s.src = "/tresor.js?v=" + VERSION;
+    s.onload = fertig;
+    s.onerror = fehler;
+    document.head.append(s);
+  });
+}
+
+// Zeigt den Abschnitt oder, solange er nicht fertig ist, den Hinweis mit PIN-Feld.
+function zeigeAbschnitt(name, ziel, inhalt) {
+  if (istOffen(name)) return inhalt();
+  const vorher = [...ziel.childNodes];
+  const seite = ziel.tagName === "MAIN";
+  const box = el("div", seite ? "" : "zeile");
+  const form = el("form", "felder oben");
+  const label = el("label", "eingabe", "PIN");
+  const eingabe = el("input");
+  eingabe.type = "text";
+  eingabe.autocomplete = "off";
+  eingabe.spellcheck = false;
+  eingabe.setAttribute("autocapitalize", "off");
+  label.append(eingabe);
+  const knopf = el("button", "knopf", "Mit PIN ansehen");
+  knopf.type = "submit";
+  const meldung = el("p", "hinweis");
+  meldung.setAttribute("role", "status");
+  form.append(label, knopf, meldung);
+  box.append(el(seite ? "h1" : "h3", "", "Noch nicht veröffentlicht"), el("p", seite ? "unterzeile" : "", "Dieser Abschnitt ist noch in Arbeit. Mit einer PIN kannst du ihn schon ansehen."), form);
+  ziel.replaceChildren(box);
+  ladeTresor().then(() => pinFormular(form, () => {
+    merkeFreigabe();
+    ziel.replaceChildren(...vorher);
+    inhalt();
+  })).catch(() => { meldung.textContent = "Die PIN-Prüfung konnte nicht geladen werden. Lade die Seite neu."; });
+}
+
 /* ---------- Kopf- und Fußzeile ---------- */
 function baueRahmen() {
   const kopf = el("header", "kopf");
@@ -123,7 +189,7 @@ function baueRahmen() {
 /* ---------- Start ---------- */
 // Seiten rufen starte(funktion) auf. Die Funktion läuft nur, wenn keine Wartung ist.
 async function starte(inhalt) {
-  const w = await ladeWartung();
+  const [w] = await Promise.all([ladeWartung(), ladeAbschnitte()]);
   const vorschau = vorschauAktiv();
   const an = w.aktiv === true || w.aktiv === "true";
 
