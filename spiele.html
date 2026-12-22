@@ -4,19 +4,36 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Spiele – bueni.info</title>
-  <meta name="description" content="Snake und Quizshow zum Spielen im Browser" />
+  <meta name="description" content="Quizshow und Snake zum Spielen im Browser" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/style.css?v=9" />
-  <script src="/seite.js?v=9"></script>
+  <link rel="stylesheet" href="/style.css?v=10" />
+  <script src="/seite.js?v=10"></script>
 </head>
 <body>
-  <main class="wartung spiele">
+  <main class="spiele">
     <h1>Spiele</h1>
-    <p>Such dir eins aus. Deine Rekorde bleiben auf diesem Gerät.</p>
+    <div class="hub">
+      <a class="hub-spiel gross" href="/spiele.html?spiel=quizshow">
+        <img src="/spiel-quizshow.webp" width="1800" height="656" alt="" />
+        <span class="hub-text">
+          <strong>Quizshow</strong>
+          <span>Zehn Tische mit Fragen zu Marketing und Personal. Mit jeder richtigen Antwort in Folge wird die nächste Frage mehr wert, beim dritten Fehler bist du raus.</span>
+          <span class="hub-knopf">Quizshow spielen</span>
+        </span>
+      </a>
+      <a class="hub-spiel" href="/spiele.html?spiel=snake">
+        <img src="/spiel-snake.webp" width="900" height="525" alt="" />
+        <span class="hub-text">
+          <strong>Snake</strong>
+          <span>Der Klassiker mit verschiedenen Maps, Tempos und Skins.</span>
+          <span class="hub-knopf">Snake spielen</span>
+        </span>
+      </a>
+    </div>
   </main>
 
   <script>
-    starte(() => baueSpielwahl(document.querySelector("main")));
+    starte(() => zeigeSpiele(document.querySelector("main")));
   </script>
 </body>
 </html>

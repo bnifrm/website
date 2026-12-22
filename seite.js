@@ -2,7 +2,7 @@
    Name und Menü hier ändern, dann gilt es überall. */
 // Nach Änderungen an seite.js, style.css, snake.js, quizshow.js oder gta-quiz.js hochzählen, auch das ?v=... in den
 // HTML-Dateien. Sonst zeigen Geräte bis zu 10 Minuten lang noch die alte Version.
-const VERSION = "18";
+const VERSION = "19";
 
 const SEITE = {
   name: "bueni.info",
@@ -100,11 +100,24 @@ function zeigeWartung(w) {
 /* ---------- Spiele: auf der Wartungsseite und auf spiele.html ---------- */
 // Das erste Spiel ist beim ersten Besuch ausgewählt. Reihenfolge tauschen: Zeilen tauschen.
 const SPIELE = [
-  { name: "Snake", dateien: ["/snake.js"], starte: (ziel) => starteSnake(ziel, VERSION) },
-  { name: "Quizshow", dateien: ["/quizshow.js"], starte: (ziel) => starteQuizshow(ziel, VERSION) },
-  // Mit "link" steht ein Spiel nicht in der Auswahl. Es öffnet sich nur über /spiele.html?spiel=gta
-  { name: "GTA-6-Quiz", link: "gta", dateien: ["/quizshow.js", "/gta-quiz.js"], starte: (ziel) => starteQuizshow(ziel, VERSION, GTA_QUIZ) }
+  { name: "Snake", link: "snake", dateien: ["/snake.js"], starte: (ziel) => starteSnake(ziel, VERSION) },
+  { name: "Quizshow", link: "quizshow", dateien: ["/quizshow.js"], starte: (ziel) => starteQuizshow(ziel, VERSION) },
+  // Versteckt: steht in keiner Auswahl und öffnet sich nur über /spiele.html?spiel=gta
+  { name: "GTA-6-Quiz", link: "gta", versteckt: true, dateien: ["/quizshow.js", "/gta-quiz.js"], starte: (ziel) => starteQuizshow(ziel, VERSION, GTA_QUIZ) }
 ];
+
+// Das Spiel aus der Adresse, z. B. /spiele.html?spiel=quizshow
+const spielAusLink = () => SPIELE.find((spiel) => spiel.link === new URLSearchParams(location.search).get("spiel"));
+
+// spiele.html: ohne ?spiel=... bleibt die Übersicht stehen, sonst erscheint nur das eine Spiel.
+function zeigeSpiele(seite) {
+  const spiel = spielAusLink();
+  if (!spiel) return;
+  document.title = spiel.name + " – " + SEITE.name;
+  seite.classList.add("wartung");
+  seite.replaceChildren(link("Alle Spiele", "/spiele.html", "alle-spiele"), el("h1", "", spiel.name));
+  baueSpielwahl(seite, [spiel]);
+}
 
 // Lädt ein Skript nur einmal, auch wenn zwei Spiele es brauchen.
 const skripte = {};
@@ -118,15 +131,10 @@ function ladeSkript(datei) {
   });
 }
 
-function baueSpielwahl(karte) {
-  const wunsch = new URLSearchParams(location.search).get("spiel");
-  const perLink = SPIELE.find((spiel) => spiel.link && spiel.link === wunsch);
-  const spiele = perLink ? [perLink] : SPIELE.filter((spiel) => !spiel.link);
-  if (perLink && karte.classList.contains("spiele")) {
-    document.title = perLink.name + " – " + SEITE.name;
-    karte.querySelector("h1").textContent = perLink.name;
-    karte.querySelector("p").textContent = "Deine Rekorde bleiben auf diesem Gerät.";
-  }
+function baueSpielwahl(karte, spiele) {
+  const ausLink = spielAusLink();
+  spiele ||= ausLink?.versteckt ? [ausLink] : SPIELE.filter((spiel) => !spiel.versteckt);
+  const einzeln = spiele.length === 1;
   const wahl = el("div", "spielwahl");
   wahl.setAttribute("role", "group");
   wahl.setAttribute("aria-label", "Spiel auswählen");
@@ -138,7 +146,7 @@ function baueSpielwahl(karte) {
       felder[i].hidden = i !== nr;
       wahl.children[i].setAttribute("aria-pressed", String(i === nr));
     });
-    if (!perLink) try { localStorage.setItem("spiel", spiele[nr].name); } catch { /* wird nicht gemerkt */ }
+    if (!einzeln) try { localStorage.setItem("spiel", spiele[nr].name); } catch { /* wird nicht gemerkt */ }
     if (felder[nr].geladen) return;
     felder[nr].geladen = true;
     Promise.all(spiele[nr].dateien.map(ladeSkript)).then(
@@ -153,11 +161,11 @@ function baueSpielwahl(karte) {
     knopf.addEventListener("click", () => zeige(i));
     wahl.append(knopf);
   });
-  if (!perLink) karte.append(wahl);
+  if (!einzeln) karte.append(wahl);
   karte.append(...felder);
   let zuletzt = null;
   try { zuletzt = localStorage.getItem("spiel"); } catch { /* dann das erste */ }
-  zeige(Math.max(0, spiele.findIndex((spiel) => spiel.name === zuletzt)));
+  zeige(Math.max(0, spiele.findIndex((spiel) => (ausLink ? spiel === ausLink : spiel.name === zuletzt))));
 }
 
 /* ---------- Abschnitte, die noch nicht fertig sind ---------- */

@@ -240,6 +240,37 @@ a.zeile:active, button.zeile:active { transform: scale(0.99); }
   .wartung:has(.spielwahl) > p { font-size: 0.9375rem; }
 }
 
+/* Spiele-Übersicht. Das Publikum unten im Bild geht in die dunkle Fläche der Kachel über. */
+.hub { display: grid; gap: 0.75rem; margin-top: clamp(1.25rem, 3vw, 2rem); }
+.hub-spiel { display: flex; flex-direction: column; overflow: hidden; color: #fff; background: #1a1d3e; text-decoration: none; border-radius: 28px; transition: transform 0.16s; }
+.hub-spiel:active { transform: scale(0.985); }
+.hub-spiel:focus-visible { outline: 3px solid var(--blau); outline-offset: 3px; }
+.hub-spiel img { display: block; width: 100%; height: auto; object-fit: cover; }
+.hub-text { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 0.35rem; padding: 1.1rem 1.4rem 1.4rem; color: #c5caf0; line-height: 1.45; }
+.hub-text strong { font-family: var(--titel); font-weight: 700; font-size: 1.5rem; line-height: 1.12; letter-spacing: -0.02em; color: #fff; }
+.hub-knopf { display: inline-flex; align-items: center; white-space: nowrap; min-height: 48px; margin-top: auto; padding: 0 1.4rem; font-weight: 600; color: #fff; border: 2px solid #59609a; border-radius: 999px; }
+.hub-spiel:hover .hub-knopf { border-color: #fff; }
+.hub-spiel.gross { background: #090a1e; }
+.gross img { aspect-ratio: 16 / 10; }
+.gross .hub-text { gap: 0.6rem; padding: 0.9rem clamp(1.25rem, 3vw, 2rem) clamp(1.4rem, 3vw, 2rem); font-size: 1.125rem; }
+.gross .hub-text strong { font-weight: 800; font-size: clamp(2.5rem, 1.9rem + 3vw, 4rem); letter-spacing: -0.04em; line-height: 1; }
+.gross .hub-text > span:not(.hub-knopf) { max-width: 34em; }
+.gross .hub-knopf { min-height: 54px; margin-top: 0.6rem; padding: 0 1.7rem; color: var(--nacht); background: var(--gelb); border-color: var(--gelb); }
+@media (min-width: 600px) { .gross img { aspect-ratio: 1800 / 656; } }
+@media (max-width: 899px) {
+  .hub-spiel:not(.gross) { flex-direction: row; }
+  .hub-spiel:not(.gross) img { width: 36%; object-position: 78% 50%; min-height: 100%; }
+}
+@media (min-width: 900px) {
+  .hub { grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); }
+  .hub-spiel:not(.gross) img { flex: 1 1 0; min-height: 0; object-position: 78% 50%; }
+  .hub-spiel:not(.gross) .hub-text { flex: none; }
+  .hub-spiel:not(.gross) .hub-knopf { margin-top: 0.75rem; }
+}
+@media (max-width: 350px) { .hub-text { padding-inline: 1rem; } .hub-knopf { padding: 0 1rem; } }
+.alle-spiele { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; }
+.alle-spiele::before { content: ""; width: 0.5rem; height: 0.5rem; border-left: 2.5px solid; border-bottom: 2.5px solid; transform: rotate(45deg); }
+
 /* Snake auf der Wartungsseite */
 .snake { width: 100%; max-width: clamp(280px, calc(100vh - 330px), 440px); margin-top: 1.25rem; }
 .snake-leiste { display: flex; align-items: center; gap: 1.25rem; min-height: 44px; font-variant-numeric: tabular-nums; color: var(--leise); }
