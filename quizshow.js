@@ -79,7 +79,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
   karten.setAttribute("role", "img");
   for (let i = 0; i < FEHLER; i++) karten.append(el("span"));
   const pauseKnopf = knopf("show-pause", "Pause", () => pause());
-  leiste.append(stand, karten, pauseKnopf);
+  leiste.append(stand, karten, Ton.knopf(), pauseKnopf);
 
   const buehne = el("div", "show-buehne");
   const canvas = el("canvas");
@@ -372,6 +372,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
     zeigeLeiste();
     vollbild(true);
     weiter();
+    Ton.spiele("start");
     if (!ruhig) spieler.x -= 170; // Auftritt von links
     laufeZu(0);
   }
@@ -468,6 +469,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
     zeigeZeit();
     ansage.textContent = `Level ${level}. ${frage.frage} ` + [...antworten.children].map((b, i) => `${"ABC"[i]}: ${b.antwort}`).join(". ");
     zustand = "frage";
+    Ton.spiele("frage");
     // Der Prüfer liest vor, erst danach läuft die Zeit.
     worte.forEach((w, i) => { if (ruhig) w.className = "da"; else spaeter(i * 75, () => { w.className = "da"; }); });
     spaeter(worte.length * 75 + 250, fragAntwort);
@@ -501,6 +503,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
     serie++;
     richtige++;
     besteSerie = Math.max(besteSerie, serie);
+    Ton.spiele("richtig", serie);
     gesehen[kennung(frage)] = mal(frage) + 1;
     merke(SPEICHER + "-gesehen", gesehen);
     punkte += plus;
@@ -520,6 +523,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
     laune = "streng";
     zeigt = { farbe: fehler < FEHLER ? "#ffd43b" : "#ff4d5e", zeit: uhr };
     const raus = fehler >= FEHLER;
+    Ton.spiele(raus ? "raus" : "falsch");
     const titel = (gewaehlt ? "" : "Zeit abgelaufen. ") + (raus ? "Dritter Fehler, du bist raus" : `${fehler}. Verwarnung`);
     const text = raus ? "Zum Ergebnis" : levelVon(tisch) === 1 ? "Neue Frage" : "Zurück zu Level 1";
     const b = knopf("show-haupt", text, () => {
@@ -535,6 +539,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
 
   function rundeGeschafft() {
     zustand = "runde";
+    Ton.spiele("jubel");
     konfetti();
     const neu = runde() + 2;
     const b = knopf("show-haupt", `Runde ${neu} starten`, () => { if (zustand === "runde") { geloest.clear(); laufeZu(tisch + 1); } });
@@ -558,8 +563,9 @@ function starteQuizshow(ziel, version, spiel = {}) {
     const rekord = punkte > alterRekord;
     if (rekord) {
       merke(rekordName(), punkte);
+      Ton.spiele("jubel");
       konfetti();
-    }
+    } else Ton.spiele("ende");
     laune = rekord ? "froh" : "neutral";
     zeigt = null;
     spaeter(5000, () => { laeuft = false; });
@@ -620,7 +626,10 @@ function starteQuizshow(ziel, version, spiel = {}) {
 
   function zeigeZeit() {
     const s = Math.max(0, Math.ceil(rest));
-    if (sekunden.textContent !== String(s)) sekunden.textContent = s;
+    if (sekunden.textContent !== String(s)) {
+      sekunden.textContent = s;
+      if (zustand === "antwort" && s > 0 && s <= 5) Ton.spiele("uhr");
+    }
     balken.firstChild.style.transform = `scaleX(${Math.max(0, rest / gesamt)})`;
     karte.classList.toggle("knapp", rest <= 5);
   }
@@ -651,7 +660,9 @@ function starteQuizshow(ziel, version, spiel = {}) {
       const t = Math.min(1, weg.zeit / weg.dauer);
       const x = weg.von + (weg.bis - weg.von) * (0.5 - Math.cos(Math.PI * t) / 2);
       const schritt = Math.abs(x - spieler.x);
+      const beine = Math.floor(spieler.phase / Math.PI);
       spieler.phase += Math.min(schritt * 0.065, dt * 0.021);
+      if (Math.floor(spieler.phase / Math.PI) !== beine) Ton.spiele("schritt");
       spieler.tempo = Math.min(1, schritt / Math.max(dt, 1) / 0.22);
       spieler.x = x;
       if (t === 1) {

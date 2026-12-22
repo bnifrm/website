@@ -60,7 +60,7 @@ function starteSnake(ziel, version) {
   pauseKnopf.type = "button";
   const zurueckKnopf = el("button", "snake-pause", "Einstellungen");
   zurueckKnopf.type = "button";
-  leiste.append(punkteText, rekordText, pauseKnopf, zurueckKnopf);
+  leiste.append(punkteText, rekordText, Ton.knopf(), pauseKnopf, zurueckKnopf);
 
   const feld = el("div", "snake-feld");
   const canvas = el("canvas");
@@ -242,6 +242,7 @@ function starteSnake(ziel, version) {
     schlange = [kopf, ...koerper];
     if (frisst) {
       punkte++;
+      Ton.spiele("fressen");
       const [{ 2: saft }] = futter.splice(frucht, 1);
       gefressenZeit = performance.now();
       if (!ruhig) {
@@ -312,6 +313,7 @@ function starteSnake(ziel, version) {
     endeZeit = Date.now();
     anteil = 1;
     const neuerRekord = punkte > rekord;
+    Ton.spiele(neuerRekord || gewonnen ? "rekord" : "aus");
     if (neuerRekord) {
       rekord = punkte;
       try { localStorage.setItem(rekordName(), String(rekord)); } catch {}
@@ -511,7 +513,7 @@ function starteSnake(ziel, version) {
   let beginn = null;
   // Im Vollbild zählt ein Wisch überall, so verdeckt der Daumen das Feld nicht.
   box.addEventListener("pointerdown", (e) => {
-    if (e.target.closest(".snake-kreuz, .snake-pause, .snake-optionen")) return;
+    if (e.target.closest(".snake-kreuz, .snake-pause, .ton-knopf, .snake-optionen")) return;
     if (box.classList.contains("spielt") || feld.contains(e.target)) beginn = [e.clientX, e.clientY];
   });
   // Ältere iOS-Versionen scrollen sonst trotz touch-action.

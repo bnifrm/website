@@ -1,4 +1,4 @@
-/* Vorschaubilder auf spiele.html und der Flug ins Spiel.
+/* Vorschaubilder auf spiele.html und der Startseite und der Flug ins Spiel.
    Beim Antippen wächst das Bild auf den ganzen Bildschirm, die Kamera fliegt hinein,
    und das Bild landet genau dort, wo das Spiel erscheint. Geladen wird das Spiel schon während des Flugs.
    Neues Spiel: Szene unten in SZENEN ergänzen und in spiele.html <span class="hub-bild" data-szene="..."> setzen. */
@@ -384,6 +384,8 @@ function fliege(kachel) {
     gewechselt = true;
     history.pushState(null, "", kachel.href);
     window.scrollTo({ top: 0, behavior: "instant" });
+    seite.classList.add("spiele"); // auf der Startseite sieht main sonst anders aus
+    document.querySelector(".kopf [aria-current]")?.removeAttribute("aria-current");
     zeigeSpiele(seite);
     const titel = seite.querySelector("h1");
     if (titel) { titel.tabIndex = -1; titel.style.outline = "none"; titel.focus({ preventScroll: true }); }
@@ -423,7 +425,7 @@ function fliege(kachel) {
 
 function baueHub() {
   document.querySelectorAll(".hub-bild").forEach(baueVorschau);
-  document.querySelectorAll(".hub-spiel").forEach((kachel) => kachel.addEventListener("click", (e) => {
+  [...document.querySelectorAll(".hub-bild")].map((platz) => platz.closest("a")).forEach((kachel) => kachel.addEventListener("click", (e) => {
     // Neuer Tab oder „Bewegung reduzieren“: ganz normaler Link
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     e.preventDefault();

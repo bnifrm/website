@@ -4,24 +4,37 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>bueni.info</title>
-  <meta name="description" content="Bünis Prüfungstrainer für das Fachgespräch der Kaufleute für Büromanagement: Aufgaben, Quiz, Karteikarten und Probeprüfung." />
+  <meta name="description" content="Bünis Prüfungstrainer für das Fachgespräch der Kaufleute für Büromanagement: Aufgaben, Quiz, Karteikarten, Probeprüfung und eine Quizshow." />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/style.css?v=9" />
-  <script src="/seite.js?v=9"></script>
+  <link rel="stylesheet" href="/style.css?v=12" />
+  <script src="/seite.js?v=12"></script>
+  <script src="/spielstart.js?v=2"></script>
 </head>
 <body>
   <main>
-    <div class="buehne">
-      <div>
-        <h1>Fit fürs Fach&shy;gespräch</h1>
-        <p class="einstieg">Bünis Prüfungstrainer für Kaufleute für Büromanagement. Mit allem zu Marketing und Vertrieb und Personalwirtschaft.</p>
-        <div class="knoepfe">
-          <a class="knopf voll" href="/lernen.html">Training starten</a>
-          <a class="knopf" href="/lernen.html#faelle">Probeprüfung</a>
-        </div>
-      </div>
-      <section id="probefrage" class="probefrage" aria-label="Frage zum Ausprobieren" hidden></section>
+    <h1 class="start-titel">Fit fürs Fachgespräch</h1>
+    <p class="einstieg">Spielend üben oder in Ruhe lernen, für Kaufleute für Büromanagement.</p>
+
+    <div class="doppel">
+      <a class="hub-spiel gross" href="/spiele.html?spiel=quizshow">
+        <span class="hub-bild" data-szene="quizshow" aria-hidden="true"></span>
+        <span class="hub-text">
+          <strong>Quizshow</strong>
+          <span>Zehn Tische, zehn Level. Schaffst du es ins Scoreboard?</span>
+          <span class="hub-knopf">Jetzt spielen</span>
+        </span>
+      </a>
+      <a class="hub-spiel gross lernkachel" href="/lernen.html">
+        <span class="faecher" aria-hidden="true"><span>USP</span><span>SWOT</span><span>AIDA</span></span>
+        <span class="hub-text">
+          <strong>Lernen</strong>
+          <span>22 Kapitel, Aufgaben, Karteikarten und eine Probeprüfung.</span>
+          <span class="hub-knopf">Training starten</span>
+        </span>
+      </a>
     </div>
+
+    <section id="probefrage" class="probefrage abschnitt" aria-label="Frage zum Ausprobieren" hidden></section>
 
     <section class="abschnitt">
       <h2>So kannst du üben</h2>
@@ -53,6 +66,18 @@
           </a>
         </div>
       </div>
+    </section>
+
+    <section class="abschnitt">
+      <h2>Kurze Pause?</h2>
+      <a class="hub-spiel pausenspiel" href="/spiele.html?spiel=snake">
+        <span class="hub-bild" data-szene="snake" aria-hidden="true"></span>
+        <span class="hub-text">
+          <strong>Snake</strong>
+          <span>Der Klassiker mit verschiedenen Maps, Tempos und Skins.</span>
+          <span class="hub-knopf">Snake spielen</span>
+        </span>
+      </a>
     </section>
 
     <section class="abschnitt" id="projekte">
@@ -117,7 +142,9 @@
             antworten.append(b);
           });
           aufloesung.append(el("p", "", "Tipp auf eine Antwort, dann siehst du die Erklärung."));
-          box.replaceChildren(el("h2", "", q.f), antworten, aufloesung);
+          const kopf = el("div");
+          kopf.append(el("p", "klein", "Kurz testen"), el("h2", "", q.f));
+          box.replaceChildren(kopf, antworten, aufloesung);
         };
         stelle();
         box.hidden = false;
@@ -125,6 +152,7 @@
     };
 
     starte(() => {
+      baueHub();
       if (istOffen("lernen")) zeigeProbefrage();
       zeigeAbschnitt("lernen", document.getElementById("lernen"), () => {});
       zeigeAbschnitt("projekte", document.getElementById("liste"), zeigeProjekte);
