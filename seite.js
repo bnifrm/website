@@ -2,7 +2,7 @@
    Name und Menü hier ändern, dann gilt es überall. */
 // Nach Änderungen an seite.js, style.css, ton.js, snake.js, quizshow.js, hoelle.js, hoelle-ton.js oder gta-quiz.js hochzählen, auch das ?v=... in den
 // HTML-Dateien. Sonst zeigen Geräte bis zu 10 Minuten lang noch die alte Version.
-const VERSION = "24";
+const VERSION = "25";
 
 const SEITE = {
   name: "bueni.info",

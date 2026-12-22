@@ -363,7 +363,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
     eintraege.forEach((e, i) => {
       if (!alle && i >= ZEIGEN && e !== neu) return;
       const rang = eintraege.findIndex((x) => x.punkte === e.punkte) + 1; // gleiche Punkte, gleicher Rang
-      const li = el("li", e === neu ? "neu" : "");
+      const li = el("li", (e === neu ? "neu" : "") + (Number(e.level) > LEVEL ? " brennt" : "")); // bis in die Hölle gekommen
       const wer = el("span", "show-wer");
       wer.append(el("strong", "", e.name), el("small", "", `Bis Level ${e.level}` + (Number(e.bonus) === BONUS ? "" : `, ${e.bonus} % Bonus`)));
       li.append(el("span", "show-rang", rang + "."), wer, el("span", "show-summe", zahl(e.punkte)));
