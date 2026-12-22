@@ -1,6 +1,7 @@
 /* Quizshow für die Wartungsseite. Wird von seite.js geladen, wenn jemand das Spiel auswählt.
    Du läufst von Tisch zu Tisch, an jedem stellt ein Prüfer eine Frage. Die Tische haben Level 1 bis 10.
-   Fragen ändern oder ergänzen: quizshow-fragen.json. Aussehen: quizshow.css.
+   Fragen ändern oder ergänzen: quizshow-fragen.json. Jede Zeile ist eine Frage: level 1 bis 20, thema wie in THEMEN unten,
+   2 falsche Antworten bis Level 10, 5 ab Level 11. "rechnen": true gibt mehr Zeit. Aussehen: quizshow.css.
    Wer alle 10 Tische hintereinander schafft, fällt in die Hölle: Level 11 bis 20 mit Dämonen, 6 Antworten und
    ohne zweite Chance. Aussehen und Töne dazu: hoelle.js und hoelle-ton.js. Gibt es in der Fragendatei keine Fragen
    über Level 10, fällt die Hölle weg und es beginnt einfach die nächste Runde.
@@ -29,8 +30,21 @@ function starteQuizshow(ziel, version) {
   const TREFFEN_SPRUNG = 3;     // so viele Tische überspringt man dabei mindestens
   const ZEIT_HOELLE = [40, 30]; // Sekunden bei Level 11 und bei Level 20, es sind ja 6 Antworten zu lesen
 
-  /* ---------- Auswahl vor dem Start: der erste Wert steht links ---------- */
-  const THEMEN = [["beide", "Beide"], ["marketing", "Marketing"], ["personal", "Personal"]];
+  /* ---------- Themen: die zehn Wahlqualifikationen ---------- */
+  // Schlüssel wie "thema" in quizshow-fragen.json: [Name in der Auswahl, kurzer Name an der Frage]
+  const THEMEN = {
+    auftrag: ["Auftragssteuerung und -\u2060koordination", "Auftragssteuerung"], // \u2060 hält Strich und Wort zusammen
+    steuerung: ["Kaufmännische Steuerung und Kontrolle", "Kaufmännische Steuerung"],
+    kmu: ["Kaufmännische Abläufe in kleinen und mittleren Unternehmen", "Kaufmännische Abläufe"],
+    einkauf: ["Einkauf und Logistik", "Einkauf und Logistik"],
+    marketing: ["Marketing und Vertrieb", "Marketing und Vertrieb"],
+    personal: ["Personalwirtschaft", "Personalwirtschaft"],
+    assistenz: ["Assistenz und Sekretariat", "Assistenz und Sekretariat"],
+    pr: ["Öffentlichkeitsarbeit und Veranstaltungsmanagement", "Öffentlichkeitsarbeit"],
+    verwaltung: ["Verwaltung und Recht", "Verwaltung und Recht"],
+    haushalt: ["Öffentliche Finanzwirtschaft", "Öffentliche Finanzwirtschaft"]
+  };
+
   const FIGUREN = KANDIDATEN; // 40 Kandidaten, siehe figuren.js
   const PRUEFER = [
     { name: "Frau Linde", haut: "#f3cda9", haar: "#9aa0c0", frisur: "dutt", jacke: "#5b3fd1", brille: true },
@@ -47,8 +61,7 @@ function starteQuizshow(ziel, version) {
   // Farbe je Level, in CSS als --stufe benutzt
   const FARBEN = ["#86efc5", "#86efc5", "#add6ff", "#add6ff", "#ffe45c", "#ffe45c", "#ffc085", "#ffc085", "#ffb3d9", "#ffb3d9",
     "#ffb870", "#ffab60", "#ff9e52", "#ff9148", "#ff8640", "#ff7c3c", "#ff723c", "#ff683c", "#ff5f3e", "#ff5540"]; // Hölle
-  const THEMA_LANG = { marketing: "Marketing und Vertrieb", personal: "Personalwirtschaft" };
-  const REGELN = "An jedem Tisch wartet eine Prüferfrage. Bei Level 1 hast du 30 Sekunden Zeit und bekommst 100 Punkte, bei Level 10 sind es 1.000 Punkte, aber weniger Zeit. Jede richtige Antwort in Folge macht die nächste Frage 10 % mehr wert, und der Bonus stapelt sich. Bei einem Fehler ist er weg, du wirst verwarnt und fängst wieder bei Level 1 an. Beim dritten Fehler bist du raus. Wen du schon aus einer früheren Runde kennst, der kommt dir manchmal entgegen und bietet dir eine Abkürzung an.";
+  const REGELN = "An jedem Tisch wartet eine Prüferfrage aus deinen Themen. Bei Level 1 hast du 30 Sekunden Zeit und bekommst 100 Punkte, bei Level 10 sind es 1.000 Punkte, aber weniger Zeit. Jede richtige Antwort in Folge macht die nächste Frage 10 % mehr wert, und der Bonus stapelt sich. Bei einem Fehler ist er weg, du wirst verwarnt und fängst wieder bei Level 1 an. Beim dritten Fehler bist du raus. Wen du schon aus einer früheren Runde kennst, der kommt dir manchmal entgegen und bietet dir eine Abkürzung an.";
   const DATEI = "/quizshow-fragen.json";
   const SPEICHER = "quizshow"; // unter diesem Namen liegen Rekorde und Einstellungen im Browser und im Online-Scoreboard
 
@@ -150,9 +163,8 @@ function starteQuizshow(ziel, version) {
   ziel.append(box);
 
   /* ---------- Einstellungen ---------- */
-  const wahl = { thema: "beide" };
-  const alt = hole(SPEICHER + "-wahl") || {};
-  if (THEMEN.some(([w]) => w === alt.thema)) wahl.thema = alt.thema;
+  const alt = hole(SPEICHER + "-wahl") || {}; // früher stand hier nur ein einzelnes Thema
+  const wahl = { themen: (Array.isArray(alt.themen) ? alt.themen : [alt.thema]).filter((t) => THEMEN[t]) }; // leer heißt: alle
 
   // Der Kandidat wird vor jeder Runde ausgelost. Wer gerade erst dran war, setzt erst mal aus.
   const PAUSIERT = Math.min(12, Math.floor(FIGUREN.length / 2));
@@ -194,26 +206,41 @@ function starteQuizshow(ziel, version) {
   }
   name.addEventListener("keydown", (e) => { if (e.key === "Enter") name.blur(); });
 
-  function gruppe(titel, schluessel, werte) {
+  // Jedes Thema lässt sich an- und ausschalten. Ist keins oder sind alle an, gilt „Alle Themen“.
+  const themenZahl = el("p", "show-themenzahl");
+  themenZahl.setAttribute("aria-live", "polite");
+  function baueThemenwahl() {
     const g = el("div", "show-gruppe");
     g.setAttribute("role", "group");
-    g.setAttribute("aria-label", titel);
-    const reihe = el("div", "show-reihe");
-    werte.forEach(([wert, text]) => {
+    g.setAttribute("aria-label", "Themen");
+    const liste = el("div", "show-themen");
+    const alle = Object.keys(THEMEN);
+    const zeige = () => {
+      [...liste.children].forEach((b) => b.setAttribute("aria-pressed", String(b.thema ? wahl.themen.includes(b.thema) : !wahl.themen.length)));
+      zeigeThemenzahl();
+    };
+    const neu = (text, thema) => {
       const b = knopf("show-wahl", "", () => {
-        wahl[schluessel] = wert;
-        [...reihe.children].forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        const an = wahl.themen.includes(thema);
+        wahl.themen = thema ? alle.filter((t) => (t === thema ? !an : wahl.themen.includes(t))) : [];
+        if (wahl.themen.length === alle.length) wahl.themen = [];
         merke(SPEICHER + "-wahl", wahl);
         Ton.spiele("klick");
-        zeigeLeiste();
-        male();
+        zeige();
       });
+      b.thema = thema;
       b.append(el("span", "", text));
-      b.setAttribute("aria-pressed", String(wahl[schluessel] === wert));
-      reihe.append(b);
-    });
-    g.append(el("h2", "", titel), reihe);
+      liste.append(b);
+    };
+    neu("Alle Themen");
+    alle.forEach((t) => neu(THEMEN[t][0], t));
+    g.append(el("h2", "", "Themen"), themenZahl, liste);
     optionen.append(g);
+    zeige();
+  }
+  function zeigeThemenzahl() {
+    const n = zahl(fragen.filter(passt).length), t = wahl.themen.length;
+    themenZahl.textContent = fragen.length ? `${n} Fragen aus ${!t ? `allen ${Object.keys(THEMEN).length} Themen` : t === 1 ? "1 Thema" : t + " Themen"}.` : "\u00a0";
   }
 
   /* ---------- Fragen ---------- */
@@ -221,25 +248,29 @@ function starteQuizshow(ziel, version) {
   let gesehen = hole(SPEICHER + "-gesehen") || {}; // wie oft eine Frage schon richtig beantwortet wurde
   const kennung = (f) => [...f.frage].reduce((h, z) => (h * 31 + z.codePointAt(0)) >>> 0, 7).toString(36);
   const mal = (f) => gesehen[kennung(f)] || 0;
-  const passt = (f) => wahl.thema === "beide" || f.thema === wahl.thema;
+  const passt = (f) => !wahl.themen.length || wahl.themen.includes(f.thema);
 
   const geladen = fetch(DATEI, { cache: "no-cache" })
     .then((a) => a.json())
     .then((d) => {
       fragen = d.fragen;
-      hinweis.textContent = `${fragen.length} Fragen, Rechtsstand ${d.stand}.`;
+      hinweis.textContent = `${zahl(fragen.length)} Fragen, Rechtsstand ${d.stand}.`;
+      zeigeThemenzahl();
     });
 
-  // Neue Fragen zuerst. Falsch beantwortete kommen dadurch bald wieder. Die beiden Themen wechseln sich ab.
+  // Die gewählten Themen wechseln sich ab: Dran ist, was in dieser Runde am seltensten vorkam.
+  // Innerhalb davon neue Fragen zuerst. Falsch beantwortete kommen dadurch bald wieder.
   function zieheFrage(level) {
     const amTisch = fragen.filter((f) => f.level === level);
     let topf = amTisch.filter((f) => passt(f) && !gestellt.has(f));
-    const wechsel = topf.filter((f) => f.thema !== frage?.thema);
-    if (wechsel.length) topf = wechsel;
     if (!topf.length) topf = amTisch.filter(passt);
     if (!topf.length) topf = amTisch.length ? amTisch : fragen;
-    const wenig = Math.min(...topf.map(mal));
-    topf = topf.filter((f) => mal(f) === wenig);
+    const oft = {};
+    gestellt.forEach((f) => { oft[f.thema] = (oft[f.thema] || 0) + 1; });
+    const wenigste = (wert) => { const w = Math.min(...topf.map(wert)); topf = topf.filter((f) => wert(f) === w); };
+    wenigste((f) => oft[f.thema] || 0);
+    wenigste((f) => (f.thema === frage?.thema ? 1 : 0)); // nicht zweimal hintereinander dasselbe, wenn es anders geht
+    wenigste(mal);
     return topf[Math.floor(Math.random() * topf.length)];
   }
 
@@ -289,7 +320,9 @@ function starteQuizshow(ziel, version) {
   const faktor = () => (1 + BONUS / 100) ** serie; // Serie 3 bei 10 %: 1,1 * 1,1 * 1,1
   const wertVon = (level) => Math.round(level * PUNKTE * faktor());
   const spaeter = (ms, tun) => aufgaben.push({ zeit: uhr + ms, tun });
-  const rekordName = () => `${SPEICHER}-rekord-neu-${wahl.thema}-${ZEIT}-${BONUS}`;
+  // Ein Rekord für alles, wie im Scoreboard. Früher gab es ihn je Thema, dann zählt der beste davon.
+  const REKORD = `${SPEICHER}-rekord-${ZEIT}-${BONUS}`;
+  if (hole(REKORD) === null) merke(REKORD, Math.max(...["beide", "marketing", "personal"].map((t) => hole(`${SPEICHER}-rekord-neu-${t}-${ZEIT}-${BONUS}`) || 0)));
 
   /* ---------- Scoreboard ---------- */
   // Ist scoreboard-online.json ausgefüllt, kommt die Liste für alle aus Supabase, sonst nur aus diesem Browser.
@@ -706,7 +739,7 @@ function starteQuizshow(ziel, version) {
     box.style.setProperty("--stufe", FARBEN[level - 1]);
     levelText.textContent = "Level " + level;
     wertText.textContent = zahl(wertVon(level)) + " Punkte" + (noetig(level) > 1 ? ` (${amTisch + 1}/${noetig(level)})` : "");
-    themaText.textContent = `${hoelle ? daemon().name + ", " + daemon().titel : PRUEFER[level - 1].name}, ${THEMA_LANG[frage.thema]}`;
+    themaText.textContent = `${hoelle ? daemon().name : PRUEFER[level - 1].name}, ${THEMEN[frage.thema]?.[1] || frage.thema}`;
     worte = fest(frage.frage).split(" ").map((w) => el("span", "", w));
     frageText.replaceChildren(...worte.flatMap((w) => [w, " "]));
     frageText.dataset.laenge = frage.frage.length <= 48 ? "kurz" : frage.frage.length <= 80 ? "mittel" : "lang";
@@ -968,10 +1001,10 @@ function starteQuizshow(ziel, version) {
     weg = null;
     spieler.tempo = 0;
     Ton.musik(null);
-    const alterRekord = hole(rekordName()) || 0;
+    const alterRekord = hole(REKORD) || 0;
     const rekord = punkte > alterRekord && !zaehltNicht();
     if (rekord) {
-      merke(rekordName(), punkte);
+      merke(REKORD, punkte);
       Ton.spiele("jubel");
       konfetti();
     } else Ton.spiele("ende");
@@ -1019,7 +1052,7 @@ function starteQuizshow(ziel, version) {
   /* ---------- Anzeige ---------- */
   function zeigeLeiste() {
     if (zustand === "bereit") {
-      punkteText.textContent = "Rekord: " + zahl(hole(rekordName()) || 0);
+      punkteText.textContent = "Rekord: " + zahl(hole(REKORD) || 0);
       serieText.textContent = "Ausgelost: " + figur.name;
     } else {
       punkteText.textContent = zahl(punkte) + " Punkte";
@@ -1638,8 +1671,9 @@ function starteQuizshow(ziel, version) {
   document.fonts?.load('800 46px "Funnel Display"').then(() => male(), () => {});
 
   /* ---------- Start ---------- */
-  optionen.append(nameFeld, el("p", "show-regeln", REGELN));
-  gruppe("Thema", "thema", THEMEN);
+  optionen.append(nameFeld);
+  baueThemenwahl();
+  optionen.append(el("p", "show-regeln", REGELN));
   const hinweis = el("p", "show-hinweis");
   optionen.append(baueScoreboard(), hinweis);
   geladen.catch(() => {});

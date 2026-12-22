@@ -94,10 +94,15 @@
 .show-boardknoepfe { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
 .show-klein { min-height: 44px; padding: 0; font: inherit; font-size: 0.9375rem; color: var(--blau); background: none; border: 0; }
 .show-gruppe h2 { font-size: 1.0625rem; letter-spacing: -0.01em; margin-bottom: 0.5rem; }
-.show-reihe { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.35rem; }
-.show-wahl { min-height: 46px; padding: 0 0.2rem; font: inherit; font-size: 0.9688rem; font-weight: 500; color: var(--tinte); background: var(--flaeche); border: 2px solid transparent; border-radius: 999px; transition: transform 0.12s; }
-.show-wahl:active { transform: scale(0.96); }
+/* Themen zum An- und Ausschalten: das Kästchen links zeigt, dass mehrere gehen */
+.show-themen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0.35rem; }
+.wartung .show-themenzahl { margin-bottom: 0.65rem; font-size: 0.9375rem; }
+.show-wahl { display: flex; align-items: center; gap: 0.75rem; min-height: 46px; padding: 0.45rem 0.9rem; font: inherit; font-size: 0.9688rem; font-weight: 500; line-height: 1.25; text-align: left; color: var(--tinte); background: var(--flaeche); border: 2px solid transparent; border-radius: 16px; transition: transform 0.12s; }
+.show-wahl::before { content: ""; flex: none; width: 1.25rem; height: 1.25rem; border: 2px solid var(--leise); border-radius: 6px; }
+.show-wahl:first-child { grid-column: 1 / -1; }
+.show-wahl:active { transform: scale(0.98); }
 .show-wahl[aria-pressed="true"] { background: var(--gelb); color: var(--nacht); font-weight: 600; }
+.show-wahl[aria-pressed="true"]::before { background: var(--nacht) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.3 3.3L13 4.8' fill='none' stroke='%23ffe45c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 0.9rem no-repeat; border-color: var(--nacht); }
 .wartung .show-hinweis { font-size: 0.9375rem; }
 
 @media (min-width: 640px) {
