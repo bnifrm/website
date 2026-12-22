@@ -7,8 +7,8 @@ function starteSnake(ziel, version) {
   const TEMPO_START = 190;    // Millisekunden pro Schritt (kleiner = schneller)
   const TEMPO_MAX = 90;       // schneller wird es nicht
   const KOPF_GROESSE = 2;     // Bildkopf in Feldern
-  const FARBE_VORN = [88, 166, 255];
-  const FARBE_HINTEN = [31, 87, 190];
+  const FARBE_VORN = [108, 214, 155];
+  const FARBE_HINTEN = [28, 122, 80];
   const WEG = { hoch: [0, -1], runter: [0, 1], links: [-1, 0], rechts: [1, 0] };
   const TASTEN = {
     ArrowUp: "hoch", ArrowDown: "runter", ArrowLeft: "links", ArrowRight: "rechts",
@@ -294,10 +294,10 @@ function starteSnake(ziel, version) {
       stift.drawImage(kopfBild, -g / 2, -g / 2, g, g);
     } else {
       stift.rotate(Math.atan2(WEG[richtung][1], WEG[richtung][0]));
-      kreis(0, 0, f * 0.52, "#79b8ff");
+      kreis(0, 0, f * 0.52, "#8be0b2");
       [-1, 1].forEach((seite) => {
         kreis(f * 0.16, seite * f * 0.24, f * 0.17, "#ffffff");
-        kreis(f * 0.22, seite * f * 0.24, f * 0.085, "#0d1117");
+        kreis(f * 0.22, seite * f * 0.24, f * 0.085, "#0b1a13");
       });
     }
     stift.restore();

@@ -1,9 +1,16 @@
 [
   {
     "id": "websites",
-    "titel": "Websites erstellen",
-    "beschreibung": "Dokumentation und Patch Notes rund um meine eigenen Projekte.",
+    "titel": "Eigene Website",
+    "beschreibung": "Aufbau und Weiterentwicklung von bueni.info, mit Patch Notes zu jeder Version.",
     "eintraege": [
+      {
+        "datum": "2026-12-22",
+        "titel": "v3.0 – Neues Design und Lebenslauf",
+        "tag": "Release",
+        "notizen": "Neue Startseite mit Profil, Projekten und Kenntnissen.\nLebenslauf als eigene Seite, die sich als PDF speichern lässt.\nHelles und dunkles Design, je nach Einstellung des Geräts.",
+        "dateien": []
+      },
       {
         "datum": "2026-12-22",
         "titel": "v2.0 – Neues Grundgerüst",
@@ -20,19 +27,16 @@
       }
     ],
     "technik": [
-      "HTML",
-      "CSS",
-      "JavaScript",
-      "GitHub Pages"
+      "GitHub Pages",
+      "IONOS",
+      "Claude"
     ]
   },
   {
     "id": "ki-agent",
     "titel": "Eigener KI-Agent",
     "beschreibung": "In Planung: ein KI-Agent, der selbstständig an meinen Projekten mitarbeiten soll.",
-    "technik": [
-      "KI"
-    ],
+    "technik": [],
     "eintraege": [
       {
         "titel": "Die Idee",
@@ -44,8 +48,8 @@
   },
   {
     "id": "tiktok",
-    "titel": "Projekt TikTok",
-    "beschreibung": "Animierte Kurzvideos, die ich mit KI-Tools erstelle.",
+    "titel": "Kurzvideos mit KI",
+    "beschreibung": "Animierte Kurzvideos von der Idee bis zum Schnitt.",
     "eintraege": [
       {
         "datum": "2026-12-01",
@@ -58,7 +62,8 @@
             "name": "",
             "pfad": ""
           }
-        ]
+        ],
+        "versteckt": true
       },
       {
         "titel": "Neue Serie: Nochmal in der 5. Klasse",
@@ -82,6 +87,7 @@
         "tag": "Wichtig",
         "notizen": "Noch keine Notizen. Nur Grundgerüst"
       }
-    ]
+    ],
+    "versteckt": true
   }
 ]

@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Projekt</title>
   <meta name="description" content="Projekt mit Notizen, Links und Dateien." />
-  <link rel="stylesheet" href="/style.css?v=4" />
-  <script src="/seite.js?v=4"></script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css?v=5" />
+  <script src="/seite.js?v=5"></script>
 </head>
 <body>
   <main>
-    <a class="zurueck" href="/index.html">← Alle Projekte</a>
-    <h1 id="titel">Lade Projekt…</h1>
-    <p id="beschreibung" class="intro"></p>
-    <div id="eintraege" class="liste"></div>
+    <a class="zurueck" href="/index.html#projekte">Alle Projekte</a>
+    <h1 id="titel">Projekt wird geladen</h1>
+    <p id="beschreibung" class="unterzeile"></p>
+    <div id="eintraege" class="eintraege"></div>
   </main>
 
   <script>
@@ -22,34 +23,35 @@
       const beschreibung = document.getElementById("beschreibung");
       const liste = document.getElementById("eintraege");
       const id = new URLSearchParams(location.search).get("id");
+      const melde = (kopf, text) => {
+        titel.textContent = kopf;
+        beschreibung.textContent = text;
+        liste.remove();
+      };
 
       try {
         const projekt = (await ladeProjekte()).find((p) => p.id === id);
-        if (!projekt) {
-          titel.textContent = "Projekt nicht gefunden";
-          beschreibung.textContent = "Dieses Projekt gibt es nicht oder nicht mehr.";
-          return;
-        }
-        document.title = projekt.titel;
+        if (!projekt) return melde("Projekt nicht gefunden", "Dieses Projekt gibt es nicht oder nicht mehr.");
+
+        document.title = projekt.titel + " – " + SEITE.name;
         titel.textContent = projekt.titel;
         beschreibung.textContent = projekt.beschreibung || "";
+        if (!projekt.eintraege.length) return melde(projekt.titel, "Für dieses Projekt gibt es noch keine Einträge.");
 
-        const eintraege = [...(projekt.eintraege || [])]
-          .sort((a, b) => (b.datum || "").localeCompare(a.datum || ""));
-        if (!eintraege.length) liste.append(el("p", "karte", "Noch keine Einträge."));
+        projekt.eintraege.sort((a, b) => (b.datum || "").localeCompare(a.datum || ""));
+        projekt.eintraege.forEach((e) => {
+          const zeile = el("article", "eintrag");
+          const wann = el("div", "wann");
+          if (e.tag) wann.append(el("strong", "", e.tag));
+          if (e.datum) wann.append(el("span", "", datum(e.datum)));
 
-        eintraege.forEach((e) => {
-          const karte = el("article", "karte");
-          const meta = el("div", "meta oben");
-          if (e.datum) meta.append(el("span", "", datum(e.datum)));
-          if (e.tag) meta.append(el("span", "tag", e.tag));
-          if (meta.children.length) karte.append(meta);
-          if (e.titel) karte.append(el("h2", "", e.titel));
-          if (e.notizen) karte.append(el("p", "notizen", e.notizen));
+          const inhalt = el("div");
+          if (e.titel) inhalt.append(el("h2", "", e.titel));
+          if (e.notizen) inhalt.append(el("p", "notizen", e.notizen));
 
           const knoepfe = el("div", "knoepfe");
           if (/^https?:\/\//i.test(e.link || "")) {
-            const a = link(e.link.includes("tiktok.com") ? "TikTok-Video ansehen" : "Link öffnen", e.link, "knopf");
+            const a = link(e.link.includes("tiktok.com") ? "Video auf TikTok ansehen" : "Link öffnen", e.link, "knopf");
             a.target = "_blank";
             a.rel = "noopener noreferrer";
             knoepfe.append(a);
@@ -59,12 +61,12 @@
             a.download = "";
             knoepfe.append(a);
           });
-          if (knoepfe.children.length) karte.append(knoepfe);
-          liste.append(karte);
+          if (knoepfe.children.length) inhalt.append(knoepfe);
+          zeile.append(wann, inhalt);
+          liste.append(zeile);
         });
       } catch {
-        titel.textContent = "Fehler beim Laden";
-        beschreibung.textContent = "Meist steckt ein Tippfehler in projekte.json.";
+        melde("Projekt nicht geladen", "Meist steckt ein Tippfehler in projekte.json.");
       }
     });
   </script>

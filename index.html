@@ -3,42 +3,66 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Meine Projekte</title>
-  <meta name="description" content="Meine Projekte, Notizen und Patch Notes." />
-  <link rel="stylesheet" href="/style.css?v=4" />
-  <script src="/seite.js?v=4"></script>
+  <title>Bünyamin Furmaniak</title>
+  <meta name="description" content="Angehender Kaufmann für Büromanagement aus dem Raum Gießen: Projekte und Lebenslauf." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css?v=5" />
+  <script src="/seite.js?v=5"></script>
 </head>
 <body>
   <main>
-    <h1>Meine Projekte</h1>
-    <p class="intro">Ich bin Buni. Hier zeige ich, was ich baue und ausprobiere: Websites, KI-Projekte und Videos, mit Notizen und Patch Notes.</p>
-    <div id="liste" class="liste"></div>
+    <h1 class="zelle">Bünyamin Furmaniak</h1>
+    <p class="einstieg">Angehender Kaufmann für Büromanagement aus dem Raum Gießen. Mich interessiert die Schnittstelle von Büro, Vertrieb und IT, und ich arbeite gern mit Excel-Makros, Skripten und KI-Tools.</p>
+    <div class="knoepfe">
+      <a class="knopf voll" href="/lebenslauf.html">Lebenslauf ansehen</a>
+      <a class="knopf" href="mailto:mail@bueni.info">E-Mail schreiben</a>
+    </div>
+
+    <section class="abschnitt" id="projekte">
+      <h2>Projekte</h2>
+      <div id="liste"></div>
+    </section>
+
+    <section class="abschnitt">
+      <h2>Kenntnisse</h2>
+      <div>
+        <dl class="paare">
+          <dt>Automatisierung</dt><dd>Excel-Makros, AutoHotkey-Skripte</dd>
+          <dt>KI-Tools</dt><dd>Claude, Higgsfield</dd>
+          <dt>Web</dt><dd>GitHub Pages, Domain und DNS über IONOS</dd>
+        </dl>
+      </div>
+    </section>
   </main>
 
   <script>
     starte(async () => {
       const liste = document.getElementById("liste");
+      const hinweis = (text) => {
+        const zeile = el("div", "zeile");
+        zeile.append(el("p", "", text));
+        liste.replaceChildren(zeile);
+      };
       try {
         const projekte = await ladeProjekte();
-        if (!projekte.length) liste.append(el("p", "karte", "Noch keine Projekte eingetragen."));
+        if (!projekte.length) hinweis("Noch keine Projekte eingetragen.");
 
         projekte.forEach((p) => {
-          const eintraege = p.eintraege || [];
-          const neuestes = eintraege.map((e) => e.datum).filter(Boolean).sort().pop();
+          const neuestes = p.eintraege.map((e) => e.datum).filter(Boolean).sort().pop();
+          const zeile = link("", "/projekt.html?id=" + encodeURIComponent(p.id), "zeile");
+          zeile.append(el("h3", "", p.titel), el("p", "", p.beschreibung));
 
-          const karte = link("", "/projekt.html?id=" + encodeURIComponent(p.id), "karte");
-          karte.append(el("h2", "", p.titel), el("p", "", p.beschreibung));
-
-          const meta = el("div", "meta");
-          meta.append(el("span", "", `${eintraege.length} ${eintraege.length === 1 ? "Eintrag" : "Einträge"}`));
-          if (neuestes) meta.append(el("span", "", "Update: " + datum(neuestes)));
-          if (p.technik && p.technik.length) meta.append(el("span", "tag", p.technik.join(", ")));
-          karte.append(meta);
-          liste.append(karte);
+          const fakten = [];
+          if (p.technik && p.technik.length) fakten.push("Mit " + p.technik.join(", "));
+          if (neuestes) fakten.push("zuletzt aktualisiert am " + datum(neuestes));
+          if (fakten.length) zeile.append(el("p", "fakten", fakten.join(", ")));
+          liste.append(zeile);
         });
       } catch {
-        liste.replaceChildren(el("p", "karte", "Die Projekte konnten nicht geladen werden. Meist steckt ein Tippfehler in projekte.json."));
+        hinweis("Die Projekte konnten nicht geladen werden. Meist steckt ein Tippfehler in projekte.json.");
       }
+      // Die Liste kommt erst nach dem Laden dazu, deshalb hier noch einmal zum Ziel springen.
+      if (location.hash === "#projekte") document.getElementById("projekte").scrollIntoView();
     });
   </script>
 </body>

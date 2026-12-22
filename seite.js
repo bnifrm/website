@@ -2,13 +2,14 @@
    Name und Menü hier ändern, dann gilt es überall. */
 // Nach Änderungen an seite.js, style.css oder snake.js hochzählen, auch das ?v=... in den
 // HTML-Dateien. Sonst zeigen Geräte bis zu 10 Minuten lang noch die alte Version.
-const VERSION = "4";
+const VERSION = "5";
 
 const SEITE = {
-  name: "bueni.info",
+  name: "Bünyamin Furmaniak",
   menue: [
-    { text: "Projekte", ziel: "/index.html" },
-    { text: "Über mich", ziel: "/ueber-mich.html" }
+    { text: "Start", ziel: "/index.html" },
+    { text: "Projekte", ziel: "/index.html#projekte" },
+    { text: "Lebenslauf", ziel: "/lebenslauf.html" }
   ],
   fuss: [
     { text: "Impressum", ziel: "/impressum.html" },
@@ -39,10 +40,12 @@ function datum(iso) {
   return t.length === 3 ? `${t[2]}.${t[1]}.${t[0]}` : iso || "";
 }
 
+// Projekte und Einträge mit "versteckt": true bleiben in der Datei, erscheinen aber nicht.
 async function ladeProjekte() {
   const antwort = await fetch("/projekte.json", { cache: "no-store" });
   if (!antwort.ok) throw new Error("projekte.json fehlt");
-  return antwort.json();
+  const sichtbar = (liste) => (liste || []).filter((x) => !x.versteckt);
+  return sichtbar(await antwort.json()).map((p) => ({ ...p, eintraege: sichtbar(p.eintraege) }));
 }
 
 /* ---------- Wartungsmodus ---------- */
