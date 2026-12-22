@@ -8,6 +8,8 @@ function starteQuizshow(ziel, version, spiel = {}) {
   const LEVEL = 10;             // Tische pro Runde
   const PUNKTE = 100;           // Basispunkte mal Level: Level 1 = 100, Level 10 = 1.000
   const FEHLER = 3;             // beim dritten Fehler ist Schluss
+  const ZEIT = 30;              // Sekunden pro Frage bei Level 1
+  const BONUS = 10;             // Prozent je richtiger Antwort in Folge, stapelt sich wie Zinseszins
   const ZEIT_LEVEL_10 = 0.6;    // bei Level 10 bleiben 60 % der Zeit von Level 1
   const ZEIT_PRO_RUNDE = 0.85;  // jede weitere Runde hat 15 % weniger Zeit
   const ZEIT_MINDESTENS = 10;   // Sekunden
@@ -15,8 +17,6 @@ function starteQuizshow(ziel, version, spiel = {}) {
 
   /* ---------- Auswahl vor dem Start: der erste Wert steht links ---------- */
   const THEMEN = spiel.themen || [["beide", "Beide"], ["marketing", "Marketing"], ["personal", "Personal"]];
-  const ZEITEN = [["20", "20 s"], ["30", "30 s"], ["45", "45 s"]];        // Zeit bei Level 1
-  const BONUS = [["5", "5 %"], ["10", "10 %"], ["20", "20 %"]];         // je richtiger Antwort in Folge, stapelt sich wie Zinseszins
   const FIGUREN = spiel.figuren || {
     alex: { name: "Alex", haut: "#f2c9a4", haar: "#6b4327", frisur: "kurz", jacke: "#ffe45c" },
     mika: { name: "Mika", haut: "#8d5b3e", haar: "#2a1d22", frisur: "locken", jacke: "#86efc5" },
@@ -40,7 +40,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
   // Farbe je Level, in CSS als --stufe benutzt
   const FARBEN = ["#86efc5", "#86efc5", "#add6ff", "#add6ff", "#ffe45c", "#ffe45c", "#ffc085", "#ffc085", "#ffb3d9", "#ffb3d9"];
   const THEMA_LANG = spiel.themaLang || { marketing: "Marketing und Vertrieb", personal: "Personalwirtschaft" };
-  const REGELN = spiel.regeln || "An jedem Tisch wartet eine Prüferfrage. Level 1 bringt 100 Punkte, Level 10 schon 1.000. Mit jeder richtigen Antwort in Folge wird die nächste Frage mehr wert, und der Bonus stapelt sich. Bei einem Fehler ist er weg, du wirst verwarnt und fängst wieder bei Level 1 an. Beim dritten Fehler bist du raus.";
+  const REGELN = spiel.regeln || "An jedem Tisch wartet eine Prüferfrage. Bei Level 1 hast du 30 Sekunden Zeit und bekommst 100 Punkte, bei Level 10 sind es 1.000 Punkte, aber weniger Zeit. Jede richtige Antwort in Folge macht die nächste Frage 10 % mehr wert, und der Bonus stapelt sich. Bei einem Fehler ist er weg, du wirst verwarnt und fängst wieder bei Level 1 an. Beim dritten Fehler bist du raus.";
   const DATEI = spiel.fragen || "/quizshow-fragen.json";
   const SPEICHER = spiel.speicher || "quizshow"; // jedes Spiel merkt sich eigene Rekorde und Einstellungen
 
@@ -121,25 +121,35 @@ function starteQuizshow(ziel, version, spiel = {}) {
   ziel.append(box);
 
   /* ---------- Einstellungen ---------- */
-  const wahl = { thema: "beide", zeit: "30", bonus: "10", figur: Object.keys(FIGUREN)[0] };
+  const wahl = { thema: "beide", figur: Object.keys(FIGUREN)[0] };
   const alt = hole(SPEICHER + "-wahl") || {};
   if (THEMEN.some(([w]) => w === alt.thema)) wahl.thema = alt.thema;
-  if (ZEITEN.some(([w]) => w === alt.zeit)) wahl.zeit = alt.zeit;
-  if (BONUS.some(([w]) => w === alt.bonus)) wahl.bonus = alt.bonus;
   if (FIGUREN[alt.figur]) wahl.figur = alt.figur;
 
   // Der Name gilt für alle Quizspiele.
   const name = el("input");
   name.type = "text";
   name.maxLength = 16;
-  name.placeholder = "Gast";
+  name.placeholder = "Name oder Spitzname";
+  name.required = true;
   name.autocomplete = "off";
   name.spellcheck = false;
   name.enterKeyHint = "done";
   name.value = hole("quiz-name") || "";
-  name.addEventListener("input", () => merke("quiz-name", name.value));
+  name.addEventListener("input", () => {
+    merke("quiz-name", name.value);
+    if (hatNamen()) zeigeNameFehlt(false);
+  });
   const nameFeld = el("label", "show-name", "Dein Name fürs Scoreboard");
-  nameFeld.append(name);
+  const nameFehlt = el("strong", "show-namefehlt");
+  nameFehlt.setAttribute("role", "alert");
+  nameFeld.append(name, nameFehlt);
+  // Ohne Namen startet keine Runde. Nur Leerzeichen oder Satzzeichen zählen nicht.
+  const hatNamen = () => /[\p{L}\p{N}\p{S}]/u.test(name.value);
+  function zeigeNameFehlt(an) {
+    nameFehlt.textContent = an ? "Gib zuerst einen Namen ein, dann kannst du starten." : "";
+    name.setAttribute("aria-invalid", String(an));
+  }
   name.addEventListener("keydown", (e) => { if (e.key === "Enter") name.blur(); });
 
   function gruppe(titel, schluessel, werte, bild) {
@@ -214,10 +224,10 @@ function starteQuizshow(ziel, version, spiel = {}) {
 
   const levelVon = (t) => (t % LEVEL) + 1;
   const runde = () => Math.floor(tisch / LEVEL);
-  const faktor = () => (1 + Number(wahl.bonus) / 100) ** serie; // Serie 3 bei 10 %: 1,1 * 1,1 * 1,1
+  const faktor = () => (1 + BONUS / 100) ** serie; // Serie 3 bei 10 %: 1,1 * 1,1 * 1,1
   const wertVon = (level) => Math.round(level * PUNKTE * faktor());
   const spaeter = (ms, tun) => aufgaben.push({ zeit: uhr + ms, tun });
-  const rekordName = () => `${SPEICHER}-rekord-neu-${wahl.thema}-${wahl.zeit}-${wahl.bonus}`;
+  const rekordName = () => `${SPEICHER}-rekord-neu-${wahl.thema}-${ZEIT}-${BONUS}`;
 
   /* ---------- Scoreboard ---------- */
   // Ist scoreboard-online.json ausgefüllt, kommt die Liste für alle aus Supabase, sonst nur aus diesem Browser.
@@ -278,7 +288,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
   }
 
   function trageEin() {
-    const eintrag = { name: name.value.trim() || "Gast", punkte, level: bestesLevel, bonus: wahl.bonus };
+    const eintrag = { name: name.value.trim(), punkte, level: bestesLevel, bonus: BONUS };
     bestenliste.push(eintrag);
     bestenliste.sort((a, b) => b.punkte - a.punkte);
     bestenliste = bestenliste.slice(0, MERKEN);
@@ -302,7 +312,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
       const rang = eintraege.findIndex((x) => x.punkte === e.punkte) + 1; // gleiche Punkte, gleicher Rang
       const li = el("li", e === neu ? "neu" : "");
       const wer = el("span", "show-wer");
-      wer.append(el("strong", "", e.name), el("small", "", `Bis Level ${e.level}, ${e.bonus} % Bonus`));
+      wer.append(el("strong", "", e.name), el("small", "", `Bis Level ${e.level}` + (Number(e.bonus) === BONUS ? "" : `, ${e.bonus} % Bonus`)));
       li.append(el("span", "show-rang", rang + "."), wer, el("span", "show-summe", zahl(e.punkte)));
       liste.append(li);
     });
@@ -342,6 +352,12 @@ function starteQuizshow(ziel, version, spiel = {}) {
   }
 
   async function neuesSpiel() {
+    if (!hatNamen()) {
+      if (zustand !== "bereit") zuEinstellungen();
+      zeigeNameFehlt(true);
+      name.focus(); // muss direkt beim Antippen passieren, sonst öffnet das iPhone keine Tastatur
+      return;
+    }
     try {
       await geladen;
     } catch (fehlerMeldung) {
@@ -427,7 +443,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
     frage = zieheFrage(level);
     gestellt.add(frage);
     bestesLevel = Math.max(bestesLevel, level);
-    const startzeit = Number(wahl.zeit);
+    const startzeit = ZEIT;
     const anteil = 1 - (1 - ZEIT_LEVEL_10) * (level - 1) / (LEVEL - 1);
     gesamt = Math.round(Math.max(ZEIT_MINDESTENS, startzeit * anteil * ZEIT_PRO_RUNDE ** runde()));
     if (frage.rechnen) gesamt += Math.round(RECHENZEIT * startzeit / 30);
@@ -1046,8 +1062,6 @@ function starteQuizshow(ziel, version, spiel = {}) {
   /* ---------- Start ---------- */
   optionen.append(nameFeld, el("p", "show-regeln", REGELN));
   gruppe("Thema", "thema", THEMEN);
-  gruppe("Zeit bei Level 1", "zeit", ZEITEN);
-  gruppe("Bonus pro richtiger Antwort in Folge", "bonus", BONUS);
   gruppe("Kandidat", "figur", Object.entries(FIGUREN).map(([w, f]) => [w, f.name]), figurBild);
   const hinweis = el("p", "show-hinweis");
   optionen.append(baueScoreboard(), hinweis);

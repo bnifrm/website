@@ -39,6 +39,9 @@
 .show-name input { width: 100%; min-height: 50px; padding: 0 1.1rem; font: 500 1.0625rem "Funnel Sans", system-ui, sans-serif; color: var(--tinte); background: var(--flaeche); border: 2px solid var(--linie); border-radius: 16px; }
 .show-name input::placeholder { color: var(--leise); opacity: 1; }
 .show-name input:focus { outline: none; border-color: var(--blau); }
+.show-name input[aria-invalid="true"] { border-color: var(--rot); }
+.show-namefehlt { font: 600 0.9375rem/1.35 "Funnel Sans", system-ui, sans-serif; color: var(--rot); }
+.show-namefehlt:empty { display: none; }
 
 .show-name small { font-family: "Funnel Sans", system-ui, sans-serif; font-weight: 400; font-size: 0.875rem; color: var(--leise); }
 
