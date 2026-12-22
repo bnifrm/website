@@ -67,9 +67,10 @@ button { font: inherit; }
 .kopf nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 clamp(0.75rem, 2vw, 1.25rem); border-radius: 999px; color: var(--leise); text-decoration: none; font-weight: 500; transition: color 0.15s; }
 .kopf nav a:hover { color: var(--tinte); }
 .kopf nav a[aria-current] { background: var(--tinte); color: var(--grund); }
-.fuss { display: flex; flex-wrap: wrap; gap: 0 1.5rem; padding: 1.5rem 0 2rem; font-size: 0.9375rem; }
+.fuss { display: flex; flex-wrap: wrap; gap: 0 clamp(0.6rem, 3.5vw, 1.5rem); padding: 1.5rem 0 2rem; font-size: 0.9375rem; }
 .fuss a { display: inline-flex; align-items: center; min-height: 44px; color: var(--leise); text-decoration: none; }
 .fuss a:hover { color: var(--tinte); text-decoration: underline; }
+@media (max-width: 350px) { .kopf { gap: 0.4rem; } .kopf nav a { padding: 0 0.5rem; font-size: 0.875rem; } .fuss { font-size: 0.8125rem; } }
 main { flex: 1; padding: clamp(1.5rem, 5vw, 3.5rem) 0 clamp(2.5rem, 7vw, 5rem); }
 
 /* Knöpfe */
@@ -217,6 +218,7 @@ a.zeile:active, button.zeile:active { transform: scale(0.99); }
 
 /* Wartung */
 .wartung { flex: none; max-width: 460px; margin-block: auto; padding: 2rem 0; }
+.wartung.spiele { flex: 1; width: 100%; margin-block: 0; }
 .wartung p { color: var(--leise); }
 .wartung h1 { font-size: 2.25rem; margin-bottom: 0.4rem; }
 .wartung .wartung-name { color: var(--tinte); font-family: var(--titel); font-weight: 800; margin-bottom: 0.75rem; }

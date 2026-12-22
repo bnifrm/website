@@ -2,7 +2,7 @@
    Name und Menü hier ändern, dann gilt es überall. */
 // Nach Änderungen an seite.js, style.css, snake.js, quizshow.js oder gta-quiz.js hochzählen, auch das ?v=... in den
 // HTML-Dateien. Sonst zeigen Geräte bis zu 10 Minuten lang noch die alte Version.
-const VERSION = "15";
+const VERSION = "16";
 
 const SEITE = {
   name: "bueni.info",
@@ -14,7 +14,8 @@ const SEITE = {
   fuss: [
     { text: "Impressum", ziel: "/impressum.html" },
     { text: "Datenschutz", ziel: "/datenschutz.html" },
-    { text: "Lebenslauf", ziel: "/lebenslauf.html" }
+    { text: "Lebenslauf", ziel: "/lebenslauf.html" },
+    { text: "Spiele", ziel: "/spiele.html" }
   ]
 };
 
@@ -96,7 +97,7 @@ function zeigeWartung(w) {
   baueSpielwahl(karte);
 }
 
-/* ---------- Spiele auf der Wartungsseite ---------- */
+/* ---------- Spiele: auf der Wartungsseite und auf spiele.html ---------- */
 // Das erste Spiel ist beim ersten Besuch ausgewählt. Reihenfolge tauschen: Zeilen tauschen.
 const SPIELE = [
   { name: "Snake", dateien: ["/snake.js"], starte: (ziel) => starteSnake(ziel, VERSION) },
