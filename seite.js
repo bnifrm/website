@@ -2,7 +2,7 @@
    Name und Menü hier ändern, dann gilt es überall. */
 // Nach Änderungen an seite.js, style.css, snake.js, quizshow.js oder gta-quiz.js hochzählen, auch das ?v=... in den
 // HTML-Dateien. Sonst zeigen Geräte bis zu 10 Minuten lang noch die alte Version.
-const VERSION = "17";
+const VERSION = "18";
 
 const SEITE = {
   name: "bueni.info",
@@ -102,7 +102,8 @@ function zeigeWartung(w) {
 const SPIELE = [
   { name: "Snake", dateien: ["/snake.js"], starte: (ziel) => starteSnake(ziel, VERSION) },
   { name: "Quizshow", dateien: ["/quizshow.js"], starte: (ziel) => starteQuizshow(ziel, VERSION) },
-  { name: "GTA-6-Quiz", dateien: ["/quizshow.js", "/gta-quiz.js"], starte: (ziel) => starteQuizshow(ziel, VERSION, GTA_QUIZ) }
+  // Mit "link" steht ein Spiel nicht in der Auswahl. Es öffnet sich nur über /spiele.html?spiel=gta
+  { name: "GTA-6-Quiz", link: "gta", dateien: ["/quizshow.js", "/gta-quiz.js"], starte: (ziel) => starteQuizshow(ziel, VERSION, GTA_QUIZ) }
 ];
 
 // Lädt ein Skript nur einmal, auch wenn zwei Spiele es brauchen.
@@ -118,36 +119,45 @@ function ladeSkript(datei) {
 }
 
 function baueSpielwahl(karte) {
+  const wunsch = new URLSearchParams(location.search).get("spiel");
+  const perLink = SPIELE.find((spiel) => spiel.link && spiel.link === wunsch);
+  const spiele = perLink ? [perLink] : SPIELE.filter((spiel) => !spiel.link);
+  if (perLink && karte.classList.contains("spiele")) {
+    document.title = perLink.name + " – " + SEITE.name;
+    karte.querySelector("h1").textContent = perLink.name;
+    karte.querySelector("p").textContent = "Deine Rekorde bleiben auf diesem Gerät.";
+  }
   const wahl = el("div", "spielwahl");
   wahl.setAttribute("role", "group");
   wahl.setAttribute("aria-label", "Spiel auswählen");
-  const felder = SPIELE.map(() => el("div", "spiel"));
+  const felder = spiele.map(() => el("div", "spiel"));
 
   // Jedes Spiel wird erst geladen, wenn es jemand auswählt.
   function zeige(nr) {
-    SPIELE.forEach((spiel, i) => {
+    spiele.forEach((spiel, i) => {
       felder[i].hidden = i !== nr;
       wahl.children[i].setAttribute("aria-pressed", String(i === nr));
     });
-    try { localStorage.setItem("spiel", SPIELE[nr].name); } catch { /* wird nicht gemerkt */ }
+    if (!perLink) try { localStorage.setItem("spiel", spiele[nr].name); } catch { /* wird nicht gemerkt */ }
     if (felder[nr].geladen) return;
     felder[nr].geladen = true;
-    Promise.all(SPIELE[nr].dateien.map(ladeSkript)).then(
-      () => SPIELE[nr].starte(felder[nr]),
+    Promise.all(spiele[nr].dateien.map(ladeSkript)).then(
+      () => spiele[nr].starte(felder[nr]),
       () => felder[nr].append(el("p", "spiel-fehlt", "Das Spiel konnte nicht geladen werden. Lade die Seite neu."))
     );
   }
 
-  SPIELE.forEach((spiel, i) => {
+  spiele.forEach((spiel, i) => {
     const knopf = el("button", "", spiel.name);
     knopf.type = "button";
     knopf.addEventListener("click", () => zeige(i));
     wahl.append(knopf);
   });
-  karte.append(wahl, ...felder);
+  if (!perLink) karte.append(wahl);
+  karte.append(...felder);
   let zuletzt = null;
   try { zuletzt = localStorage.getItem("spiel"); } catch { /* dann das erste */ }
-  zeige(Math.max(0, SPIELE.findIndex((spiel) => spiel.name === zuletzt)));
+  zeige(Math.max(0, spiele.findIndex((spiel) => spiel.name === zuletzt)));
 }
 
 /* ---------- Abschnitte, die noch nicht fertig sind ---------- */
