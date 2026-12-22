@@ -6,15 +6,16 @@
   <title>Spiele – bueni.info</title>
   <meta name="description" content="Quizshow und Snake zum Spielen im Browser" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/style.css?v=10" />
+  <link rel="stylesheet" href="/style.css?v=11" />
   <script src="/seite.js?v=10"></script>
+  <script src="/spielstart.js?v=1"></script>
 </head>
 <body>
   <main class="spiele">
     <h1>Spiele</h1>
     <div class="hub">
       <a class="hub-spiel gross" href="/spiele.html?spiel=quizshow">
-        <img src="/spiel-quizshow.webp" width="1800" height="656" alt="" />
+        <span class="hub-bild" data-szene="quizshow" aria-hidden="true"></span>
         <span class="hub-text">
           <strong>Quizshow</strong>
           <span>Zehn Tische mit Fragen zu Marketing und Personal. Mit jeder richtigen Antwort in Folge wird die nächste Frage mehr wert, beim dritten Fehler bist du raus.</span>
@@ -22,7 +23,7 @@
         </span>
       </a>
       <a class="hub-spiel" href="/spiele.html?spiel=snake">
-        <img src="/spiel-snake.webp" width="900" height="525" alt="" />
+        <span class="hub-bild" data-szene="snake" aria-hidden="true"></span>
         <span class="hub-text">
           <strong>Snake</strong>
           <span>Der Klassiker mit verschiedenen Maps, Tempos und Skins.</span>
@@ -33,7 +34,10 @@
   </main>
 
   <script>
-    starte(() => zeigeSpiele(document.querySelector("main")));
+    starte(() => {
+      if (!spielAusLink()) baueHub();
+      zeigeSpiele(document.querySelector("main"));
+    });
   </script>
 </body>
 </html>
