@@ -16,23 +16,35 @@ async function zu(schluessel, daten) {
 const auf = (schluessel, x) => crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(x.iv) }, schluessel, bytes(x.d));
 
 // Jede PIN öffnet denselben Inhaltsschlüssel. Der Inhalt ist nur einmal gespeichert.
-async function verschliesse(text, pins) {
+// Die Master-PIN öffnet auch den Lebenslauf und dazu die Liste mit allen PINs und Notizen.
+async function verschliesse(text, pins, master, liste) {
   const salz = zufall(16);
   const inhaltRoh = zufall(32);
   const inhalt = await crypto.subtle.importKey("raw", inhaltRoh, "AES-GCM", false, ["encrypt"]);
-  const zugaenge = [];
+  const m = await schluesselAus(master, salz, RUNDEN);
+  const zugaenge = [await zu(m, inhaltRoh)];
   for (const pin of pins) zugaenge.push(await zu(await schluesselAus(pin, salz, RUNDEN), inhaltRoh));
-  return { v: 1, runden: RUNDEN, salz: b64(salz), zugaenge, inhalt: await zu(inhalt, new TextEncoder().encode(text)) };
+  return {
+    v: 2, runden: RUNDEN, salz: b64(salz), zugaenge,
+    inhalt: await zu(inhalt, new TextEncoder().encode(text)),
+    verwaltung: await zu(m, new TextEncoder().encode(liste))
+  };
 }
 
-// Gibt den Text zurück oder null, wenn die PIN nicht passt.
+// Gibt { text, liste } zurück oder null, wenn die PIN nicht passt.
+// liste ist nur bei der Master-PIN gefüllt, sonst null.
 async function oeffne(tresor, pin) {
   const s = await schluesselAus(pin, bytes(tresor.salz), tresor.runden);
   for (const z of tresor.zugaenge) {
     let roh;
     try { roh = await auf(s, z); } catch { continue; }
     const inhalt = await crypto.subtle.importKey("raw", roh, "AES-GCM", false, ["decrypt"]);
-    return new TextDecoder().decode(await auf(inhalt, tresor.inhalt));
+    const text = new TextDecoder().decode(await auf(inhalt, tresor.inhalt));
+    let liste = null;
+    if (tresor.verwaltung) {
+      try { liste = new TextDecoder().decode(await auf(s, tresor.verwaltung)); } catch { /* normale PIN */ }
+    }
+    return { text, liste };
   }
   return null;
 }
@@ -56,9 +68,12 @@ async function pinFormular(form, erfolg) {
     try {
       const antwort = await fetch("/lebenslauf.json", { cache: "no-store" });
       if (!antwort.ok) throw new Error("lebenslauf.json fehlt");
-      const text = await oeffne(await antwort.json(), pin);
-      if (text !== null) { erfolg(text, pin); return; }
-      meldung.textContent = "Diese PIN stimmt nicht.";
+      const tresor = await antwort.json();
+      const treffer = await oeffne(tresor, pin);
+      // erfolg() darf einen Hinweis zurückgeben, wenn diese PIN hier nicht reicht.
+      const hinweis = treffer ? erfolg(treffer, pin, tresor) : "Diese PIN stimmt nicht.";
+      if (!hinweis) return;
+      meldung.textContent = hinweis;
       eingabe.select();
     } catch (fehler) {
       console.error(fehler);
