@@ -6,16 +6,23 @@
     "eintraege": [
       {
         "datum": "2026-12-22",
-        "titel": "v3.0 – Neues Design und Lebenslauf",
+        "titel": "v3.1 – Startseite aufgeräumt",
         "tag": "Release",
-        "notizen": "Neue Startseite mit Profil, Projekten und Kenntnissen.\nLebenslauf als eigene Seite, die sich als PDF speichern lässt.\nHelles und dunkles Design, je nach Einstellung des Geräts.",
+        "notizen": "Die Startseite zeigt jetzt nur noch Projekte und den Prüfungstrainer.",
+        "dateien": []
+      },
+      {
+        "datum": "2026-12-22",
+        "titel": "v3.0 – Neues Design",
+        "tag": "Release",
+        "notizen": "Neue Startseite, neue Schrift und ein ruhigeres Layout.\nHelles und dunkles Design, je nach Einstellung des Geräts.",
         "dateien": []
       },
       {
         "datum": "2026-12-22",
         "titel": "v2.0 – Neues Grundgerüst",
         "tag": "Release",
-        "notizen": "Menü und Fußzeile auf allen Seiten.\nNeu: Über mich, Impressum, Datenschutz und 404-Seite.\nWartungsmodus, der sich über wartung.json ein- und ausschalten lässt.\nErstellt mit Claude.",
+        "notizen": "Menü und Fußzeile auf allen Seiten.\nNeu: Impressum, Datenschutz und 404-Seite.\nWartungsmodus, der sich über wartung.json ein- und ausschalten lässt.\nErstellt mit Claude.",
         "dateien": []
       },
       {
