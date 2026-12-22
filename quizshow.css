@@ -151,6 +151,15 @@
 .show-halt { position: fixed; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; background: var(--grund); }
 .show-halt h2 { font-size: 2.25rem; margin-bottom: 0.75rem; }
 
+/* Testlauf: roter Punkt im Pausenmenü, danach blinkt die richtige Antwort */
+.show-punkt { position: absolute; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; background: none; border: 0; }
+.show-punkt::before { content: ""; width: 14px; height: 14px; background: #ff2d2d; border-radius: 50%; transition: transform 0.12s; }
+.show-punkt:active::before { transform: scale(1.7); }
+.wartung .show-testhinweis { max-width: 24em; margin: 0.5rem 1.5rem 0; padding: 0.7rem 1.1rem; font-weight: 600; line-height: 1.35; text-align: center; color: var(--nacht); background: var(--minze); border-radius: 16px; }
+.show-antwort.tipp { box-shadow: 0 0 0 3px #19b57a; }
+.show-tafel:not(.fertig, .liest) .tipp { animation: show-tipp 0.9s ease-in-out infinite; }
+@keyframes show-tipp { 50% { color: var(--nacht); background: var(--minze); box-shadow: 0 0 0 5px #19b57a; } }
+
 /* Ergebnis */
 .show-ende { align-self: start; max-height: 68vh; max-height: 68dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0.75rem 0.25rem 1.5rem; }
 .show-ende h2:focus { outline: none; }

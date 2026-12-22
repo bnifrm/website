@@ -5,6 +5,8 @@
    ohne zweite Chance. Aussehen und Töne dazu: hoelle.js und hoelle-ton.js. Gibt es in der Fragendatei keine Fragen
    über Level 10, fällt die Hölle weg und es beginnt einfach die nächste Runde.
    Ausprobieren ohne Eintrag ins Scoreboard: /spiele.html?spiel=quizshow&probe=10 (Zahl von 1 bis 20 = Start-Level).
+   Testlauf mitten im Spiel: Im Pausenmenü liegt jedes Mal woanders ein roter Punkt. 3-mal innerhalb von 5 Sekunden
+   antippen, dann blinken bis zum Ende der Runde die richtigen Antworten, und nichts wird gespeichert.
    Tasten: 1 bis 6 oder A bis F zum Antworten, Escape für Pause.
    Andere Quizspiele nutzen dieselbe Show und geben in "spiel" nur an, was anders ist, siehe gta-quiz.js. */
 function starteQuizshow(ziel, version, spiel = {}) {
@@ -127,6 +129,21 @@ function starteQuizshow(ziel, version, spiel = {}) {
   const ergebnis = el("div", "show-ende");
   const halt = el("div", "show-halt");
   halt.append(el("h2", "", "Pause"), knopf("show-haupt", "Weiterspielen", () => { Ton.spiele("weiter"); weiter(); }), knopf("show-neben", "Runde beenden", () => { weiter(); ende(true); }), Ton.knopf());
+  // Geheimer roter Punkt für den Testlauf
+  const PUNKT_TIPPS = 3, PUNKT_ZEIT = 5000; // so oft antippen, in höchstens so vielen Millisekunden
+  let tipps = [];
+  const punkt = knopf("show-punkt", "", () => {
+    const jetzt = performance.now();
+    tipps = [...tipps, jetzt].slice(-PUNKT_TIPPS);
+    if (tipps.length === PUNKT_TIPPS && jetzt - tipps[0] <= PUNKT_ZEIT) starteTestlauf();
+    else Ton.spiele("klick");
+  });
+  punkt.setAttribute("aria-hidden", "true");
+  punkt.tabIndex = -1;
+  const testHinweis = el("p", "show-testhinweis", "Testlauf an: Die richtigen Antworten blinken, und diese Runde wird nicht gespeichert.");
+  testHinweis.setAttribute("role", "status");
+  testHinweis.hidden = true;
+  halt.append(testHinweis, punkt);
   const ansage = el("div", "show-ansage"); // für Vorleseprogramme
   ansage.setAttribute("aria-live", "polite");
   const optionen = el("div", "show-optionen");
@@ -247,6 +264,8 @@ function starteQuizshow(ziel, version, spiel = {}) {
   let zoom = 1;                // kleiner als 1: die Kamera geht zurück, damit große Dämonen ins Bild passen
   let glut = 1;                // wie stark es brennt
   const probe = (() => { const n = Number(new URLSearchParams(location.search).get("probe")); return n >= 1 && n <= 2 * LEVEL ? Math.floor(n) : 0; })();
+  let testlauf = false;        // über den roten Punkt im Pausenmenü, gilt bis zum Ende der Runde
+  const zaehltNicht = () => Boolean(probe || testlauf); // dann werden weder Punkte noch Rekord oder Lernstand gespeichert
   const gibtHoelle = () => typeof Hoelle !== "undefined" && fragen.some((f) => f.level > LEVEL);
   const daemon = () => Hoelle.DAEMONEN[tisch];
 
@@ -371,6 +390,8 @@ function starteQuizshow(ziel, version, spiel = {}) {
   function setzeZurueck() {
     betreteHoelle(false);
     box.classList.remove("film");
+    testlauf = false;
+    testHinweis.hidden = true;
     szene = null;
     amTisch = beben = 0;
     schuss = staub = -9999;
@@ -452,9 +473,33 @@ function starteQuizshow(ziel, version, spiel = {}) {
     if (!laeuft || zustand === "ende") return;
     laeuft = false;
     halt.hidden = false;
+    tipps = [];
+    setzePunkt();
     Ton.musik(null);
     Ton.spiele("pause");
     halt.querySelector("button").focus({ preventScroll: true });
+  }
+
+  // Legt den Punkt an eine zufällige freie Stelle, nie auf oder dicht neben einen Knopf.
+  function setzePunkt() {
+    punkt.hidden = testlauf;
+    if (testlauf) return;
+    const b = halt.clientWidth, h = halt.clientHeight, g = 48, rand = 20;
+    const belegt = [...halt.children].filter((k) => k !== punkt && !k.hidden).map((k) => k.getBoundingClientRect());
+    for (let i = 0; i < 60; i++) {
+      const x = rand + Math.random() * (b - g - 2 * rand), y = rand + 24 + Math.random() * (h - g - 2 * rand - 48);
+      punkt.style.left = x + "px";
+      punkt.style.top = y + "px";
+      if (!belegt.some((r) => x < r.right + 12 && x + g > r.left - 12 && y < r.bottom + 12 && y + g > r.top - 12)) return;
+    }
+  }
+  function starteTestlauf() {
+    testlauf = true;
+    punkt.hidden = true;
+    testHinweis.hidden = false;
+    Ton.spiele("richtig", 3);
+    [...antworten.children].forEach((b) => b.classList.toggle("tipp", b.antwort === frage?.richtig)); // auch bei der laufenden Frage
+    zeigeLeiste();
   }
 
   function weiter() {
@@ -526,6 +571,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
       const b = knopf("show-antwort", "", () => pruefe(b));
       b.append(el("span", "show-buchstabe", "ABCDEF"[i]), el("span", "", fest(text)));
       b.antwort = text;
+      b.classList.toggle("tipp", testlauf && text === frage.richtig);
       b.disabled = true;
       return b;
     }));
@@ -581,8 +627,10 @@ function starteQuizshow(ziel, version, spiel = {}) {
       Ton.spiele("blitz");
       spaeter(220, () => { beben = fertig ? 9 : 6; Ton.spiele(level === 2 * LEVEL ? "satanTreffer" : "daemonTod", tisch); });
     }
-    gesehen[kennung(frage)] = mal(frage) + 1;
-    merke(SPEICHER + "-gesehen", gesehen);
+    if (!zaehltNicht()) {
+      gesehen[kennung(frage)] = mal(frage) + 1;
+      merke(SPEICHER + "-gesehen", gesehen);
+    }
     punkte += plus;
     laune = "froh";
     jubel = uhr;
@@ -773,7 +821,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
     spieler.tempo = 0;
     Ton.musik(null);
     const alterRekord = hole(rekordName()) || 0;
-    const rekord = punkte > alterRekord && !probe;
+    const rekord = punkte > alterRekord && !zaehltNicht();
     if (rekord) {
       merke(rekordName(), punkte);
       Ton.spiele("jubel");
@@ -794,8 +842,8 @@ function starteQuizshow(ziel, version, spiel = {}) {
     const wieder = el("div", "show-knoepfe");
     wieder.append(knopf("show-haupt", "Nochmal spielen", () => neuesSpiel()), knopf("show-neben", "Einstellungen", () => { Ton.spiele("klick"); zuEinstellungen(); }));
     ergebnis.replaceChildren(titel, el("p", "show-endstand", zahl(punkte)),
-      el("p", rekord ? "show-rekord neu" : "show-rekord", rekord ? "Neuer Rekord!" : probe ? "Punkte. Proberunde, zählt nicht fürs Scoreboard." : `Punkte. Dein Rekord: ${zahl(Math.max(alterRekord, punkte))}`), werte, wieder);
-    const versuch = punkte && !probe ? trageEin() : null;
+      el("p", rekord ? "show-rekord neu" : "show-rekord", rekord ? "Neuer Rekord!" : zaehltNicht() ? "Punkte. Testlauf, wird nicht gespeichert." : `Punkte. Dein Rekord: ${zahl(Math.max(alterRekord, punkte))}`), werte, wieder);
+    const versuch = punkte && !zaehltNicht() ? trageEin() : null;
     let feld = baueScoreboard(versuch);
     if (online && versuch) {
       feld = el("section", "show-board");
@@ -828,7 +876,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
       warnung.textContent = spiel.warnung?.[wahl.thema] || "";
     } else {
       punkteText.textContent = zahl(punkte) + " Punkte";
-      serieText.textContent = serie ? `Serie ${serie}, +${prozent((faktor() - 1) * 100)} Bonus` : "Noch keine Serie";
+      serieText.textContent = testlauf ? `Testlauf, Serie ${serie}` : serie ? `Serie ${serie}, +${prozent((faktor() - 1) * 100)} Bonus` : "Noch keine Serie";
     }
     karten.hidden = zustand === "bereit" || hoelle;
     leben.hidden = !hoelle || tisch !== LEVEL - 1 || zustand === "ende" || zustand === "szene";
@@ -1380,6 +1428,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
   let zeigerUnter = "60px";
 
   function passeGroesseAn() {
+    if (!halt.hidden) setzePunkt(); // Gerät gedreht: der Punkt soll auf dem Bildschirm bleiben
     const b = buehne.clientWidth, h = buehne.clientHeight;
     if (!b || !h) return;
     if (zustand === "bereit" && document.activeElement !== name) name.value = hole("quiz-name") || name.value; // im anderen Quiz geändert?
