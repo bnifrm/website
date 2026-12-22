@@ -4,26 +4,54 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>bueni.info</title>
-  <meta name="description" content="Lernseiten und Projekte, darunter ein kostenloser Prüfungstrainer für Kaufleute für Büromanagement." />
+  <meta name="description" content="Kostenloser Prüfungstrainer für das Fachgespräch der Kaufleute für Büromanagement: Aufgaben, Quiz, Karteikarten und Probeprüfung." />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/style.css?v=8" />
-  <link rel="stylesheet" href="/lernen.css?v=8" />
-  <script src="/seite.js?v=8"></script>
+  <link rel="stylesheet" href="/style.css?v=9" />
+  <script src="/seite.js?v=9"></script>
 </head>
 <body>
   <main>
-    <h1 class="zelle">bueni.info</h1>
-    <p class="einstieg">Lernseiten und Projekte zum Ausprobieren. Den Anfang macht ein kostenloser Prüfungstrainer für das Fachgespräch der Kaufleute für Büromanagement.</p>
-    <div class="knoepfe">
-      <a class="knopf voll" href="/lernen.html">Prüfungstrainer öffnen</a>
+    <div class="buehne">
+      <div>
+        <h1>Fit fürs Fach&shy;gespräch</h1>
+        <p class="einstieg">Der kostenlose Prüfungstrainer für Kaufleute für Büromanagement. Mit allem zu Marketing und Vertrieb und Personalwirtschaft.</p>
+        <div class="knoepfe">
+          <a class="knopf voll" href="/lernen.html">Training starten</a>
+          <a class="knopf" href="/lernen.html#faelle">Probeprüfung</a>
+        </div>
+      </div>
+      <section id="probefrage" class="probefrage" aria-label="Frage zum Ausprobieren" hidden></section>
     </div>
 
     <section class="abschnitt">
-      <h2>Lernen</h2>
+      <h2>So kannst du üben</h2>
       <div id="lernen">
-        <a class="zeile" href="/lernen.html#lernen"><h3>Lernstoff und Aufgaben</h3><p>22 Kapitel zu Marketing und Vertrieb und Personalwirtschaft.</p></a>
-        <a class="zeile" href="/lernen.html#quiz"><h3>Quiz</h3><p>117 Fragen mit Erklärung, gemischt oder nach Kapitel.</p></a>
-        <a class="zeile" href="/lernen.html#faelle"><h3>Probeprüfung</h3><p>Fallaufgabe ziehen, 20 Minuten vorbereiten, vortragen und Nachfragen beantworten.</p></a>
+        <div class="kacheln start">
+          <a class="kachel dunkel breit hoch" href="/lernen.html#faelle">
+            <div class="bild uhrzeit" aria-hidden="true">20:00</div>
+            <div><h3>Probeprüfung</h3><p>Fall ziehen, vorbereiten, vortragen, Nachfragen beantworten. Mit Timer wie in echt.</p></div>
+          </a>
+          <a class="kachel breit" style="--k:var(--minze)" href="/lernen.html#lernen">
+            <div class="zeilenbild" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div><h3>Lernstoff und Aufgaben</h3><p>22 Kapitel, 90 Aufgaben mit Lösungen.</p></div>
+          </a>
+          <a class="kachel" style="--k:var(--gelb)" href="/lernen.html#quiz">
+            <div class="bild zahl" aria-hidden="true">117</div>
+            <div><h3>Quiz</h3><p>Fragen mit Erklärung</p></div>
+          </a>
+          <a class="kachel" style="--k:var(--rosa)" href="/lernen.html#karten">
+            <div class="stapel" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div><h3>Karten</h3><p>Begriffe, Fristen, Formeln</p></div>
+          </a>
+          <a class="kachel breit" style="--k:var(--orange)" href="/lernen.html#rechnen">
+            <div class="bild rechnung" aria-hidden="true">6 ÷ 50 = 12 %</div>
+            <div><h3>Rechentrainer</h3><p>15 Aufgabentypen, jedes Mal mit neuen Zahlen.</p></div>
+          </a>
+          <a class="kachel breit" style="--k:var(--himmel)" href="/lernen.html#auswertung">
+            <div class="bild zahl" aria-hidden="true">PDF</div>
+            <div><h3>Auswertung</h3><p>Alle Antworten als PDF, fertig zum Prüfen durch eine KI.</p></div>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -62,7 +90,42 @@
       // Die Liste kommt erst nach dem Laden dazu, deshalb hier noch einmal zum Ziel springen.
       if (location.hash === "#projekte") document.getElementById("projekte").scrollIntoView();
     };
+    // Eine echte Quizfrage aus dem Trainer, direkt auf der Startseite.
+    const zeigeProbefrage = async () => {
+      const box = document.getElementById("probefrage");
+      try {
+        const antwort = await fetch("/lernen-daten.json?v=" + VERSION);
+        const { quiz } = await antwort.json();
+        const fragen = quiz.filter((q) => q.art === "wahl" && q.f.length < 90 && [q.r, ...q.x].every((t) => t.length < 60)).sort(() => Math.random() - 0.5);
+        let nr = 0;
+        const stelle = () => {
+          const q = fragen[nr++ % fragen.length];
+          const antworten = el("div", "antworten");
+          const aufloesung = el("div", "aufloesung");
+          aufloesung.setAttribute("role", "status");
+          [q.r, ...q.x].sort(() => Math.random() - 0.5).forEach((t) => {
+            const b = el("button", "", t);
+            b.type = "button";
+            b.onclick = () => {
+              [...antworten.children].forEach((x) => { x.disabled = true; if (x.textContent === q.r) x.classList.add("richtig"); });
+              if (t !== q.r) b.classList.add("falsch");
+              const weiter = el("button", "weiter", "Nächste Frage");
+              weiter.type = "button";
+              weiter.onclick = () => { stelle(); box.querySelector("button").focus({ preventScroll: true }); };
+              aufloesung.replaceChildren(el("p", "", (t === q.r ? "Richtig. " : "Leider falsch. ") + q.e), weiter);
+            };
+            antworten.append(b);
+          });
+          aufloesung.append(el("p", "", "Tipp auf eine Antwort, dann siehst du die Erklärung."));
+          box.replaceChildren(el("h2", "", q.f), antworten, aufloesung);
+        };
+        stelle();
+        box.hidden = false;
+      } catch { /* Ohne Frage bleibt die Startseite einfach ohne diese Karte. */ }
+    };
+
     starte(() => {
+      if (istOffen("lernen")) zeigeProbefrage();
       zeigeAbschnitt("lernen", document.getElementById("lernen"), () => {});
       zeigeAbschnitt("projekte", document.getElementById("liste"), zeigeProjekte);
       if (location.hash === "#projekte") document.getElementById("projekte").scrollIntoView();

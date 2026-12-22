@@ -6,6 +6,13 @@
     "eintraege": [
       {
         "datum": "2026-12-22",
+        "titel": "v4.0 – Komplett neues Design",
+        "tag": "Release",
+        "notizen": "Neue Farben, neue Schriften und große Kacheln statt Tabellen.\nEine echte Quizfrage direkt auf der Startseite.\nKarteikarten lassen sich jetzt umdrehen.",
+        "dateien": []
+      },
+      {
+        "datum": "2026-12-22",
         "titel": "v3.1 – Startseite aufgeräumt",
         "tag": "Release",
         "notizen": "Die Startseite zeigt jetzt nur noch Projekte und den Prüfungstrainer.",

@@ -129,22 +129,23 @@ function seiteUebersicht(ziel) {
   };
   const tageText = h("p", { className: "tage", role: "status" }, tage());
   const naechstes = D.kapitel.find((k) => !S.kann[k.id]) || D.kapitel[0];
-  const zeile = (name, tab, [a, b], einheit) => h("a", { className: "zeile stand", href: "#" + tab },
-    h("h3", {}, name), h("p", {}, `${a} von ${b} ${einheit}`), balken(a, b));
+  const zeile = (name, tab, [a, b], einheit) => h("a", { className: "kachel stand", href: "#" + tab, "data-tab": tab },
+    h("div", { className: "bild zahl", "aria-hidden": "true" }, Math.round((a / b) * 100) + " %"), h("div", {}, h("h3", {}, name), h("p", {}, `${a} von ${b} ${einheit}`), balken(a, b)));
 
   ziel.append(
     h("p", { className: "einstieg" }, "Trainiere für das Fachgespräch der Kaufleute für Büromanagement in den Wahlqualifikationen Marketing und Vertrieb sowie Personalwirtschaft. Am Ende bekommst du alle Fragen und deine Antworten als PDF, das eine KI prüfen kann."),
     h("div", { className: "knoepfe" },
       h("a", { className: "knopf voll", href: "#lernen/" + naechstes.id }, `Weiter mit ${naechstes.id}`),
       h("a", { className: "knopf", href: "#faelle" }, "Probeprüfung starten")),
-    abschnitt("Dein Stand",
+    abschnitt("Dein Stand", h("div", { className: "kacheln drei" },
       zeile("Aufgaben", "lernen", stat.aufgaben(), "beantwortet"),
       zeile("Quiz", "quiz", stat.quiz(), "richtig"),
       zeile("Karteikarten", "karten", stat.karten(), "gewusst"),
       zeile("Fallaufgaben", "faelle", stat.faelle(), "bearbeitet"),
       zeile("Prüferfragen", "fragen", stat.fragen(), "beantwortet"),
-      h("a", { className: "zeile stand", href: "#rechnen" }, h("h3", {}, "Rechentrainer"),
-        h("p", {}, S.rechnen.length ? `${S.rechnen.filter((r) => r.ok).length} von ${S.rechnen.length} gerechneten Aufgaben richtig` : "Noch nichts gerechnet"))),
+      h("a", { className: "kachel stand", href: "#rechnen", "data-tab": "rechnen" },
+        h("div", { className: "bild zahl", "aria-hidden": "true" }, String(S.rechnen.length)),
+        h("div", {}, h("h3", {}, "Rechnen"), h("p", {}, S.rechnen.length ? `gerechnet, ${S.rechnen.filter((r) => r.ok).length} davon richtig` : "Noch nichts gerechnet"))))),
     abschnitt("Prüfungstermin",
       h("div", { className: "zeile" },
         h("label", { className: "eingabe" }, "Datum aus deiner Einladung",
@@ -374,15 +375,20 @@ function seiteKarten(ziel) {
   const c = stapel.karten[stapel.i];
   const antwort = h("div", { className: "karten-rueck", role: "status" });
   const weiter = (gut) => { S.karten[c.id] = gut ? Math.min(3, (S.karten[c.id] || 0) + 1) : 0; if (gut) stapel.gut++; schreibe(); stapel.i++; zeige(); };
-  const leiste = h("div", { className: "knoepfe" }, knopf("Umdrehen", () => {
+  const karte = h("div", { className: "karte-gross" }, h("div", { className: "seite vorn" }, h("h2", {}, c.v)), h("div", { className: "seite hinten" }, h("h3", {}, c.v), antwort));
+  const drehe = () => {
+    if (karte.classList.contains("gedreht")) return;
+    karte.classList.add("gedreht");
     antwort.append(h("p", {}, c.h));
     const gut = knopf("Gewusst", () => weiter(true), "voll");
     leiste.replaceChildren(gut, knopf("Nochmal zeigen", () => weiter(false)));
     gut.focus({ preventScroll: true });
-  }, "voll"));
+  };
+  karte.addEventListener("click", drehe);
+  const leiste = h("div", { className: "knoepfe" }, knopf("Umdrehen", drehe, "voll"));
   ziel.append(h("div", { className: "quizkopf" }, h("span", {}, `Karte ${stapel.i + 1} von ${stapel.karten.length}`), h("span", {}, kapitel(c.k)?.titel || c.k),
     h("button", { type: "button", className: "textknopf", onclick: () => { stapel = null; zeige(); } }, "Beenden")),
-    h("div", { className: "karte-gross zelle" }, h("h2", {}, c.v), antwort), leiste);
+    karte, leiste);
 }
 
 /* ---------- Rechentrainer ---------- */
@@ -843,10 +849,11 @@ function zeige() {
   const [tab, id] = decodeURIComponent(location.hash.slice(1)).split("/");
   const t = TABS.find((x) => x[0] === tab) || TABS[0];
   const ziel = $("inhalt");
+  ziel.dataset.tab = t[0]; // bestimmt die Markerfarbe
   ziel.replaceChildren();
   ziel.append = (...kinder) => Element.prototype.append.apply(ziel, kinder.flat(9)); // nimmt auch Listen an
   const laeuft = (t[0] === "quiz" && runde) || (t[0] === "karten" && stapel);
-  if (t !== TABS[0] && !id && !laeuft) ziel.append(h("h2", { className: "gross" }, t[1]));
+  if (t !== TABS[0] && !id && !laeuft) ziel.append(h("h2", { className: "gross" }, h("span", { className: "marker" }, t[1])));
   t[2](ziel, id);
   document.querySelectorAll("#reiter a").forEach((a) => {
     if (a.dataset.tab === t[0]) { a.setAttribute("aria-current", "page"); a.parentElement.scrollLeft = a.offsetLeft - parseFloat(getComputedStyle(a.parentElement).paddingLeft); } else a.removeAttribute("aria-current");

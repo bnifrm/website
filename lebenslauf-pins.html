@@ -6,10 +6,9 @@
   <title>PIN-Liste – bueni.info</title>
   <meta name="robots" content="noindex" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/style.css?v=8" />
-  <link rel="stylesheet" href="/lernen.css?v=8" />
-  <script src="/seite.js?v=8"></script>
-  <script src="/tresor.js?v=8"></script>
+  <link rel="stylesheet" href="/style.css?v=9" />
+  <script src="/seite.js?v=9"></script>
+  <script src="/tresor.js?v=9"></script>
 </head>
 <body>
   <!-- Diese Seite ändert nichts auf der Website. Sie baut nur eine neue lebenslauf.json,
@@ -44,6 +43,11 @@
           </label>
         </div>
       </details>
+      <div class="knoepfe" style="align-items:center">
+        <button id="laden" class="knopf" type="button">Neuen Lebenslauf laden</button>
+        <input id="ladedatei" type="file" accept=".html,.txt,text/html,text/plain" hidden />
+      </div>
+      <p id="geladen" class="hinweis" role="status">Ohne neue Datei bleibt der jetzige Lebenslauf erhalten.</p>
       <details>
         <summary>Text des Lebenslaufs bearbeiten</summary>
         <textarea id="inhalt" rows="20" aria-label="Lebenslauf als HTML" autocapitalize="off" autocorrect="off" spellcheck="false" style="font-size:.9375rem"></textarea>
@@ -148,6 +152,16 @@
         return JSON.stringify(await verschliesse($("inhalt").value, pins(), gilt, zeilen().join("\n")));
       };
 
+      $("laden").addEventListener("click", () => $("ladedatei").click());
+      $("ladedatei").addEventListener("change", async () => {
+        const datei = $("ladedatei").files[0];
+        if (!datei) return;
+        const text = await datei.text();
+        $("ladedatei").value = "";
+        if (!text.includes("cv-kopf")) { $("geladen").textContent = "Das ist keine Lebenslauf-Datei für diese Seite."; return; }
+        $("inhalt").value = text.trim();
+        $("geladen").textContent = `${datei.name} ist geladen. Erstelle jetzt die Datei und lade sie in dein Repo hoch.`;
+      });
       $("liste").addEventListener("input", pruefe);
       $("datei").addEventListener("click", async () => {
         const json = await baue();
