@@ -10,9 +10,8 @@
    Begegnungen: Unterwegs kommt einem manchmal ein Prüfer von weiter hinten entgegen und bietet eine Abkürzung zu seinem Tisch an,
    aber nur, wenn man in dieser Sitzung (bis der Tab zugeht) in einer früheren Runde schon bei ihm war. Regeln: TREFFEN_...
    Ausprobieren: &probe=3&treffen anhängen, dann kommt nach jeder Frage jemand, auch ein Unbekannter.
-   Tasten: 1 bis 6 oder A bis F zum Antworten, Escape für Pause.
-   Andere Quizspiele nutzen dieselbe Show und geben in "spiel" nur an, was anders ist, siehe gta-quiz.js. */
-function starteQuizshow(ziel, version, spiel = {}) {
+   Tasten: 1 bis 6 oder A bis F zum Antworten, Escape für Pause. */
+function starteQuizshow(ziel, version) {
   /* ---------- Spielregeln: hier kannst du Werte ändern ---------- */
   const LEVEL = 10;             // Tische pro Runde
   const PUNKTE = 100;           // Basispunkte mal Level: Level 1 = 100, Level 10 = 1.000
@@ -31,8 +30,8 @@ function starteQuizshow(ziel, version, spiel = {}) {
   const ZEIT_HOELLE = [40, 30]; // Sekunden bei Level 11 und bei Level 20, es sind ja 6 Antworten zu lesen
 
   /* ---------- Auswahl vor dem Start: der erste Wert steht links ---------- */
-  const THEMEN = spiel.themen || [["beide", "Beide"], ["marketing", "Marketing"], ["personal", "Personal"]];
-  const FIGUREN = Object.values(spiel.figuren || KANDIDATEN); // 40 Kandidaten, siehe figuren.js
+  const THEMEN = [["beide", "Beide"], ["marketing", "Marketing"], ["personal", "Personal"]];
+  const FIGUREN = KANDIDATEN; // 40 Kandidaten, siehe figuren.js
   const PRUEFER = [
     { name: "Frau Linde", haut: "#f3cda9", haar: "#9aa0c0", frisur: "dutt", jacke: "#5b3fd1", brille: true },
     { name: "Herr Kaya", haut: "#dba57c", haar: "#2b2333", frisur: "kurz", jacke: "#e8476f", bart: true },
@@ -48,10 +47,10 @@ function starteQuizshow(ziel, version, spiel = {}) {
   // Farbe je Level, in CSS als --stufe benutzt
   const FARBEN = ["#86efc5", "#86efc5", "#add6ff", "#add6ff", "#ffe45c", "#ffe45c", "#ffc085", "#ffc085", "#ffb3d9", "#ffb3d9",
     "#ffb870", "#ffab60", "#ff9e52", "#ff9148", "#ff8640", "#ff7c3c", "#ff723c", "#ff683c", "#ff5f3e", "#ff5540"]; // Hölle
-  const THEMA_LANG = spiel.themaLang || { marketing: "Marketing und Vertrieb", personal: "Personalwirtschaft" };
-  const REGELN = spiel.regeln || "An jedem Tisch wartet eine Prüferfrage. Bei Level 1 hast du 30 Sekunden Zeit und bekommst 100 Punkte, bei Level 10 sind es 1.000 Punkte, aber weniger Zeit. Jede richtige Antwort in Folge macht die nächste Frage 10 % mehr wert, und der Bonus stapelt sich. Bei einem Fehler ist er weg, du wirst verwarnt und fängst wieder bei Level 1 an. Beim dritten Fehler bist du raus. Wen du schon aus einer früheren Runde kennst, der kommt dir manchmal entgegen und bietet dir eine Abkürzung an.";
-  const DATEI = spiel.fragen || "/quizshow-fragen.json";
-  const SPEICHER = spiel.speicher || "quizshow"; // jedes Spiel merkt sich eigene Rekorde und Einstellungen
+  const THEMA_LANG = { marketing: "Marketing und Vertrieb", personal: "Personalwirtschaft" };
+  const REGELN = "An jedem Tisch wartet eine Prüferfrage. Bei Level 1 hast du 30 Sekunden Zeit und bekommst 100 Punkte, bei Level 10 sind es 1.000 Punkte, aber weniger Zeit. Jede richtige Antwort in Folge macht die nächste Frage 10 % mehr wert, und der Bonus stapelt sich. Bei einem Fehler ist er weg, du wirst verwarnt und fängst wieder bei Level 1 an. Beim dritten Fehler bist du raus. Wen du schon aus einer früheren Runde kennst, der kommt dir manchmal entgegen und bietet dir eine Abkürzung an.";
+  const DATEI = "/quizshow-fragen.json";
+  const SPEICHER = "quizshow"; // unter diesem Namen liegen Rekorde und Einstellungen im Browser und im Online-Scoreboard
 
   const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const zahl = (n) => Math.round(n).toLocaleString("de-DE");
@@ -77,7 +76,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
   };
 
   const box = el("section", "show");
-  box.setAttribute("aria-label", spiel.name || "Quizshow");
+  box.setAttribute("aria-label", "Quizshow");
 
   const leiste = el("div", "show-leiste");
   const stand = el("div", "show-stand");
@@ -97,9 +96,8 @@ function starteQuizshow(ziel, version, spiel = {}) {
   const canvas = el("canvas");
   canvas.setAttribute("aria-hidden", "true");
   const start = knopf("show-start", "", () => neuesSpiel());
-  const warnung = el("span", "show-warnung"); // oben auf der Bühne, z. B. Spoiler
   const startMeldung = el("strong");
-  start.append(warnung, startMeldung, el("span", "show-los", (spiel.name || "Quizshow") + " starten"));
+  start.append(startMeldung, el("span", "show-los", "Quizshow starten"));
   const ueberschrift = el("div", "show-titel"); // große Schrift auf der Bühne, z. B. „Willkommen in der Hölle“
   ueberschrift.hidden = true;
   buehne.append(canvas, ueberschrift, start);
@@ -170,7 +168,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
   }
   loseFigur();
 
-  // Der Name gilt für alle Quizspiele.
+  // Der Name fürs Scoreboard bleibt gemerkt.
   const name = el("input");
   name.type = "text";
   name.maxLength = 16;
@@ -229,7 +227,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
     .then((a) => a.json())
     .then((d) => {
       fragen = d.fragen;
-      hinweis.textContent = `${fragen.length} Fragen, ${spiel.stand || "Rechtsstand"} ${d.stand}.${spiel.zusatz ? " " + spiel.zusatz : ""}`;
+      hinweis.textContent = `${fragen.length} Fragen, Rechtsstand ${d.stand}.`;
     });
 
   // Neue Fragen zuerst. Falsch beantwortete kommen dadurch bald wieder. Die beiden Themen wechseln sich ab.
@@ -494,6 +492,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
     optionen.querySelector(".show-board").replaceWith(baueScoreboard());
     setzeZurueck();
     if (!figurNeu) loseFigur();
+    zeigeBereich(""); // das Ergebnis der letzten Runde weg, sonst stehen die Einstellungen weit unten
     vollbild(false);
     zeigeLeiste();
     male();
@@ -1009,7 +1008,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
         li.append(el("p", "", fest(f.frage)), antwort, el("p", "leise", fest(f.warum)));
         liste.append(li);
       });
-      ergebnis.append(el("h3", "", spiel.fehlerTitel || "Das kannst du nochmal üben"), liste);
+      ergebnis.append(el("h3", "", "Das kannst du nochmal üben"), liste);
     }
     zeigeBereich("ergebnis");
     ergebnis.scrollTop = 0;
@@ -1022,7 +1021,6 @@ function starteQuizshow(ziel, version, spiel = {}) {
     if (zustand === "bereit") {
       punkteText.textContent = "Rekord: " + zahl(hole(rekordName()) || 0);
       serieText.textContent = "Ausgelost: " + figur.name;
-      warnung.textContent = spiel.warnung?.[wahl.thema] || "";
     } else {
       punkteText.textContent = zahl(punkte) + " Punkte";
       serieText.textContent = testlauf ? `Testlauf, Serie ${serie}` : serie ? `Serie ${serie}, +${prozent((faktor() - 1) * 100)} Bonus` : "Noch keine Serie";
@@ -1222,7 +1220,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
     }
   }
 
-  // Figuren mit eigenem Kopf (kopf) oder Körper (koerper) zeichnen sich damit selbst, siehe gta-quiz.js.
+  // Figuren mit eigenem Kopf (kopf) oder Körper (koerper) zeichnen sich damit selbst, siehe figuren.js.
   const PINSEL = { oval, strich, kasten, form, dunkler, linie: (pfad, farbe, dicke) => { s.strokeStyle = farbe; s.lineWidth = dicke; s.stroke(pfad); } };
   const maleGesicht = (p, blick, mund, stimmung, zu) => (p.kopf ? p.kopf(PINSEL, stimmung, zu) : maleKopf(p, blick, mund, stimmung, zu));
 
@@ -1391,12 +1389,11 @@ function starteQuizshow(ziel, version, spiel = {}) {
       const kx = Math.sin(w) * 21, ky = -42 + Math.cos(w) * 21;
       const fx = kx + Math.sin(w - knie) * 20, fy = ky + Math.cos(w - knie) * 20;
       const seite = versatz ? -5.5 : 5.5;
-      strich(farbe, p.beinDicke || 11, seite * (1 - tempo), -42, kx + seite * (1 - tempo), ky, fx + seite * (1 - tempo), fy - 2);
+      strich(farbe, 11, seite * (1 - tempo), -42, kx + seite * (1 - tempo), ky, fx + seite * (1 - tempo), fy - 2);
       oval(fx + 3.5 + seite * (1 - tempo), fy - 1.5, 8.5, 4.5, p.schuhe || "#ffffff");
     };
     const arm = (versatz, farbe) => {
       const hoch = zappelt || (laune === "froh" && huepft > 0 && !tempo);
-      if (p.fluegel && !hoch) return versatz ? undefined : p.fluegel(PINSEL, Math.sin(phase * 2) * tempo);
       const w = Math.sin(phase + versatz) * 0.75 * tempo;
       const seite = versatz ? 14 : -14;
       const sx = seite * (1 - tempo * 0.7), sy = -80;

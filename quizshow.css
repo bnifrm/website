@@ -25,8 +25,7 @@
 .show:not(.spielt) .show-buehne { position: sticky; top: 0.5rem; z-index: 2; aspect-ratio: 8 / 5; }
 .show-start { position: absolute; inset: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.6rem; padding: 0.8rem; font: inherit; color: #fff; background: none; border: 0; }
 .show-start strong { padding: 0.6rem 1rem; background: var(--nacht); border-radius: 14px; }
-.show-start strong:empty, .show-warnung:empty { display: none; }
-.show-warnung { position: absolute; top: 0.7rem; left: 0.7rem; padding: 0.3rem 0.9rem; font-size: 0.9375rem; font-weight: 600; white-space: nowrap; background: var(--nacht); border-radius: 999px; }
+.show-start strong:empty { display: none; }
 .show-los, .show-haupt { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 1.6rem; font: inherit; font-weight: 600; color: var(--nacht); background: var(--gelb); border: 0; border-radius: 999px; }
 .show-neben { min-height: 50px; padding: 0 1.4rem; font: inherit; font-weight: 600; color: var(--tinte); background: var(--flaeche); border: 2px solid var(--linie); border-radius: 999px; }
 .show-haupt, .show-neben { transition: transform 0.12s; }
