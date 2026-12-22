@@ -1,8 +1,9 @@
 /* Quizshow für die Wartungsseite. Wird von seite.js geladen, wenn jemand das Spiel auswählt.
    Du läufst von Tisch zu Tisch, an jedem stellt ein Prüfer eine Frage. Die Tische haben Level 1 bis 10.
    Fragen ändern oder ergänzen: quizshow-fragen.json. Aussehen: quizshow.css.
-   Tasten: 1, 2, 3 oder A, B, C zum Antworten, Escape für Pause. */
-function starteQuizshow(ziel, version) {
+   Tasten: 1, 2, 3 oder A, B, C zum Antworten, Escape für Pause.
+   Andere Quizspiele nutzen dieselbe Show und geben in "spiel" nur an, was anders ist, siehe gta-quiz.js. */
+function starteQuizshow(ziel, version, spiel = {}) {
   /* ---------- Spielregeln: hier kannst du Werte ändern ---------- */
   const LEVEL = 10;             // Tische pro Runde
   const PUNKTE = 10000;         // Punkte pro Level: Level 1 = 10.000, Level 10 = 100.000
@@ -13,10 +14,10 @@ function starteQuizshow(ziel, version) {
   const RECHENZEIT = 20;        // Sekunden extra bei Rechenfragen
 
   /* ---------- Auswahl vor dem Start: der erste Wert steht links ---------- */
-  const THEMEN = [["beide", "Beide"], ["marketing", "Marketing"], ["personal", "Personal"]];
+  const THEMEN = spiel.themen || [["beide", "Beide"], ["marketing", "Marketing"], ["personal", "Personal"]];
   const ZEITEN = [["20", "20 s"], ["30", "30 s"], ["45", "45 s"]];        // Zeit bei Level 1
   const BONUS = [["0.01", "0,01 %"], ["1", "1 %"], ["5", "5 %"]];         // mehr Punkte je richtiger Antwort in Folge
-  const FIGUREN = {
+  const FIGUREN = spiel.figuren || {
     alex: { name: "Alex", haut: "#f2c9a4", haar: "#6b4327", frisur: "kurz", jacke: "#ffe45c" },
     mika: { name: "Mika", haut: "#8d5b3e", haar: "#2a1d22", frisur: "locken", jacke: "#86efc5" },
     robin: { name: "Robin", haut: "#f7d9bf", haar: "#e0a83e", frisur: "bob", jacke: "#ff9ccf" },
@@ -38,8 +39,10 @@ function starteQuizshow(ziel, version) {
   ];
   // Farbe je Level, in CSS als --stufe benutzt
   const FARBEN = ["#86efc5", "#86efc5", "#add6ff", "#add6ff", "#ffe45c", "#ffe45c", "#ffc085", "#ffc085", "#ffb3d9", "#ffb3d9"];
-  const THEMA_LANG = { marketing: "Marketing und Vertrieb", personal: "Personalwirtschaft" };
-  const REGELN = "An jedem Tisch wartet eine Prüferfrage. Höhere Level bringen mehr Punkte, aber weniger Zeit. Bei einem Fehler wirst du verwarnt und fängst wieder bei Level 1 an. Beim dritten Fehler bist du raus.";
+  const THEMA_LANG = spiel.themaLang || { marketing: "Marketing und Vertrieb", personal: "Personalwirtschaft" };
+  const REGELN = spiel.regeln || "An jedem Tisch wartet eine Prüferfrage. Höhere Level bringen mehr Punkte, aber weniger Zeit. Bei einem Fehler wirst du verwarnt und fängst wieder bei Level 1 an. Beim dritten Fehler bist du raus.";
+  const DATEI = spiel.fragen || "/quizshow-fragen.json";
+  const SPEICHER = spiel.speicher || "quizshow"; // jedes Spiel merkt sich eigene Rekorde und Einstellungen
 
   const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const zahl = (n) => Math.round(n).toLocaleString("de-DE");
@@ -50,10 +53,12 @@ function starteQuizshow(ziel, version) {
   const hole = (name) => { try { return JSON.parse(localStorage.getItem(name)); } catch { return null; } };
 
   /* ---------- Aufbau ---------- */
-  const stil = el("link");
-  stil.rel = "stylesheet";
-  stil.href = "/quizshow.css?v=" + version;
-  document.head.append(stil);
+  const stil = document.querySelector("link.show-stil") || el("link", "show-stil");
+  if (!stil.href) {
+    stil.rel = "stylesheet";
+    stil.href = "/quizshow.css?v=" + version;
+    document.head.append(stil);
+  }
 
   const knopf = (klasse, text, tun) => {
     const b = el("button", klasse, text);
@@ -63,7 +68,7 @@ function starteQuizshow(ziel, version) {
   };
 
   const box = el("section", "show");
-  box.setAttribute("aria-label", "Quizshow");
+  box.setAttribute("aria-label", spiel.name || "Quizshow");
 
   const leiste = el("div", "show-leiste");
   const stand = el("div", "show-stand");
@@ -80,8 +85,9 @@ function starteQuizshow(ziel, version) {
   const canvas = el("canvas");
   canvas.setAttribute("aria-hidden", "true");
   const start = knopf("show-start", "", () => neuesSpiel());
+  const warnung = el("span", "show-warnung"); // oben auf der Bühne, z. B. Spoiler
   const startMeldung = el("strong");
-  start.append(startMeldung, el("span", "show-los", "Quizshow starten"));
+  start.append(warnung, startMeldung, el("span", "show-los", (spiel.name || "Quizshow") + " starten"));
   buehne.append(canvas, start);
 
   const tafel = el("div", "show-tafel");
@@ -115,8 +121,8 @@ function starteQuizshow(ziel, version) {
   ziel.append(box);
 
   /* ---------- Einstellungen ---------- */
-  const wahl = { thema: "beide", zeit: "30", bonus: "0.01", figur: "alex" };
-  const alt = hole("quizshow-wahl") || {};
+  const wahl = { thema: "beide", zeit: "30", bonus: "0.01", figur: Object.keys(FIGUREN)[0] };
+  const alt = hole(SPEICHER + "-wahl") || {};
   if (THEMEN.some(([w]) => w === alt.thema)) wahl.thema = alt.thema;
   if (ZEITEN.some(([w]) => w === alt.zeit)) wahl.zeit = alt.zeit;
   if (BONUS.some(([w]) => w === alt.bonus)) wahl.bonus = alt.bonus;
@@ -131,7 +137,7 @@ function starteQuizshow(ziel, version) {
       const b = knopf("show-wahl", "", () => {
         wahl[schluessel] = wert;
         [...reihe.children].forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-        merke("quizshow-wahl", wahl);
+        merke(SPEICHER + "-wahl", wahl);
         zeigeLeiste();
         male();
       });
@@ -146,19 +152,19 @@ function starteQuizshow(ziel, version) {
 
   /* ---------- Fragen ---------- */
   let fragen = [];
-  let gesehen = hole("quizshow-gesehen") || {}; // wie oft eine Frage schon richtig beantwortet wurde
+  let gesehen = hole(SPEICHER + "-gesehen") || {}; // wie oft eine Frage schon richtig beantwortet wurde
   const kennung = (f) => [...f.frage].reduce((h, z) => (h * 31 + z.codePointAt(0)) >>> 0, 7).toString(36);
   const mal = (f) => gesehen[kennung(f)] || 0;
   const passt = (f) => wahl.thema === "beide" || f.thema === wahl.thema;
 
-  const geladen = fetch("/quizshow-fragen.json", { cache: "no-cache" })
+  const geladen = fetch(DATEI, { cache: "no-cache" })
     .then((a) => a.json())
     .then((d) => {
       fragen = d.fragen;
-      hinweis.textContent = `${fragen.length} Fragen, Rechtsstand ${d.stand}.`;
+      hinweis.textContent = `${fragen.length} Fragen, ${spiel.stand || "Rechtsstand"} ${d.stand}.${spiel.zusatz ? " " + spiel.zusatz : ""}`;
     });
 
-  // Neue Fragen zuerst. Falsch beantwortete kommen dadurch bald wieder. Marketing und Personal wechseln sich ab.
+  // Neue Fragen zuerst. Falsch beantwortete kommen dadurch bald wieder. Die beiden Themen wechseln sich ab.
   function zieheFrage(level) {
     const amTisch = fragen.filter((f) => f.level === level);
     let topf = amTisch.filter((f) => passt(f) && !gestellt.has(f));
@@ -195,7 +201,7 @@ function starteQuizshow(ziel, version) {
   const levelVon = (t) => (t % LEVEL) + 1;
   const runde = () => Math.floor(tisch / LEVEL);
   const spaeter = (ms, tun) => aufgaben.push({ zeit: uhr + ms, tun });
-  const rekordName = () => `quizshow-rekord-${wahl.thema}-${wahl.zeit}-${wahl.bonus}`;
+  const rekordName = () => `${SPEICHER}-rekord-${wahl.thema}-${wahl.zeit}-${wahl.bonus}`;
 
   function setzeZurueck() {
     tisch = 0;
@@ -218,7 +224,7 @@ function starteQuizshow(ziel, version) {
     try {
       await geladen;
     } catch (fehlerMeldung) {
-      console.error("quizshow-fragen.json:", fehlerMeldung); // zeigt bei Tippfehlern die Stelle in der Datei
+      console.error(DATEI + ":", fehlerMeldung); // zeigt bei Tippfehlern die Stelle in der Datei
       startMeldung.textContent = "Die Fragen konnten nicht geladen werden. Lade die Seite neu.";
       return;
     }
@@ -356,7 +362,7 @@ function starteQuizshow(ziel, version) {
     richtige++;
     besteSerie = Math.max(besteSerie, serie);
     gesehen[kennung(frage)] = mal(frage) + 1;
-    merke("quizshow-gesehen", gesehen);
+    merke(SPEICHER + "-gesehen", gesehen);
     const grund = levelVon(tisch) * PUNKTE;
     const plus = Math.round(grund * serie * Number(wahl.bonus) / 100);
     punkte += grund + plus;
@@ -441,7 +447,7 @@ function starteQuizshow(ziel, version) {
         li.append(el("p", "", fest(f.frage)), antwort, el("p", "leise", fest(f.warum)));
         liste.append(li);
       });
-      ergebnis.append(el("h3", "", "Das kannst du nochmal üben"), liste);
+      ergebnis.append(el("h3", "", spiel.fehlerTitel || "Das kannst du nochmal üben"), liste);
     }
     zeigeBereich("ergebnis");
     ergebnis.scrollTop = 0;
@@ -454,6 +460,7 @@ function starteQuizshow(ziel, version) {
     if (zustand === "bereit") {
       punkteText.textContent = "Rekord: " + zahl(hole(rekordName()) || 0);
       serieText.textContent = "";
+      warnung.textContent = spiel.warnung?.[wahl.thema] || "";
     } else {
       punkteText.textContent = zahl(punkte) + " Punkte";
       serieText.textContent = serie ? `Serie ${serie}, +${prozent(serie * Number(wahl.bonus))}` : "Noch keine Serie";
@@ -618,6 +625,10 @@ function starteQuizshow(ziel, version) {
     }
   }
 
+  // Figuren mit eigenem Kopf (kopf) oder Körper (koerper) zeichnen sich damit selbst, siehe gta-quiz.js.
+  const PINSEL = { oval, strich, kasten, form, dunkler, linie: (pfad, farbe, dicke) => { s.strokeStyle = farbe; s.lineWidth = dicke; s.stroke(pfad); } };
+  const maleGesicht = (p, blick, mund, stimmung, zu) => (p.kopf ? p.kopf(PINSEL, stimmung, zu) : maleKopf(p, blick, mund, stimmung, zu));
+
   /* ---------- Zeichnen: Bühne ---------- */
   const HOCH = 300;      // Höhe der Szene in Bühneneinheiten
   const BODEN = 240;
@@ -729,11 +740,12 @@ function starteQuizshow(ziel, version) {
       const kx = Math.sin(w) * 21, ky = -42 + Math.cos(w) * 21;
       const fx = kx + Math.sin(w - knie) * 20, fy = ky + Math.cos(w - knie) * 20;
       const seite = versatz ? -5.5 : 5.5;
-      strich(farbe, 11, seite * (1 - tempo), -42, kx + seite * (1 - tempo), ky, fx + seite * (1 - tempo), fy - 2);
-      oval(fx + 3.5 + seite * (1 - tempo), fy - 1.5, 8.5, 4.5, "#ffffff");
+      strich(farbe, p.beinDicke || 11, seite * (1 - tempo), -42, kx + seite * (1 - tempo), ky, fx + seite * (1 - tempo), fy - 2);
+      oval(fx + 3.5 + seite * (1 - tempo), fy - 1.5, 8.5, 4.5, p.schuhe || "#ffffff");
     };
     const arm = (versatz, farbe) => {
       const hoch = laune === "froh" && huepft > 0 && !tempo;
+      if (p.fluegel && !hoch) return versatz ? undefined : p.fluegel(PINSEL, Math.sin(phase * 2) * tempo);
       const w = Math.sin(phase + versatz) * 0.75 * tempo;
       const seite = versatz ? 14 : -14;
       const sx = seite * (1 - tempo * 0.7), sy = -80;
@@ -747,13 +759,13 @@ function starteQuizshow(ziel, version) {
     maleHaarHinten(p);
     s.restore();
     arm(Math.PI, dunkler(p.jacke, 0.2));
-    bein(Math.PI, "#4a54c4");
-    bein(0, "#6a74e8");
-    kasten(-17, -90, 34, 53, 13, p.jacke);
+    bein(Math.PI, p.beine?.[0] || "#4a54c4");
+    bein(0, p.beine?.[1] || "#6a74e8");
+    if (p.koerper) p.koerper(PINSEL); else kasten(-17, -90, 34, 53, 13, p.jacke);
     arm(0, dunkler(p.jacke, 0.08));
     s.translate(1, -109);
     if (laune === "streng" && !tempo) { s.translate(-2, 3); s.rotate(0.14); }
-    maleKopf(p, 1, 0, laune === "streng" ? "traurig" : laune, blinzelt(20));
+    maleGesicht(p, 1, 0, laune === "streng" ? "traurig" : laune, blinzelt(20));
     s.restore();
   }
 
@@ -868,11 +880,12 @@ function starteQuizshow(ziel, version) {
     c.width = c.height = 144;
     s = c.getContext("2d");
     s.lineCap = s.lineJoin = "round";
-    s.setTransform(2.1, 0, 0, 2.1, 72, 76);
     const p = FIGUREN[wert];
+    const [g, x, y] = p.bild || [2.1, 72, 76]; // Vergrößerung und Mitte des Kopfs
+    s.setTransform(g, 0, 0, g, x, y);
     maleHaarHinten(p);
-    form(PFAD.koerper, p.jacke);
-    maleKopf(p, 0, 0, "froh", false);
+    if (!p.kopf) form(PFAD.koerper, p.jacke);
+    maleGesicht(p, 0, 0, "froh", false);
     s = stift;
     const bild = el("img");
     bild.alt = "";

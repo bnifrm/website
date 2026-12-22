@@ -1,8 +1,8 @@
 /* Gemeinsamer Code für alle Seiten: Wartungsmodus, Kopf- und Fußzeile.
    Name und Menü hier ändern, dann gilt es überall. */
-// Nach Änderungen an seite.js, style.css, snake.js oder quizshow.js hochzählen, auch das ?v=... in den
+// Nach Änderungen an seite.js, style.css, snake.js, quizshow.js oder gta-quiz.js hochzählen, auch das ?v=... in den
 // HTML-Dateien. Sonst zeigen Geräte bis zu 10 Minuten lang noch die alte Version.
-const VERSION = "12";
+const VERSION = "13";
 
 const SEITE = {
   name: "bueni.info",
@@ -99,9 +99,22 @@ function zeigeWartung(w) {
 /* ---------- Spiele auf der Wartungsseite ---------- */
 // Das erste Spiel ist beim ersten Besuch ausgewählt. Reihenfolge tauschen: Zeilen tauschen.
 const SPIELE = [
-  { name: "Snake", datei: "/snake.js", starte: (ziel) => starteSnake(ziel, VERSION) },
-  { name: "Quizshow", datei: "/quizshow.js", starte: (ziel) => starteQuizshow(ziel, VERSION) }
+  { name: "Snake", dateien: ["/snake.js"], starte: (ziel) => starteSnake(ziel, VERSION) },
+  { name: "Quizshow", dateien: ["/quizshow.js"], starte: (ziel) => starteQuizshow(ziel, VERSION) },
+  { name: "GTA-6-Quiz", dateien: ["/quizshow.js", "/gta-quiz.js"], starte: (ziel) => starteQuizshow(ziel, VERSION, GTA_QUIZ) }
 ];
+
+// Lädt ein Skript nur einmal, auch wenn zwei Spiele es brauchen.
+const skripte = {};
+function ladeSkript(datei) {
+  return skripte[datei] ||= new Promise((fertig, fehler) => {
+    const s = el("script");
+    s.src = datei + "?v=" + VERSION;
+    s.onload = fertig;
+    s.onerror = fehler;
+    document.head.append(s);
+  });
+}
 
 function baueSpielwahl(karte) {
   const wahl = el("div", "spielwahl");
@@ -118,11 +131,10 @@ function baueSpielwahl(karte) {
     try { localStorage.setItem("spiel", SPIELE[nr].name); } catch { /* wird nicht gemerkt */ }
     if (felder[nr].geladen) return;
     felder[nr].geladen = true;
-    const skript = el("script");
-    skript.src = SPIELE[nr].datei + "?v=" + VERSION;
-    skript.onload = () => SPIELE[nr].starte(felder[nr]);
-    skript.onerror = () => felder[nr].append(el("p", "spiel-fehlt", "Das Spiel konnte nicht geladen werden. Lade die Seite neu."));
-    document.head.append(skript);
+    Promise.all(SPIELE[nr].dateien.map(ladeSkript)).then(
+      () => SPIELE[nr].starte(felder[nr]),
+      () => felder[nr].append(el("p", "spiel-fehlt", "Das Spiel konnte nicht geladen werden. Lade die Seite neu."))
+    );
   }
 
   SPIELE.forEach((spiel, i) => {

@@ -224,16 +224,18 @@ a.zeile:active, button.zeile:active { transform: scale(0.99); }
 .vorschau-hinweis { background: var(--gelb); color: var(--nacht); text-align: center; padding: 0.6rem 1rem; font-size: 0.9375rem; border-radius: 0 0 16px 16px; }
 
 /* Auswahl zwischen den Spielen */
-.spielwahl { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-top: 1.25rem; padding: 4px; border-radius: 999px; background: var(--flaeche); }
-.spielwahl button { min-height: 46px; padding: 0 1.25rem; font-family: var(--titel); font-weight: 700; color: var(--leise); background: none; border: 0; border-radius: 999px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.spielwahl { display: grid; grid-auto-flow: column; grid-auto-columns: auto; gap: 4px; margin-top: 1.25rem; padding: 4px; border-radius: 999px; background: var(--flaeche); }
+.spielwahl button { min-height: 46px; padding: 0 0.4rem; font-family: var(--titel); font-weight: 700; color: var(--leise); background: none; border: 0; border-radius: 999px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .spielwahl button:hover { color: var(--tinte); }
 .spielwahl button[aria-pressed="true"] { color: var(--grund); background: var(--tinte); }
 .wartung .spiel-fehlt { margin-top: 1.25rem; }
-@media (min-width: 640px) { .spielwahl { width: 340px; } }
+@media (min-width: 640px) { .spielwahl { width: 420px; } }
 @media (orientation: landscape) and (max-height: 500px) {
   .wartung:has(.spielwahl) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.5rem; }
   .wartung > .spiel { grid-column: 1 / -1; }
-  .wartung > .spielwahl { grid-area: 1 / 2 / span 2; align-self: center; width: 230px; margin: 0; }
+  .wartung > .spielwahl { grid-area: 1 / 2 / span 2; align-self: center; width: auto; margin: 0; }
+  .wartung > .spielwahl button { padding: 0 0.7rem; font-size: 0.9375rem; }
+  .wartung:has(.spielwahl) > p { font-size: 0.9375rem; }
 }
 
 /* Snake auf der Wartungsseite */
