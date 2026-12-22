@@ -1,9 +1,12 @@
-/* Kleine, leise Töne für Quizshow und Snake. Alles wird im Browser erzeugt, es gibt keine Tondateien.
-   Lautstärke insgesamt: LAUT (0 bis 1). Ein Klang ändern: Einträge in KLAENGE.
+/* Töne für Quizshow und Snake, dazu die Hintergrundmusik der Quizshow.
+   Alles wird im Browser erzeugt, es gibt keine Tondateien. Die Melodie ist selbst geschrieben.
+   Lautstärke: LAUT für alles, MUSIK nur für die Hintergrundmusik (0 = keine Musik).
+   Einen Klang ändern: Einträge in KLAENGE. Melodie ändern: AKKORDE und MELODIE.
    Der Lautsprecher-Knopf schaltet den Ton für alle Spiele aus, das bleibt gespeichert. */
 const Ton = (() => {
-  const LAUT = 0.7;
-  let kontext, ausgang, rausch;
+  const LAUT = 1;
+  const MUSIK = 0.9;
+  let kontext, ausgang, senke, musikWeg, rausch;
   let an = true;
   try { an = localStorage.getItem("ton") !== "aus"; } catch { /* dann mit Ton */ }
   const alleKnoepfe = [];
@@ -18,6 +21,10 @@ const Ton = (() => {
       ausgang = kontext.createGain();
       ausgang.gain.value = LAUT;
       ausgang.connect(kontext.destination);
+      senke = ausgang;
+      musikWeg = kontext.createGain();
+      musikWeg.gain.value = modus ? MUSIK : 0; // Ton erst mitten in der Runde eingeschaltet
+      musikWeg.connect(ausgang);
       rausch = kontext.createBuffer(1, kontext.sampleRate, kontext.sampleRate);
       const daten = rausch.getChannelData(0);
       for (let i = 0; i < daten.length; i++) daten[i] = Math.random() * 2 - 1;
@@ -32,17 +39,17 @@ const Ton = (() => {
     g.gain.setValueAtTime(0.0001, wann);
     g.gain.exponentialRampToValueAtTime(laut, wann + anstieg);
     g.gain.exponentialRampToValueAtTime(0.0001, wann + dauer);
-    g.connect(ausgang);
+    g.connect(senke);
     return g;
   }
   // hz: Tonhöhe, ab: Sekunden Verzögerung, bis: Tonhöhe am Ende
-  function note(hz, ab, dauer, laut, art = "sine", bis) {
+  function note(hz, ab, dauer, laut, art = "sine", bis, anstieg = 0.008) {
     const wann = kontext.currentTime + ab;
     const o = kontext.createOscillator();
     o.type = art;
     o.frequency.setValueAtTime(hz, wann);
     if (bis) o.frequency.exponentialRampToValueAtTime(bis, wann + dauer);
-    o.connect(huelle(wann, dauer, laut, 0.008));
+    o.connect(huelle(wann, dauer, laut, anstieg));
     o.start(wann);
     o.stop(wann + dauer + 0.02);
   }
@@ -72,15 +79,33 @@ const Ton = (() => {
 
   const KLAENGE = {
     /* Quizshow */
-    start() { [392, 523, 659, 784].forEach((hz, i) => glocke(hz, i * 0.09, 0.32, 0.1)); },
+    klick() { note(620, 0, 0.05, 0.05, "sine", 520); },
+    nein() { note(300, 0, 0.09, 0.07, "triangle"); note(260, 0.1, 0.14, 0.07, "triangle"); },
+    start() { [392, 523, 659, 784].forEach((hz, i) => glocke(hz, i * 0.09, 0.32, 0.1)); applaus(0.2, 1.3, 0.07); },
     schritt() { geraeusch(0, 0.05, 0.16, 340, 1.2); },
     frage() { note(440, 0, 0.12, 0.07, "sine", 660); },
+    // Antworten A, B, C klappen auf, die Zeit läuft
+    antworten() { [523, 587, 698].forEach((hz, i) => note(hz, i * 0.06, 0.09, 0.06)); },
     richtig(serie = 1) {
       const n = TONLEITER[Math.min(serie, TONLEITER.length) - 1];
       glocke(hoeher(523, n), 0, 0.22, 0.12);
       glocke(hoeher(784, n), 0.09, 0.42, 0.12);
+      [1568, 2093, 2637].forEach((hz, i) => note(hz, 0.24 + i * 0.05, 0.09, 0.025)); // die Punkte steigen auf
+      if (serie >= 3) applaus(0.15, serie >= 6 ? 1.3 : 0.9, Math.min(0.09, 0.035 + serie * 0.007));
     },
     falsch() { note(247, 0, 0.2, 0.09, "triangle"); note(196, 0.16, 0.36, 0.09, "triangle", 185); },
+    zeitaus() { [0, 0.2].forEach((ab) => { note(208, ab, 0.16, 0.07, "square"); note(196, ab, 0.16, 0.07, "triangle"); }); },
+    // Der Prüfer zieht die Karte: kurzer Pfiff, dazu ein enttäuschtes „Oh“ aus dem Publikum
+    karte(rot) {
+      const pfiff = (ab, dauer) => { for (let t = 0; t < dauer; t += 0.035) note(2050 + (Math.round(t / 0.035) % 2) * 130, ab + t, 0.045, 0.03); };
+      pfiff(0, 0.14);
+      if (rot) pfiff(0.22, 0.32);
+      [294, 330, 370, 415, 440].forEach((hz, i) => note(hz * 1.06, 0.12 + i * 0.012, 0.75, 0.018, "triangle", hz * 0.8, 0.14));
+    },
+    zurueck() { note(600, 0, 0.5, 0.05, "sine", 190); },
+    wirbel(dauer = 1.1) { for (let t = 0; t < dauer; t += 0.042) geraeusch(t, 0.05, 0.05 + 0.13 * (t / dauer), 260, 0.9); },
+    pause() { note(523, 0, 0.1, 0.07); note(392, 0.09, 0.16, 0.07); },
+    weiter() { note(392, 0, 0.1, 0.07); note(523, 0.09, 0.16, 0.07); },
     raus() { [294, 262, 220, 165].forEach((hz, i) => note(hz, i * 0.17, i === 3 ? 0.6 : 0.24, 0.09, "triangle")); },
     uhr() { note(1050, 0, 0.045, 0.05); },
     jubel() {
@@ -99,9 +124,87 @@ const Ton = (() => {
     try { KLAENGE[name](wert); } catch { /* ohne Ton geht das Spiel weiter */ }
   }
 
+  /* ---------- Hintergrundmusik der Quizshow ---------- */
+  // Vier Takte in a-Moll, die am Ende offen bleiben: das hält die Spannung. Zahlen sind Halbtöne über dem Grundton.
+  const AKKORDE = [
+    { bass: 0, toene: [0, 3, 7, 12] },    // a-Moll
+    { bass: -4, toene: [0, 3, 8, 12] },   // F-Dur
+    { bass: -7, toene: [0, 5, 8, 12] },   // d-Moll
+    { bass: -5, toene: [-1, 2, 7, 11] }   // E-Dur
+  ];
+  // Takt 5 bis 8: [Schritt im Takt, Halbton]
+  const MELODIE = [[[0, 7], [6, 8], [8, 7]], [[0, 3], [6, 5], [8, 0]], [[0, 5], [6, 7], [8, 8]], [[0, 7], [8, 11]]];
+  const LAUFMUSTER = [0, 1, 2, 1, 3, 1, 2, 1];
+  const SCHRITT = 60 / 104 / 4; // Sechzehntel bei 104 Schlägen pro Minute
+  let modus = null;             // null, "lauf" (zum nächsten Tisch), "denk" (Zeit läuft), "knapp" (letzte Sekunden)
+  let stufe = 1;                // Level 1 bis 10: Die Musik wird höher und dichter
+  let schrittNr = 0, naechster = 0, musikUhr = null;
+
+  function spieleSchritt(nr, ab) {
+    const takt = Math.floor(nr / 16) % 8;
+    const i = nr % 16;
+    const { bass, toene } = AKKORDE[takt % 4];
+    const hoch = Math.floor((stufe - 1) / 2); // alle zwei Level einen Halbton höher
+    const ton = (n) => hoeher(440, n + hoch);
+    const puls = (laut) => { note(ton(bass - 24), ab, 0.24, laut, "triangle"); note(ton(bass - 12), ab, 0.16, laut * 0.55, "triangle"); };
+    if (modus === "lauf") {
+      if (i % 4 === 0) puls(0.09);
+      if (i % 8 === 4) geraeusch(ab, 0.06, 0.09, 2100, 2.5); // Fingerschnippen
+      if (i % 4 === 2) note(ton(toene[(i >> 2) % 4]), ab, 0.1, 0.03);
+      return;
+    }
+    const knapp = modus === "knapp";
+    // Herzschlag: bumm-bumm, am Ende doppelt so oft
+    if (i % 8 === 0 || i % 8 === 2 || (knapp && i % 2 === 0)) puls(i % 8 === 0 ? 0.12 : 0.08);
+    // gezupftes Laufmuster
+    if (i % 2 === 0 || knapp || stufe >= 8) note(ton(toene[LAUFMUSTER[(i >> 1) % 8]] + (i % 2 ? 12 : 0)), ab, 0.12, i % 2 ? 0.018 : 0.036, "triangle");
+    // liegende Streicher
+    if (i === 0) toene.slice(0, 3).forEach((n) => note(ton(n - 12), ab, SCHRITT * 17, 0.022, "sawtooth", undefined, SCHRITT * 7));
+    if (stufe >= 4 && i % 4 === 2) geraeusch(ab, 0.03, 0.05, 6500, 1);
+    const m = takt >= 4 && MELODIE[takt - 4].find(([wann]) => wann === i);
+    if (m) glocke(ton(m[1]), ab, 0.7, 0.045);
+  }
+
+  function spieleVoraus() {
+    if (!modus || !an || !kontext || kontext.state !== "running") return;
+    const jetzt = kontext.currentTime;
+    if (naechster < jetzt) naechster = jetzt + 0.03; // nach einer Unterbrechung
+    senke = musikWeg;
+    try {
+      while (naechster < jetzt + 0.22) {
+        spieleSchritt(schrittNr++, naechster - jetzt);
+        naechster += SCHRITT;
+      }
+    } finally { senke = ausgang; }
+  }
+
+  // Ton.musik("denk", 3) spielt weiter oder startet, Ton.musik(null) hört sofort auf.
+  function musik(neu, level) {
+    if (level) stufe = level;
+    if (neu === modus) return;
+    const start = !modus;
+    modus = neu;
+    if (start) schrittNr = 0;
+    blende(neu ? MUSIK : 0, neu ? 0.25 : 0.05);
+    clearInterval(musikUhr);
+    if (neu) { musikUhr = setInterval(spieleVoraus, 50); spieleVoraus(); }
+  }
+  function blende(wert, tempo) {
+    if (!kontext) return;
+    musikWeg.gain.cancelScheduledValues(kontext.currentTime);
+    musikWeg.gain.setTargetAtTime(wert, kontext.currentTime, tempo);
+  }
+  // Musik kurz zurücknehmen, damit ein Effekt gut zu hören ist
+  function leiser(sekunden) {
+    if (!modus || !kontext) return;
+    blende(MUSIK * 0.3, 0.03);
+    musikWeg.gain.setTargetAtTime(MUSIK, kontext.currentTime + sekunden, 0.25);
+  }
+
   const BILD = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>';
   function zeigeKnopf(b) {
-    b.innerHTML = BILD + (an ? '<path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.5a8 8 0 0 1 0 11"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>') + "</svg>";
+    b.innerHTML = BILD + (an ? '<path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.5a8 8 0 0 1 0 11"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>') + "</svg><span>" + (an ? "Ton an" : "Ton aus") + "</span>";
+    b.classList.toggle("stumm", !an);
     b.setAttribute("aria-label", an ? "Ton ausschalten" : "Ton einschalten");
   }
   function knopf() {
@@ -118,5 +221,5 @@ const Ton = (() => {
     zeigeKnopf(b);
     return b;
   }
-  return { spiele, knopf, wecke };
+  return { spiele, musik, leiser, knopf, wecke };
 })();

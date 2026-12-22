@@ -313,8 +313,17 @@ a.zeile:active, button.zeile:active { transform: scale(0.99); }
 .snake-leiste { display: flex; align-items: center; gap: 1.25rem; min-height: 44px; font-variant-numeric: tabular-nums; color: var(--leise); }
 .snake-punkte { color: var(--tinte); font-weight: 600; }
 /* Lautsprecher in der Leiste der Spiele, siehe ton.js */
-.ton-knopf { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: auto; padding: 0; color: var(--blau); background: none; border: 0; border-radius: 12px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.show-leiste .ton-knopf { margin: 0 -0.4rem 0 -0.4rem; }
+.ton-knopf { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; flex: none; min-width: 44px; min-height: 44px; margin-left: auto; padding: 0 1rem 0 0.75rem; font: inherit; font-size: 0.9375rem; font-weight: 600; white-space: nowrap; color: var(--tinte); background: var(--flaeche); border: 2px solid var(--linie); border-radius: 999px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.ton-knopf svg { flex: none; }
+.ton-knopf.stumm { color: var(--grund); background: var(--tinte); border-color: var(--tinte); }
+.show-leiste .ton-knopf, .show-halt .ton-knopf { margin: 0; }
+.show-halt .ton-knopf { min-height: 50px; }
+:is(.show, .snake):not(.spielt) > :is(.show-leiste, .snake-leiste) { margin-bottom: 0.5rem; }
+/* Beim Spielen ist auf dem Handy nur Platz für das Zeichen. */
+@media (max-width: 599px), (max-height: 500px) {
+  .spielt > :is(.show-leiste, .snake-leiste) .ton-knopf { padding: 0; }
+  .spielt > :is(.show-leiste, .snake-leiste) .ton-knopf span { display: none; }
+}
 .ton-knopf ~ .snake-pause { margin-left: 0; }
 .snake-pause { margin-left: auto; min-height: 44px; padding: 0 0.25rem; font: inherit; color: var(--blau); background: none; border: 0; cursor: pointer; }
 .snake-feld { position: relative; aspect-ratio: 1; background: #1a1d3e; border-radius: 24px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }

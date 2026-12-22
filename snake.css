@@ -91,3 +91,6 @@
 .mit-bild canvas[height="90"] { width: 60px; height: 60px; }
 .mit-bild canvas[height="72"] { width: 100%; max-width: 100px; height: auto; }
 .snake-wahl:focus-visible { outline: 3px solid var(--blau); outline-offset: 2px; }
+.snake-leiste span { white-space: nowrap; }
+@media (max-width: 374px) { .snake.spielt .snake-leiste { gap: 0.6rem; font-size: 1rem; } }
+@media (orientation: landscape) and (max-height: 900px) { .snake.spielt .snake-leiste .ton-knopf { margin: 0.4rem 0 0; } }

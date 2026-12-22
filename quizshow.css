@@ -237,3 +237,11 @@
 @media (prefers-reduced-motion: reduce) {
   .show-tafel, .liest .show-antwort { transform: none; }
 }
+
+/* Schmale Leiste (kleine iPhones und quer): Punkte bleiben in einer Zeile */
+@media (max-width: 374px), (orientation: landscape) and (max-height: 599px) {
+  .show.spielt .show-leiste { gap: 0.5rem; }
+  .show.spielt .show-stand { min-width: 0; }
+  .show.spielt .show-punkte { font-size: 1.0625rem; white-space: nowrap; }
+  .show.spielt .show-stand span { overflow: hidden; font-size: 0.8125rem; text-overflow: ellipsis; white-space: nowrap; }
+}
