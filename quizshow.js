@@ -128,6 +128,18 @@ function starteQuizshow(ziel, version, spiel = {}) {
   if (BONUS.some(([w]) => w === alt.bonus)) wahl.bonus = alt.bonus;
   if (FIGUREN[alt.figur]) wahl.figur = alt.figur;
 
+  // Der Name gilt für alle Quizspiele.
+  const name = el("input");
+  name.type = "text";
+  name.maxLength = 16;
+  name.placeholder = "Gast";
+  name.autocomplete = "off";
+  name.spellcheck = false;
+  name.enterKeyHint = "done";
+  name.value = hole("quiz-name") || "";
+  name.addEventListener("input", () => merke("quiz-name", name.value));
+  name.addEventListener("keydown", (e) => { if (e.key === "Enter") name.blur(); });
+
   function gruppe(titel, schluessel, werte, bild) {
     const g = el("div", "show-gruppe" + (bild ? " mit-figur" : ""));
     g.setAttribute("role", "group");
@@ -205,6 +217,56 @@ function starteQuizshow(ziel, version, spiel = {}) {
   const spaeter = (ms, tun) => aufgaben.push({ zeit: uhr + ms, tun });
   const rekordName = () => `${SPEICHER}-rekord-neu-${wahl.thema}-${wahl.zeit}-${wahl.bonus}`;
 
+  /* ---------- Scoreboard: liegt nur in diesem Browser ---------- */
+  const MERKEN = 100; // so viele Versuche bleiben gespeichert, die besten zuerst
+  const ZEIGEN = 10;  // so viele stehen ohne Antippen da
+  let bestenliste = hole(SPEICHER + "-scoreboard");
+  if (!Array.isArray(bestenliste)) bestenliste = [];
+
+  function trageEin() {
+    const eintrag = { name: name.value.trim() || "Gast", punkte, level: bestesLevel, bonus: wahl.bonus };
+    bestenliste.push(eintrag);
+    bestenliste.sort((a, b) => b.punkte - a.punkte);
+    bestenliste = bestenliste.slice(0, MERKEN);
+    merke(SPEICHER + "-scoreboard", bestenliste);
+    return eintrag;
+  }
+
+  // neu: der gerade beendete Versuch, er wird hervorgehoben und steht immer da
+  function baueScoreboard(neu, alle) {
+    const feld = el("section", "show-board");
+    feld.append(el("h2", "", "Scoreboard"));
+    if (!bestenliste.length) {
+      feld.append(el("p", "", "Noch kein Versuch. Spiel eine Runde, dann steht dein Name hier."));
+      return feld;
+    }
+    const liste = el("ol");
+    bestenliste.forEach((e, i) => {
+      if (!alle && i >= ZEIGEN && e !== neu) return;
+      const rang = bestenliste.findIndex((x) => x.punkte === e.punkte) + 1; // gleiche Punkte, gleicher Rang
+      const li = el("li", e === neu ? "neu" : "");
+      const wer = el("span", "show-wer");
+      wer.append(el("strong", "", e.name), el("small", "", `Bis Level ${e.level}, ${e.bonus} % Bonus`));
+      li.append(el("span", "show-rang", rang + "."), wer, el("span", "show-summe", zahl(e.punkte)));
+      liste.append(li);
+    });
+    feld.append(liste);
+    const tausche = (an) => feld.replaceWith(baueScoreboard(neu, an));
+    const knoepfe = el("div", "show-boardknoepfe");
+    if (bestenliste.length > ZEIGEN) knoepfe.append(knopf("show-klein", alle ? "Weniger anzeigen" : `Alle ${bestenliste.length} anzeigen`, () => tausche(!alle)));
+    if (zustand === "bereit") {
+      const leeren = knopf("show-klein", "Scoreboard leeren", () => {
+        if (!leeren.sicher) { leeren.sicher = true; leeren.textContent = "Wirklich alles löschen?"; return; }
+        bestenliste = [];
+        merke(SPEICHER + "-scoreboard", bestenliste);
+        tausche(false);
+      });
+      knoepfe.append(leeren);
+    }
+    feld.append(knoepfe);
+    return feld;
+  }
+
   function setzeZurueck() {
     tisch = 0;
     punkte = fehler = serie = besteSerie = richtige = 0;
@@ -230,6 +292,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
       startMeldung.textContent = "Die Fragen konnten nicht geladen werden. Lade die Seite neu.";
       return;
     }
+    name.blur(); // schließt die Bildschirmtastatur
     setzeZurueck();
     zustand = "weg";
     zeigeBereich("tafel");
@@ -255,6 +318,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
   function zuEinstellungen() {
     zustand = "bereit";
     laeuft = false;
+    optionen.querySelector(".show-board").replaceWith(baueScoreboard());
     setzeZurueck();
     vollbild(false);
     zeigeLeiste();
@@ -439,6 +503,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
     wieder.append(knopf("show-haupt", "Nochmal spielen", () => neuesSpiel()), knopf("show-neben", "Einstellungen", zuEinstellungen));
     ergebnis.replaceChildren(titel, el("p", "show-endstand", zahl(punkte)),
       el("p", rekord ? "show-rekord neu" : "show-rekord", rekord ? "Neuer Rekord!" : `Punkte. Dein Rekord: ${zahl(Math.max(alterRekord, punkte))}`), werte, wieder);
+    ergebnis.append(baueScoreboard(punkte ? trageEin() : null));
     if (falsche.length) {
       const liste = el("ol", "show-fehler");
       falsche.forEach((f) => {
@@ -863,6 +928,7 @@ function starteQuizshow(ziel, version, spiel = {}) {
   function passeGroesseAn() {
     const b = buehne.clientWidth, h = buehne.clientHeight;
     if (!b || !h) return;
+    if (zustand === "bereit" && document.activeElement !== name) name.value = hole("quiz-name") || name.value; // im anderen Quiz geändert?
     const dichte = Math.min(window.devicePixelRatio || 1, 2);
     if (canvas.width !== Math.round(b * dichte)) canvas.width = Math.round(b * dichte);
     if (canvas.height !== Math.round(h * dichte)) canvas.height = Math.round(h * dichte);
@@ -914,13 +980,15 @@ function starteQuizshow(ziel, version, spiel = {}) {
   document.fonts?.load('800 46px "Funnel Display"').then(() => male(), () => {});
 
   /* ---------- Start ---------- */
-  optionen.append(el("p", "show-regeln", REGELN));
+  const nameFeld = el("label", "show-name", "Dein Name fürs Scoreboard");
+  nameFeld.append(name);
+  optionen.append(nameFeld, el("p", "show-regeln", REGELN));
   gruppe("Thema", "thema", THEMEN);
   gruppe("Zeit bei Level 1", "zeit", ZEITEN);
   gruppe("Bonus pro richtiger Antwort in Folge", "bonus", BONUS);
   gruppe("Kandidat", "figur", Object.entries(FIGUREN).map(([w, f]) => [w, f.name]), figurBild);
   const hinweis = el("p", "show-hinweis");
-  optionen.append(hinweis);
+  optionen.append(baueScoreboard(), hinweis);
   geladen.catch(() => {});
   halt.hidden = true;
   setzeZurueck();
