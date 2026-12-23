@@ -208,13 +208,14 @@ function starteQuizshow(ziel, version) {
   }
   name.addEventListener("keydown", (e) => { if (e.key === "Enter") name.blur(); });
 
-  // Jedes Thema lässt sich an- und ausschalten. Ist keins oder sind alle an, gilt „Alle Themen“.
-  const themenZahl = el("p", "show-themenzahl");
+  // Zugeklappt steht nur da, was gewählt ist. Jedes Thema lässt sich an- und ausschalten. Ist keins oder sind alle an, gilt „Alle Themen“.
+  const themenZahl = el("span", "show-themenzahl");
   themenZahl.setAttribute("aria-live", "polite");
   function baueThemenwahl() {
-    const g = el("div", "show-gruppe");
-    g.setAttribute("role", "group");
-    g.setAttribute("aria-label", "Themen");
+    const g = el("details", "show-gruppe");
+    const kopfzeile = el("summary");
+    kopfzeile.append(el("strong", "", "Themen"), themenZahl);
+    kopfzeile.addEventListener("click", () => Ton.spiele("klick"));
     const liste = el("div", "show-themen");
     const alle = Object.keys(THEMEN);
     const zeige = () => {
@@ -236,13 +237,14 @@ function starteQuizshow(ziel, version) {
     };
     neu("Alle Themen");
     alle.forEach((t) => neu(THEMEN[t][0], t));
-    g.append(el("h2", "", "Themen"), themenZahl, liste);
+    g.append(kopfzeile, liste);
     optionen.append(g);
     zeige();
   }
   function zeigeThemenzahl() {
     const n = zahl(fragen.filter(passt).length), t = wahl.themen.length;
-    themenZahl.textContent = fragen.length ? `${n} Fragen aus ${!t ? `allen ${Object.keys(THEMEN).length} Themen` : t === 1 ? "1 Thema" : t + " Themen"}.` : "\u00a0";
+    const was = !t ? `Alle ${Object.keys(THEMEN).length} Themen` : t === 1 ? THEMEN[wahl.themen[0]][1] : t + " Themen";
+    themenZahl.textContent = was + (fragen.length ? `, ${n} Fragen` : "");
   }
 
   /* ---------- Fragen ---------- */

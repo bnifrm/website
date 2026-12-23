@@ -93,10 +93,14 @@
 @keyframes brennt-vorn { 0% { transform: scaleY(0.95) skewX(-6deg); } 40% { transform: scaleY(0.68) skewX(3deg); } 100% { transform: scaleY(1.04) skewX(7deg); } }
 .show-boardknoepfe { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
 .show-klein { min-height: 44px; padding: 0; font: inherit; font-size: 0.9375rem; color: var(--blau); background: none; border: 0; }
-.show-gruppe h2 { font-size: 1.0625rem; letter-spacing: -0.01em; margin-bottom: 0.5rem; }
+/* Themen, aufklappbar: der Pfeil sitzt rechts */
+.show-gruppe summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 0.75rem; min-height: 60px; padding: 0.55rem 1.25rem 0.6rem 1rem; line-height: 1.3; background: var(--flaeche); border-radius: 18px; }
+.show-gruppe summary::before { grid-area: 1 / 2 / 3; width: 0.65rem; height: 0.65rem; margin-top: -0.3rem; transform: rotate(45deg); }
+.show-gruppe[open] summary::before { margin-top: 0.3rem; transform: rotate(225deg); }
+.show-gruppe summary strong { font-family: var(--titel); font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.01em; }
+.show-themenzahl { font-size: 0.9375rem; font-weight: 400; color: var(--leise); }
 /* Themen zum An- und Ausschalten: das Kästchen links zeigt, dass mehrere gehen */
-.show-themen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0.35rem; }
-.wartung .show-themenzahl { margin-bottom: 0.65rem; font-size: 0.9375rem; }
+.show-themen { display: grid; margin-top: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0.35rem; }
 .show-wahl { display: flex; align-items: center; gap: 0.75rem; min-height: 46px; padding: 0.45rem 0.9rem; font: inherit; font-size: 0.9688rem; font-weight: 500; line-height: 1.25; text-align: left; color: var(--tinte); background: var(--flaeche); border: 2px solid transparent; border-radius: 16px; transition: transform 0.12s; }
 .show-wahl::before { content: ""; flex: none; width: 1.25rem; height: 1.25rem; border: 2px solid var(--leise); border-radius: 6px; }
 .show-wahl:first-child { grid-column: 1 / -1; }
