@@ -6,9 +6,10 @@
   <title>Lebenslauf – bueni.info</title>
   <meta name="robots" content="noindex" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/style.css?v=15" />
+  <link rel="stylesheet" href="/style.css?v=16" />
   <script src="/seite.js?v=9"></script>
   <script src="/tresor.js?v=9"></script>
+  <script src="/lebenslauf-pdf.js?v=1"></script>
 </head>
 <body>
   <main class="cv">
@@ -28,7 +29,8 @@
       merkeFreigabe(); // damit sind auch unfertige Abschnitte offen
       document.querySelector("main").innerHTML = text;
       const name = document.querySelector(".cv-kopf h1")?.textContent.trim();
-      if (name) document.title = "Lebenslauf " + name; // so heißt auch die PDF-Datei
+      if (name) document.title = "Lebenslauf " + name; // so heißt auch die Datei beim Drucken
+      verbindePdfKnopf(document.querySelector("main"));
       scrollTo(0, 0);
     }));
   </script>
