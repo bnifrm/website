@@ -131,6 +131,21 @@ select.falsch { border-color: var(--rot); opacity: 1; color: var(--tinte); }
 .sechs textarea { margin-top: auto; }
 main #inhalt > textarea { background: var(--flaeche); margin-top: 0.75rem; }
 
+/* Fachgespräch-Simulator */
+.aufnahme { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.7rem; margin-top: 1rem; color: var(--leise); }
+.aufnahme::before { content: ""; flex: none; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--linie); }
+.aufnahme.an { color: var(--tinte); font-weight: 600; }
+.aufnahme.an::before { background: #e5264f; animation: aufnahme 1.6s infinite; }
+@keyframes aufnahme { 50% { opacity: 0.35; } }
+.abspieler { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin: 0.25rem 0 0.9rem; }
+.abspieler audio { flex: 1 1 240px; max-width: 520px; height: 48px; }
+.nochoffen { display: inline-block; margin-left: 0.5rem; padding: 0 0.6rem; border-radius: 999px; background: var(--orange); color: var(--nacht); font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.luecke { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.8rem 1.25rem; }
+.luecke > div { flex: 1 1 16rem; }
+.luecke h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.35; max-width: 60ch; }
+.luecke .loesung p { color: var(--tinte); }
+.gross-details .sechs label { background: var(--feld); }
+
 .uhr { position: sticky; bottom: calc(0.75rem + env(safe-area-inset-bottom)); z-index: 3; display: flex; align-items: center; gap: 1rem; padding: 0.6rem 0.8rem 0.6rem 1.4rem; background: #3a45ff; color: #fff; border-radius: 999px; }
 .uhr-wert { font-family: var(--titel); font-size: 1.625rem; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .uhr .textknopf { margin-left: auto; padding: 0 0.6rem; color: #fff; }

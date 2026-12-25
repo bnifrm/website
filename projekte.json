@@ -56,6 +56,15 @@
     ],
     "eintraege": [
       {
+        "datum": "2026-12-25",
+        "titel": "v1.1 – Fachgespräch-Simulator",
+        "tag": "Release",
+        "notizen": "Die Probeprüfung läuft jetzt wie in echt: 20 Minuten Vorbereitung, dann 20 Minuten Gespräch.\nNeu: eigene Aufnahme zum Anhören, sie bleibt auf dem Gerät.\nNeu: Checkliste zu jedem Fall und die Liste „Meine Lücken“. Fälle mit Lücken kommen öfter dran.\n30 zusätzliche Nachfragen.",
+        "link": "https://bueni.info/lernen.html#faelle",
+        "linktext": "Simulator öffnen",
+        "dateien": []
+      },
+      {
         "datum": "2026-12-22",
         "titel": "v1.0 – Trainer ist online",
         "tag": "Release",
