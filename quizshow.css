@@ -1,0 +1,390 @@
+/* Quizshow für iPhone, iPad und Computer. Farben kommen aus style.css.
+   Vor dem Start: Bühne und Einstellungen. Beim Spielen: Vollbild.
+   --stufe ist die Farbe des aktuellen Levels, sie kommt aus quizshow.js. */
+.wartung:has(.show) { max-width: 940px; padding: 1.25rem 0 2rem; }
+.show { --stufe: var(--minze); display: grid; gap: 0 clamp(1.5rem, 4vw, 2.5rem); margin-top: 1.25rem; }
+.show button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none; cursor: pointer; }
+.show button:focus-visible { outline: none; }
+.show.tasten button:focus-visible { outline: 3px solid var(--blau); outline-offset: 2px; }
+.show-ansage { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Leiste mit Punkten, Serie und Verwarnungen */
+.show-leiste { display: flex; align-items: center; gap: 0.9rem; min-height: 44px; }
+.show-stand { margin-right: auto; display: grid; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.show-stand span { color: var(--leise); font-size: 0.9375rem; }
+.show-stand span:empty { display: none; }
+.show-karten { display: flex; gap: 5px; }
+.show-karten span { width: 17px; height: 25px; border: 2px solid var(--linie); border-radius: 4px; }
+.show-karten .gelb { background: #ffd43b; border-color: #ffd43b; transform: rotate(-6deg); }
+.show-karten .rot { background: #ff4d5e; border-color: #ff4d5e; transform: rotate(6deg); }
+.show-pause { min-height: 44px; padding: 0 0.25rem; color: var(--blau); background: none; border: 0; }
+
+/* Bühne */
+.show-buehne { position: relative; overflow: hidden; background: #1a1d3e; border-radius: 24px; }
+.show-buehne canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.show:not(.spielt) .show-buehne { position: sticky; top: 0.5rem; z-index: 2; aspect-ratio: 8 / 5; }
+.show-start { position: absolute; inset: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.6rem; padding: 0.8rem; font: inherit; color: #fff; background: none; border: 0; }
+.show-start strong { padding: 0.6rem 1rem; background: var(--nacht); border-radius: 14px; }
+.show-start strong:empty { display: none; }
+.show-los, .show-haupt { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 1.6rem; font: inherit; font-weight: 600; color: var(--nacht); background: var(--gelb); border: 0; border-radius: 999px; }
+.show-neben { min-height: 50px; padding: 0 1.4rem; font: inherit; font-weight: 600; color: var(--tinte); background: var(--flaeche); border: 2px solid var(--linie); border-radius: 999px; }
+.show-haupt, .show-neben { transition: transform 0.12s; }
+.show-haupt:active, .show-neben:active { transform: scale(0.97); }
+
+/* Einstellungen */
+.show-optionen { display: grid; gap: 1.1rem; margin-top: 1.25rem; }
+.wartung .show-regeln { color: var(--tinte); }
+.show-name { display: grid; gap: 0.5rem; font-family: var(--titel); font-weight: 700; font-size: 1.0625rem; }
+.show-name input { width: 100%; min-height: 50px; padding: 0 1.1rem; font: 500 1.0625rem "Funnel Sans", system-ui, sans-serif; color: var(--tinte); background: var(--flaeche); border: 2px solid var(--linie); border-radius: 16px; }
+.show-name input::placeholder { color: var(--leise); opacity: 1; }
+.show-name input:focus { outline: none; border-color: var(--blau); }
+.show-name input[aria-invalid="true"] { border-color: var(--rot); }
+.show-namefehlt { font: 600 0.9375rem/1.35 "Funnel Sans", system-ui, sans-serif; color: var(--rot); }
+.show-namefehlt:empty { display: none; }
+
+.show-name small { font-family: "Funnel Sans", system-ui, sans-serif; font-weight: 400; font-size: 0.875rem; color: var(--leise); }
+
+/* Scoreboard */
+.wartung .show-offline { margin-bottom: 0.5rem; font-size: 0.9375rem; }
+.wartung .show-board ol + .show-offline { margin-top: 0.5rem; }
+.show-board h2 { font-size: 1.0625rem; letter-spacing: -0.01em; margin-bottom: 0.5rem; }
+.show-ende .show-board { margin-bottom: 1.5rem; }
+.show-ende .show-board h2 { font-size: 1.25rem; }
+.show-board ol { display: grid; gap: 0.3rem; margin: 0; padding: 0; list-style: none; }
+.show-board li { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem 0.55rem 0.9rem; background: var(--platz, var(--flaeche)); border-radius: 16px; }
+.show-board li.neu { --platz: var(--gelb); color: var(--nacht); }
+/* Treppchen: Gold, Silber und Bronze mit einem Glanzstreifen. Im Dunkeln tiefe Töne mit heller Schrift, im Hellen helle mit dunkler.
+   --platz ist die Fläche, --zahl die Platznummer, --klein die kleine Schrift, --kante der Rand, --schein das Leuchten außen.
+   Der eigene Versuch bekommt hier einen Rahmen statt der gelben Fläche. */
+.show-board li.platz1 { --platz: linear-gradient(105deg, #fbe2a0 0%, #f3cd6c 46%, #fdf0c9 63%, #f2c963 79%, #e8b94c 100%); --zahl: #6b4700; --klein: #5c4a1c; --kante: rgba(176, 124, 12, 0.55); --schein: rgba(222, 168, 40, 0.3); }
+.show-board li.platz2 { --platz: linear-gradient(105deg, #e4e9f2 0%, #cad2e0 46%, #f7f9fd 63%, #c8d0df 79%, #b7c1d3 100%); --zahl: #3f4a63; --klein: #46506a; --kante: rgba(98, 112, 142, 0.5); --schein: rgba(120, 135, 165, 0.25); }
+.show-board li.platz3 { --platz: linear-gradient(105deg, #f3d0b2 0%, #e2b08a 46%, #f9e2d0 63%, #dfaa82 79%, #cf986d 100%); --zahl: #6e3813; --klein: #5e3b22; --kante: rgba(150, 86, 40, 0.5); --schein: rgba(180, 110, 60, 0.25); }
+@media (prefers-color-scheme: dark) {
+  .show-board li.platz1 { --platz: linear-gradient(105deg, #875f0d 0%, #7c580c 46%, #bd9333 63%, #80590c 79%, #6c4b08 100%); --zahl: #ffdc70; --klein: #f8e6b8; --kante: rgba(255, 208, 96, 0.8); --schein: rgba(255, 190, 50, 0.28); }
+  .show-board li.platz2 { --platz: linear-gradient(105deg, #5a657f 0%, #56617a 46%, #98a3bc 63%, #586379 79%, #4b556c 100%); --zahl: #f1f5ff; --klein: #dfe6f5; --kante: rgba(216, 225, 244, 0.7); --schein: rgba(190, 205, 235, 0.18); }
+  .show-board li.platz3 { --platz: linear-gradient(105deg, #824b26 0%, #754221 46%, #b37747 63%, #784525 79%, #663a1c 100%); --zahl: #ffcba3; --klein: #f7dcc8; --kante: rgba(240, 168, 116, 0.75); --schein: rgba(225, 135, 75, 0.2); }
+}
+.hoelle .show-board li.platz1 { --platz: linear-gradient(105deg, #875f0d 0%, #7c580c 46%, #bd9333 63%, #80590c 79%, #6c4b08 100%); --zahl: #ffdc70; --klein: #f8e6b8; --kante: rgba(255, 208, 96, 0.8); --schein: rgba(255, 190, 50, 0.28); }
+.hoelle .show-board li.platz2 { --platz: linear-gradient(105deg, #5a657f 0%, #56617a 46%, #98a3bc 63%, #586379 79%, #4b556c 100%); --zahl: #f1f5ff; --klein: #dfe6f5; --kante: rgba(216, 225, 244, 0.7); --schein: rgba(190, 205, 235, 0.18); }
+.hoelle .show-board li.platz3 { --platz: linear-gradient(105deg, #824b26 0%, #754221 46%, #b37747 63%, #784525 79%, #663a1c 100%); --zahl: #ffcba3; --klein: #f7dcc8; --kante: rgba(240, 168, 116, 0.75); --schein: rgba(225, 135, 75, 0.2); }
+.show-board li:is(.platz1, .platz2, .platz3) { color: var(--tinte); box-shadow: inset 0 0 0 1.5px var(--kante), 0 0 14px var(--schein); }
+.show-board li:is(.platz1, .platz2, .platz3) .show-rang { color: var(--zahl); }
+.show-board li:is(.platz1, .platz2, .platz3) small { color: var(--klein); }
+.show-board li.neu:is(.platz1, .platz2, .platz3) { outline: 3px solid var(--blau); outline-offset: -3px; }
+.show-krone { height: 24px; margin: 0.1rem 0 0.15rem; }
+.show-krone svg { display: block; transform: rotate(-7deg); }
+.show-rang, .show-summe { font-family: var(--titel); font-weight: 800; font-variant-numeric: tabular-nums; }
+.show-summe { font-size: 1.125rem; }
+.show-wer { display: grid; line-height: 1.25; }
+.show-wer strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.show-wer small { font-size: 0.875rem; color: var(--leise); }
+.show-board li.neu:not(.platz1, .platz2, .platz3) small { color: inherit; }
+/* Wer es bis in die Hölle geschafft hat, dessen Platz brennt leicht. Bewegt werden nur transform und opacity, das schont den Akku. */
+.show-board li.brennt { position: relative; overflow: hidden; padding-bottom: 1.15rem; background: linear-gradient(to top, rgba(255, 110, 40, 0.42), rgba(255, 140, 60, 0.1) 70%), var(--platz, var(--flaeche)); box-shadow: 0 0 14px rgba(255, 110, 40, 0.35); }
+.show-board li.brennt.neu:not(.platz1, .platz2, .platz3) { background: linear-gradient(to top, rgba(255, 110, 40, 0.5), rgba(255, 140, 60, 0) 70%), var(--platz); }
+.show-board li.brennt:is(.platz1, .platz2, .platz3) { box-shadow: inset 0 0 0 1.5px var(--kante), 0 0 14px rgba(255, 110, 40, 0.4); }
+.brennt > * { position: relative; z-index: 1; }
+.brennt::before, .brennt::after { content: ""; position: absolute; left: -12px; right: -12px; bottom: 0; transform-origin: 50% 100%; pointer-events: none; }
+.brennt::before { height: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='78' height='24' viewBox='0 0 78 24'%3E%3Cpath fill='%23ff5a2e' d='M-78.0 24C-79.3 16.2 -70.0 15.4 -66.0 6.7C-64.3 14.5 -58.2 17.1 -60.0 24ZM0.0 24C-1.3 16.2 8.0 15.4 12.0 6.7C13.7 14.5 19.8 17.1 18.0 24ZM78.0 24C76.7 16.2 86.0 15.4 90.0 6.7C91.7 14.5 97.8 17.1 96.0 24ZM-61.0 24C-62.6 13.2 -54.0 12.0 -53.0 0.0C-47.6 10.8 -36.8 14.4 -39.0 24ZM17.0 24C15.4 13.2 24.1 12.0 25.0 0.0C30.4 10.8 41.2 14.4 39.0 24ZM95.0 24C93.3 13.2 102.0 12.0 103.0 0.0C108.3 10.8 119.2 14.4 117.0 24ZM-39.0 24C-40.4 17.3 -31.4 16.6 -28.0 9.1C-25.9 15.8 -19.2 18.0 -21.0 24ZM39.0 24C37.6 17.3 46.5 16.6 50.0 9.1C52.1 15.8 58.8 18.0 57.0 24ZM117.0 24C115.7 17.3 124.5 16.6 128.0 9.1C130.2 15.8 136.8 18.0 135.0 24ZM-21.0 24C-22.5 14.5 -12.3 13.4 -8.0 2.9C-6.0 12.4 1.0 15.6 -1.0 24ZM57.0 24C55.5 14.5 65.7 13.4 70.0 2.9C72.0 12.4 79.0 15.6 77.0 24ZM135.0 24C133.5 14.5 143.7 13.4 148.0 2.9C150.0 12.4 157.0 15.6 155.0 24Z'/%3E%3C/svg%3E") 0 100% / 78px 24px repeat-x; opacity: 0.75; animation: brennt-hinten 1.1s ease-in-out infinite alternate; }
+.brennt::after { height: 18px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='62' height='18' viewBox='0 0 62 18'%3E%3Cpath fill='%23ff9a2e' d='M-62.0 18C-63.2 11.5 -56.8 10.8 -56.0 3.6C-52.2 10.1 -44.4 12.2 -46.0 18ZM0.0 18C-1.2 11.5 5.2 10.8 6.0 3.6C9.8 10.1 17.6 12.2 16.0 18ZM62.0 18C60.8 11.5 67.2 10.8 68.0 3.6C71.8 10.1 79.6 12.2 78.0 18ZM-46.0 18C-47.4 13.1 -38.5 12.6 -35.0 7.2C-32.9 12.1 -26.2 13.7 -28.0 18ZM16.0 18C14.7 13.1 23.6 12.6 27.0 7.2C29.1 12.1 35.8 13.7 34.0 18ZM78.0 18C76.7 13.1 85.5 12.6 89.0 7.2C91.2 12.1 97.8 13.7 96.0 18ZM-28.0 18C-29.4 9.9 -20.4 9.0 -17.0 0.0C-14.8 8.1 -8.2 10.8 -10.0 18ZM34.0 18C32.6 9.9 41.5 9.0 45.0 0.0C47.1 8.1 53.8 10.8 52.0 18ZM96.0 18C94.7 9.9 103.5 9.0 107.0 0.0C109.2 8.1 115.8 10.8 114.0 18ZM-11.0 18C-11.9 13.5 -6.9 13.1 -6.0 8.1C-3.4 12.6 2.2 14.0 1.0 18ZM51.0 18C50.1 13.5 55.1 13.1 56.0 8.1C58.6 12.6 64.2 14.0 63.0 18ZM113.0 18C112.1 13.5 117.1 13.1 118.0 8.1C120.6 12.6 126.2 14.0 125.0 18Z'/%3E%3Cpath fill='%23ffd95c' d='M-58.4 18C-59.1 14.4 -55.9 14.0 -56.0 10.1C-53.5 13.6 -48.7 14.8 -49.6 18ZM3.6 18C2.9 14.4 6.1 14.0 6.0 10.1C8.5 13.6 13.3 14.8 12.4 18ZM65.6 18C64.9 14.4 68.1 14.0 68.0 10.1C70.5 13.6 75.3 14.8 74.4 18ZM-42.0 18C-42.7 15.3 -37.4 15.0 -35.0 12.1C-34.3 14.7 -31.1 15.6 -32.0 18ZM20.1 18C19.3 15.3 24.6 15.0 27.0 12.1C27.7 14.7 30.9 15.6 29.9 18ZM82.0 18C81.3 15.3 86.6 15.0 89.0 12.1C89.7 14.7 92.9 15.6 92.0 18ZM-23.9 18C-24.7 13.5 -19.4 13.1 -17.0 8.1C-16.3 12.6 -13.1 14.0 -14.1 18ZM38.0 18C37.3 13.5 42.6 13.1 45.0 8.1C45.7 12.6 48.9 14.0 48.0 18ZM100.0 18C99.3 13.5 104.6 13.1 107.0 8.1C107.7 12.6 110.9 14.0 110.0 18ZM-8.3 18C-8.8 15.5 -6.2 15.3 -6.0 12.6C-4.3 15.0 -1.0 15.8 -1.7 18ZM53.7 18C53.2 15.5 55.8 15.3 56.0 12.6C57.7 15.0 61.0 15.8 60.3 18ZM115.7 18C115.2 15.5 117.8 15.3 118.0 12.6C119.7 15.0 123.0 15.8 122.3 18Z'/%3E%3C/svg%3E") 20px 100% / 62px 18px repeat-x; animation: brennt-vorn 0.75s ease-in-out infinite alternate; }
+.brennt:nth-child(even)::before { background-position-x: 31px; animation-delay: -0.7s; }
+.brennt:nth-child(even)::after { background-position-x: 47px; animation-delay: -0.4s; }
+@keyframes brennt-hinten { 0% { transform: scaleY(0.72) skewX(5deg); } 45% { transform: scaleY(1) skewX(-3deg); } 70% { transform: scaleY(0.82) skewX(-6deg); } 100% { transform: scaleY(1.06) skewX(4deg); } }
+@keyframes brennt-vorn { 0% { transform: scaleY(0.95) skewX(-6deg); } 40% { transform: scaleY(0.68) skewX(3deg); } 100% { transform: scaleY(1.04) skewX(7deg); } }
+.show-boardknoepfe { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.show-klein { min-height: 44px; padding: 0; font: inherit; font-size: 0.9375rem; color: var(--blau); background: none; border: 0; }
+/* Themen, aufklappbar: der Pfeil sitzt rechts */
+.show-gruppe summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 0.75rem; min-height: 60px; padding: 0.55rem 1.25rem 0.6rem 1rem; line-height: 1.3; background: var(--flaeche); border-radius: 18px; }
+.show-gruppe summary::before { grid-area: 1 / 2 / 3; width: 0.65rem; height: 0.65rem; margin-top: -0.3rem; transform: rotate(45deg); }
+.show-gruppe[open] summary::before { margin-top: 0.3rem; transform: rotate(225deg); }
+.show-gruppe summary strong { font-family: var(--titel); font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.01em; }
+.show-themenzahl { font-size: 0.9375rem; font-weight: 400; color: var(--leise); }
+/* Themen zum An- und Ausschalten: das Kästchen links zeigt, dass mehrere gehen */
+.show-themen { display: grid; margin-top: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0.35rem; }
+.show-wahl { display: flex; align-items: center; gap: 0.75rem; min-height: 46px; padding: 0.45rem 0.9rem; font: inherit; font-size: 0.9688rem; font-weight: 500; line-height: 1.25; text-align: left; color: var(--tinte); background: var(--flaeche); border: 2px solid transparent; border-radius: 16px; transition: transform 0.12s; }
+.show-wahl::before { content: ""; flex: none; width: 1.25rem; height: 1.25rem; border: 2px solid var(--leise); border-radius: 6px; }
+.show-wahl:first-child { grid-column: 1 / -1; }
+.show-wahl:active { transform: scale(0.98); }
+.show-wahl[aria-pressed="true"] { background: var(--gelb); color: var(--nacht); font-weight: 600; }
+.show-wahl[aria-pressed="true"]::before { background: var(--nacht) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.3 3.3L13 4.8' fill='none' stroke='%23ffe45c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 0.9rem no-repeat; border-color: var(--nacht); }
+.wartung .show-hinweis { font-size: 0.9375rem; }
+
+@media (min-width: 640px) {
+  .show:not(.spielt) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .show:not(.spielt) .show-leiste { grid-column: 1 / -1; }
+  .show:not(.spielt) .show-buehne { aspect-ratio: 1; max-height: calc(100vh - 1rem); max-height: calc(100svh - 1rem); }
+  .show:not(.spielt) .show-optionen { margin-top: 0; }
+}
+
+/* ---------- Vollbild beim Spielen ---------- */
+.show-vollbild, .show-vollbild body { overflow: hidden; overscroll-behavior: none; }
+.show.spielt {
+  position: fixed; inset: 0; z-index: 50; margin: 0; background: var(--grund);
+  padding: max(0.4rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+  grid-template: auto minmax(5rem, 1fr) auto / minmax(0, 1fr); gap: 0.4rem 0.75rem;
+  overflow-y: auto; overscroll-behavior: contain; touch-action: manipulation; -webkit-touch-callout: none;
+}
+.show.spielt .show-optionen { display: none; }
+.show.spielt .show-punkte { font-family: var(--titel); font-weight: 800; font-size: 1.375rem; letter-spacing: -0.02em; }
+.show.spielt :is(.show-leiste, .show-unten, .show-ende) { width: 100%; max-width: 760px; margin-inline: auto; }
+
+.show-unten { display: grid; }
+.show-unten > * { grid-area: 1 / 1; min-width: 0; }
+.show-naechstes { place-self: center; display: grid; justify-items: center; gap: 0.6rem; text-align: center; color: var(--leise); font-size: 1.125rem; }
+.show-naechstes strong { text-wrap: balance; padding: 0.35rem 1.4rem 0.5rem; font-family: var(--titel); font-weight: 800; font-size: clamp(1.875rem, 8vw, 3rem); line-height: 1.1; letter-spacing: -0.03em; color: var(--nacht); border-radius: 999px; }
+.show-tafel.da ~ .show-naechstes, .show-treffen:not([hidden]) ~ .show-naechstes { visibility: hidden; }
+
+/* Angebot eines Prüfers unterwegs */
+.show-treffen { align-self: start; animation: show-treffen 0.25s ease-out both; }
+.wartung .show-treffen .show-text { min-height: 0; font-size: 1.1875rem; }
+.show-treffen .show-thema { margin-top: 0.4rem; font-weight: 600; }
+.show-treffen .show-knoepfe { margin: 0.6rem 0 0; }
+@keyframes show-treffen { from { opacity: 0; transform: translateY(12px); } }
+
+/* Frage als Sprechblase des Prüfers, darunter die Antworten */
+.show-tafel { display: grid; gap: 0.5rem; align-content: start; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity 0.18s, transform 0.18s, visibility 0s 0.18s; }
+.show-tafel.da { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.show-frage { position: relative; padding: 0.85rem 1.1rem 1rem; background: var(--flaeche); border-radius: 22px; margin-top: 0.45rem; }
+.show-frage::before { content: ""; position: absolute; top: -9px; left: calc(50% + var(--zeiger, 60px)); width: 22px; height: 22px; margin-left: -11px; background: inherit; border-radius: 5px 0 0 0; transform: rotate(45deg); }
+.show-kopf { position: relative; display: flex; align-items: center; gap: 0.6rem; min-height: 1.9rem; }
+.show-level { padding: 0.1rem 0.7rem 0.15rem; font-family: var(--titel); font-weight: 700; color: var(--nacht); background: var(--stufe); border-radius: 999px; }
+.show-wert { color: var(--leise); font-variant-numeric: tabular-nums; }
+.show-sekunden { margin-left: auto; font-family: var(--titel); font-weight: 800; font-size: 1.625rem; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.show-zeit { height: 8px; margin: 0.5rem 0 0.6rem; background: var(--grund); border-radius: 4px; overflow: hidden; }
+.show-zeit span { display: block; height: 100%; background: var(--blau); border-radius: 4px; transform-origin: left; }
+.liest .show-zeit span { transform: none !important; }
+/* Solange es den Blitzbonus noch gibt, ist der Balken golden und das Extra steht bei den Punkten. */
+.show .schnell .show-zeit span { background: linear-gradient(90deg, #ff9d00, #ffc933); }
+.show-level { flex: none; }
+.show-wert { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hoelle .schnell .show-wert span { display: none; }
+.show-wert b { display: none; font-weight: 700; color: var(--gold); }
+.schnell .show-wert b { display: inline; }
+.show { --gold: #a35c00; }
+.show.hoelle { --gold: #ffd04a; }
+@media (prefers-color-scheme: dark) { .show { --gold: #ffd04a; } }
+.knapp .show-zeit span { background: var(--rot); }
+.knapp .show-sekunden { color: var(--rot); animation: show-puls 1s infinite; }
+@keyframes show-puls { 0%, 60%, 100% { transform: none; } 20% { transform: scale(1.18); } }
+.wartung .show-thema { font-size: 0.9375rem; line-height: 1.35; }
+/* Kurze Fragen stehen größer da, so bleibt die Karte fast immer gleich hoch. */
+.wartung .show-text { min-height: 4.5rem; margin-top: 0.15rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.25; color: var(--tinte); text-wrap: pretty; }
+.wartung .show-text[data-laenge="mittel"] { font-size: 1.1875rem; }
+.wartung .show-text[data-laenge="kurz"] { font-size: 1.4375rem; line-height: 1.2; }
+.show-text span { opacity: 0; transition: opacity 0.12s; }
+.show-text .da { opacity: 1; }
+
+.show-antworten { display: grid; gap: 0.4rem; }
+.show-antwort { display: flex; align-items: center; gap: 0.75rem; min-height: 54px; padding: 0.4rem 1rem 0.4rem 0.5rem; font: inherit; font-weight: 500; line-height: 1.22; text-align: left; color: var(--tinte); background: var(--flaeche); border: 2px solid transparent; border-radius: 18px; transition: opacity 0.2s, transform 0.12s; }
+.show-antwort:active:enabled { transform: scale(0.98); }
+.show-buchstabe { flex: none; display: grid; place-items: center; width: 38px; height: 38px; font-family: var(--titel); font-weight: 800; color: var(--nacht); background: var(--stufe); border-radius: 12px; }
+.liest .show-antwort { opacity: 0; transform: translateY(6px); }
+.show-antwort:nth-child(2) { transition-delay: 0.05s; }
+.show-antwort:nth-child(3) { transition-delay: 0.1s; }
+.fertig .show-antwort { transition-delay: 0s; cursor: default; }
+.show-antwort.richtig { color: var(--nacht); background: var(--minze); font-weight: 600; }
+.show-antwort.falsch { color: var(--nacht); background: var(--rosa); }
+.show-antwort.rest { opacity: 0.45; }
+/* Haken und Kreuz statt des Buchstabens, damit es nicht nur an der Farbe hängt */
+.show-antwort:is(.richtig, .falsch) .show-buchstabe { position: relative; font-size: 0; background: var(--nacht); }
+.show-antwort:is(.richtig, .falsch) .show-buchstabe::before { content: ""; position: absolute; inset: 0; margin: auto; width: 20px; height: 20px; background: var(--minze); clip-path: polygon(12% 48%, 0 60%, 36% 96%, 100% 24%, 88% 12%, 36% 70%); }
+.show-antwort.falsch .show-buchstabe::before { background: var(--rosa); clip-path: polygon(22% 10%, 50% 38%, 78% 10%, 90% 22%, 62% 50%, 90% 78%, 78% 90%, 50% 62%, 22% 90%, 10% 78%, 38% 50%, 10% 22%); }
+
+.show-loesung:empty { display: none; }
+.show-loesung { display: grid; gap: 0.4rem; justify-items: start; padding: 0.2rem 0.4rem 0; }
+.show-loesung h3 { display: flex; align-items: center; gap: 0.55rem; }
+.show-loesung h3::before { content: ""; width: 14px; height: 20px; border-radius: 3px; background: #ffd43b; transform: rotate(-8deg); }
+.show-loesung h3.raus::before { background: #ff4d5e; }
+.wartung .show-loesung p { line-height: 1.4; color: var(--tinte); }
+.show-loesung .show-haupt { width: 100%; margin-top: 0.15rem; }
+.show-tafel.pause :is(.show-zeit, .show-thema) { display: none; }
+.wartung .show-tafel.pause .show-text { min-height: 0; margin-top: 0.4rem; font-size: 1.4375rem; }
+
+/* Pause deckt die Frage zu */
+.show-halt { position: fixed; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; background: var(--grund); }
+.show-halt h2 { font-size: 2.25rem; margin-bottom: 0.75rem; }
+
+/* Testlauf: roter Punkt im Pausenmenü, danach blinkt die richtige Antwort */
+.show-punkt { position: absolute; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; background: none; border: 0; }
+.show-punkt::before { content: ""; width: 14px; height: 14px; background: #ff2d2d; border-radius: 50%; transition: transform 0.12s; }
+.show-punkt:active::before { transform: scale(1.7); }
+.wartung .show-testhinweis { max-width: 24em; margin: 0.5rem 1.5rem 0; padding: 0.7rem 1.1rem; font-weight: 600; line-height: 1.35; text-align: center; color: var(--nacht); background: var(--minze); border-radius: 16px; }
+.show-antwort.tipp { box-shadow: 0 0 0 3px #19b57a; }
+.show-tafel:not(.fertig, .liest) .tipp { animation: show-tipp 0.9s ease-in-out infinite; }
+@keyframes show-tipp { 50% { color: var(--nacht); background: var(--minze); box-shadow: 0 0 0 5px #19b57a; } }
+
+/* Ergebnis */
+.show-ende { align-self: start; max-height: 68vh; max-height: 68dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0.75rem 0.25rem 1.5rem; }
+.show-ende h2:focus { outline: none; }
+.wartung .show-endstand { font-family: var(--titel); font-weight: 800; font-size: clamp(2.75rem, 13vw, 4.5rem); line-height: 1; letter-spacing: -0.045em; color: var(--tinte); font-variant-numeric: tabular-nums; margin-top: 0.4rem; }
+.wartung .show-rekord.neu { display: inline-block; padding: 0.1rem 0.7rem; margin-top: 0.3rem; font-weight: 600; color: var(--nacht); background: var(--gelb); border-radius: 999px; }
+.show-werte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.9rem; }
+.show-werte div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 0.7rem 0.85rem 0.75rem; background: var(--flaeche); border-radius: 18px; }
+.show-werte dt { font-size: 0.9375rem; line-height: 1.25; color: var(--leise); }
+.show-werte dd { font-family: var(--titel); font-weight: 800; font-size: 1.75rem; line-height: 1.15; }
+.show-knoepfe button { padding-inline: 0.75rem; }
+.show-knoepfe { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem; margin: 0.9rem 0 1.5rem; }
+.show-fehler { display: grid; gap: 0.5rem; margin-top: 0.6rem; }
+.show-fehler li { padding: 0.9rem 1.1rem 1rem; background: var(--flaeche); border-radius: 18px; }
+.wartung .show-fehler p { color: var(--tinte); line-height: 1.4; }
+.wartung .show-fehler p + p { margin-top: 0.35rem; }
+.wartung .show-fehler p:first-child { font-weight: 600; }
+.wartung .show-fehler .leise { color: var(--leise); }
+
+/* Nach einem Fehler macht die unbeteiligte Antwort Platz für die Erklärung, auf dem iPhone auch die Uhr. */
+@media (max-width: 899px) { .daneben .rest { display: none; } }
+@media (max-width: 599px), (max-height: 599px) {
+  .daneben :is(.show-kopf, .show-zeit, .show-thema) { display: none; }
+  .wartung .daneben .show-text { min-height: 0; margin-top: 0; font-size: 1.0625rem; }
+}
+/* kleine iPhones: Bühne darf flacher werden */
+@media (max-width: 599px) and (max-height: 600px) {
+  .show.spielt { grid-template-rows: auto minmax(4rem, 1fr) auto; }
+  .wartung .daneben .show-text { font-size: 1rem; }
+}
+
+/* iPad hochkant und größer */
+@media (min-width: 600px) and (min-height: 600px) {
+  .show.spielt { padding-inline: max(1.25rem, env(safe-area-inset-left)); gap: 0.75rem; }
+  .show-tafel { gap: 0.65rem; }
+  .show-frage { padding: 1.2rem 1.6rem 1.4rem; border-radius: 28px; }
+  .wartung .show-thema { font-size: 1.0625rem; }
+  .wartung .show-text { min-height: 4.1rem; font-size: 1.5rem; }
+  .wartung .show-text[data-laenge="mittel"] { font-size: 1.625rem; }
+  .wartung .show-text[data-laenge="kurz"], .wartung .show-tafel.pause .show-text { font-size: 1.875rem; }
+  .show-sekunden { font-size: 2.125rem; }
+  .show-antwort { min-height: 66px; padding-left: 0.7rem; font-size: 1.1875rem; border-radius: 22px; }
+  .show-buchstabe { width: 44px; height: 44px; border-radius: 14px; }
+  .wartung .show-loesung p { font-size: 1.125rem; }
+  .show-loesung { grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.5rem; align-items: center; }
+  .show-loesung .show-haupt { grid-column: 2; grid-row: 1 / span 2; width: auto; margin: 0; }
+  .show-loesung p:first-child { grid-row: 1 / span 2; }
+}
+/* iPad quer und Computer: Antworten nebeneinander */
+@media (min-width: 900px) and (min-height: 600px) {
+  .show.spielt :is(.show-leiste, .show-unten) { max-width: 1120px; }
+  .show-antworten { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wartung .show-text { min-height: 2.35rem; font-size: 1.375rem; }
+}
+
+/* iPhone quer: Bühne links, Frage und Antworten rechts */
+@media (orientation: landscape) and (max-height: 599px) {
+  .wartung:has(.show) { padding-top: 0.6rem; margin-top: 0; }
+  .wartung:has(.show) h1 { font-size: 1.25rem; margin: 0; }
+  .wartung:has(.show) > .wartung-name { display: none; }
+  .show { margin-top: 0; }
+  .show:not(.spielt) .show-buehne { aspect-ratio: auto; height: calc(100vh - 9.25rem); height: calc(100svh - 9.25rem); }
+  .show.spielt { grid-template: auto minmax(0, 1fr) / minmax(0, 0.7fr) minmax(0, 1fr); }
+  .show.spielt :is(.show-unten, .show-ende) { grid-column: 2; grid-row: 1 / span 2; align-self: center; max-height: 100%; overflow-y: auto; }
+  /* Level, Prüfer und Uhr teilen sich eine Zeile */
+  .show-tafel { gap: 0.35rem; }
+  .show-frage { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 0.6rem; margin-top: 0; padding: 0.5rem 0.9rem 0.6rem; }
+  .show-frage::before, .show-wert { display: none; }
+  .show-kopf { display: contents; }
+  .wartung .show-thema { grid-area: 1 / 2; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .show-sekunden { grid-area: 1 / 3; }
+  .show-zeit, .show-text { grid-column: 1 / -1; }
+  .show-zeit { margin: 0.35rem 0; }
+  .wartung .show-text { min-height: 2.7rem; }
+  .wartung .show-text[data-laenge="mittel"] { font-size: 1.125rem; }
+  .wartung .show-text[data-laenge="kurz"] { font-size: 1.25rem; }
+  .show-antworten { gap: 0.3rem; }
+  .show-antwort { min-height: 46px; padding-block: 0.2rem; line-height: 1.15; }
+  .show-buchstabe { width: 34px; height: 34px; }
+  .show-loesung { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .show-loesung p { grid-column: 1 / -1; }
+  .show-loesung .show-haupt { grid-area: 1 / 2; width: auto; min-height: 44px; margin: 0; padding-inline: 1.1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .show-tafel, .liest .show-antwort { transform: none; }
+}
+
+/* Schmale Leiste (kleine iPhones und quer): Punkte bleiben in einer Zeile */
+@media (max-width: 374px), (orientation: landscape) and (max-height: 599px) {
+  .show.spielt .show-leiste { gap: 0.5rem; }
+  .show.spielt .show-stand { min-width: 0; }
+  .show.spielt .show-punkte { font-size: 1.0625rem; white-space: nowrap; }
+  .show.spielt .show-stand span { overflow: hidden; font-size: 0.8125rem; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* ---------- Hölle, Level 11 bis 20 ---------- */
+.show.hoelle {
+  color-scheme: dark;
+  --grund: #190508; --flaeche: #3a0d10; --feld: #190508; --linie: #7d251d; --tinte: #fff1e2; --leise: #f3c2a4; --blau: #ff9a4d; --rot: #ff8a75;
+  color: var(--tinte);
+}
+.show.hoelle.spielt { background: radial-gradient(120% 60% at 50% 108%, #7a1c12 0%, #3a0b0d 45%, #190508 100%) #190508; }
+.show-level { white-space: nowrap; }
+.show.hoelle .show-leiste { gap: 0.6rem; }
+.show.hoelle.spielt .show-punkte { font-size: 1.1875rem; white-space: nowrap; }
+.show.hoelle .show-stand { min-width: 0; }
+.show.hoelle .show-stand span { overflow: hidden; font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; }
+.show.hoelle .show-frage { box-shadow: 0 0 0 2px #8c2a1c, 0 0 26px rgba(255, 96, 30, 0.35); }
+.show.hoelle .show-frage::before { box-shadow: -2px -2px 0 0 #8c2a1c; }
+.show.hoelle .show-antwort { border-color: #7d251d; }
+.show.hoelle .show-antwort:is(.richtig, .falsch) { border-color: transparent; }
+.show.hoelle .ton-knopf { background: var(--flaeche); }
+.show.hoelle .ton-knopf.stumm { color: #190508; background: var(--tinte); }
+.show.hoelle .show-zeit span { background: linear-gradient(90deg, #ff5a2e, #ffd04a); }
+
+/* Satans Leben als Flammen */
+.show-leben { display: flex; gap: 2px; }
+.show-leben span { width: 15px; height: 22px; background: linear-gradient(#ffd04a, #ff4b2a); clip-path: path("M7.5 0C9 5 15 8 15 14.5C15 19 11.5 22 7.5 22C3.5 22 0 19 0 14.5C0 11 2 9.5 3 7C4 9 5 9.5 5.5 9.5C6.5 7 5.5 3 7.5 0Z"); transition: transform 0.3s; }
+.show-leben .aus { background: #6d3a34; transform: scale(0.8); }
+
+/* Große Schrift auf der Bühne */
+.show-titel { position: absolute; inset: 9% 6% auto; z-index: 1; display: grid; justify-items: center; gap: 0.7rem; text-align: center; color: #fff; pointer-events: none; animation: show-titel 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.show-titel strong { font-family: var(--titel); font-weight: 800; font-size: clamp(2.25rem, 10.5vw, 5rem); line-height: 1; letter-spacing: -0.035em; text-wrap: balance; text-shadow: 0 3px 0 rgba(20, 3, 6, 0.55); }
+.hoelle .show-titel strong { color: #ffd04a; text-shadow: 0 3px 0 #b3261a, 0 0 34px rgba(255, 80, 20, 0.8); }
+.show-titel span { max-width: 26em; padding: 0.5rem 1.1rem; font-size: clamp(1.0625rem, 4.4vw, 1.375rem); font-weight: 600; line-height: 1.3; background: rgba(20, 4, 8, 0.78); border-radius: 18px; text-wrap: balance; }
+/* Kurz am Anfang der Runde: wer man diesmal ist */
+.show-titel.klein { inset: 4% 4% auto; gap: 0.35rem; }
+.show-titel.klein strong { font-size: clamp(1.375rem, 6.4vw, 2.5rem); }
+.show-titel.klein span { padding: 0.25rem 0.8rem; font-size: 0.9375rem; font-weight: 500; }
+/* Blitzbonus und kritischer Treffer */
+@media (max-width: 374px) { .hoelle .schnell .show-wert b { display: none; } .hoelle .schnell .show-wert span { display: inline; } }
+.show-titel.blitz strong { font-size: clamp(1.5rem, min(8.2vw, 7.2vh), 3.25rem); color: #ffe45c; text-shadow: 0 3px 0 #14163a, 0 0 26px rgba(255, 190, 40, 0.75); }
+.hoelle .show-titel.blitz strong { color: #fff; text-shadow: 0 3px 0 #b3261a, 0 0 30px #ff7a1f; }
+.show-titel.blitz span { font-weight: 700; color: #14163a; background: #ffe45c; }
+@keyframes show-titel { from { opacity: 0; transform: scale(1.5); } }
+
+/* Sechs Antworten brauchen Platz: kompakter und ab 600 Pixeln in Spalten */
+.show-antworten.sechs { gap: 0.3rem; }
+.sechs .show-antwort { min-height: 46px; gap: 0.6rem; padding-block: 0.2rem; font-size: 0.9688rem; line-height: 1.18; border-radius: 15px; }
+.sechs .show-buchstabe { width: 32px; height: 32px; border-radius: 10px; }
+.show-antwort:nth-child(4) { transition-delay: 0.15s; }
+.show-antwort:nth-child(5) { transition-delay: 0.2s; }
+.show-antwort:nth-child(6) { transition-delay: 0.25s; }
+.wartung .hoelle .show-text { min-height: 2.6rem; }
+@media (min-width: 600px) and (min-height: 600px) {
+  .show-antworten.sechs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .sechs .show-antwort { min-height: 60px; font-size: 1.0625rem; }
+  .sechs .show-buchstabe { width: 40px; height: 40px; }
+}
+@media (min-width: 900px) and (min-height: 600px) { .show-antworten.sechs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 599px) and (max-height: 700px) {
+  .hoelle .show-thema { display: none; }
+  .hoelle .show-frage { padding-block: 0.6rem 0.7rem; }
+  .wartung .hoelle .show-text, .wartung .hoelle .show-text[data-laenge] { min-height: 0; font-size: 1rem; }
+  .sechs .show-antwort { min-height: 42px; font-size: 0.9063rem; }
+}
+@media (orientation: landscape) and (max-height: 599px) {
+  .show-antworten.sechs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sechs .show-antwort { min-height: 44px; padding-inline: 0.35rem 0.6rem; font-size: 0.9063rem; }
+  .wartung .hoelle .show-text, .wartung .hoelle .show-text[data-laenge] { min-height: 0; font-size: 1.0625rem; }
+  .show-titel { inset: 5% 4% auto; }
+  .show-titel strong { font-size: clamp(1.5rem, 5vw, 2.5rem); }
+  .show-titel span { font-size: 0.9375rem; }
+}
+/* Film ohne Frage: Die Bühne bekommt den ganzen Bildschirm, auch quer. */
+.show.spielt.film { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+@media (max-width: 599px) and (max-height: 600px) {
+  .show.hoelle.spielt { gap: 0.25rem; }
+  .hoelle .show-wert { font-size: 0.875rem; white-space: nowrap; }
+  .hoelle .show-frage { margin-top: 0.2rem; padding: 0.4rem 0.8rem 0.5rem; }
+  .hoelle .show-zeit { height: 6px; margin: 0.3rem 0; }
+  .show-antworten.sechs { gap: 0.2rem; }
+  .sechs .show-antwort { min-height: 37px; padding-block: 0; }
+  .sechs .show-buchstabe { width: 27px; height: 27px; }
+}

@@ -1,0 +1,99 @@
+[
+  {
+    "id": "websites",
+    "titel": "Eigene Website",
+    "beschreibung": "Aufbau und Weiterentwicklung von bueni.info, mit Patch Notes zu jeder Version.",
+    "eintraege": [
+      {
+        "datum": "2026-12-25",
+        "titel": "v1.0 – bueni.info ist da",
+        "tag": "Release",
+        "notizen": "Startseite mit großen Kacheln und einer Quizfrage zum Ausprobieren.\nPrüfungstrainer für das Fachgespräch mit Simulator, Quiz, Karteikarten und PDF-Export.\nSpiele: Quizshow und Snake.\nHelles und dunkles Design, je nach Einstellung des Geräts.\nWartungsmodus und Abschnitte, die bis zur Veröffentlichung nur mit PIN sichtbar sind.\nErstellt mit Claude.",
+        "dateien": []
+      }
+    ],
+    "technik": [
+      "GitHub Pages",
+      "IONOS",
+      "Claude"
+    ]
+  },
+  {
+    "id": "pruefungstrainer",
+    "titel": "Prüfungstrainer Fachgespräch",
+    "beschreibung": "Lernseite für die mündliche Prüfung der Kaufleute für Büromanagement, für alle frei nutzbar.",
+    "technik": [
+      "JavaScript",
+      "Claude"
+    ],
+    "eintraege": [
+      {
+        "datum": "2026-12-25",
+        "titel": "v1.0 – Prüfungstrainer mit Simulator",
+        "tag": "Release",
+        "notizen": "22 Kapitel zu Marketing und Vertrieb und Personalwirtschaft mit 90 Aufgaben.\nQuiz, Karteikarten und Rechentrainer.\nFachgespräch-Simulator mit 10 Fällen: 20 Minuten Vorbereitung, 20 Minuten Gespräch, eigene Aufnahme und Checkliste.\n„Meine Lücken“ sammelt, was noch fehlt.\nPDF-Export mit allen Antworten zur Korrektur durch eine KI.",
+        "link": "https://bueni.info/lernen.html",
+        "linktext": "Trainer öffnen",
+        "dateien": []
+      }
+    ]
+  },
+  {
+    "id": "ki-agent",
+    "titel": "Eigener KI-Agent",
+    "beschreibung": "In Planung: ein KI-Agent, der selbstständig an meinen Projekten mitarbeiten soll.",
+    "technik": [],
+    "eintraege": [
+      {
+        "titel": "Die Idee",
+        "tag": "Planung",
+        "notizen": "Ziel ist ein eigener Agent, der möglichst unabhängig von Abos und Credits der großen KI-Anbieter läuft.",
+        "dateien": []
+      }
+    ]
+  },
+  {
+    "id": "tiktok",
+    "titel": "Kurzvideos mit KI",
+    "beschreibung": "Animierte Kurzvideos von der Idee bis zum Schnitt.",
+    "eintraege": [
+      {
+        "datum": "2026-12-01",
+        "titel": "Video #01 – Vape Szenario",
+        "tag": "Video",
+        "notizen": "- Claude + Higgsfield\n- Just for Fun \n- Zum Fähigkeiten erlernen.",
+        "link": "https://www.tiktok.com/@v0rs1cht/video/7714468441301765415",
+        "dateien": [
+          {
+            "name": "",
+            "pfad": ""
+          }
+        ],
+        "versteckt": true
+      },
+      {
+        "titel": "Neue Serie: Nochmal in der 5. Klasse",
+        "tag": "In Arbeit",
+        "notizen": "Was wäre, wenn du nochmal in der 5. Klasse aufwachst?\nTeil 1 ist als Bilderbuch-Video entstanden, Nachbearbeitung in CapCut.",
+        "dateien": []
+      }
+    ],
+    "technik": [
+      "Higgsfield",
+      "Claude",
+      "CapCut"
+    ]
+  },
+  {
+    "id": "notizen",
+    "titel": "Notizen",
+    "beschreibung": "Random Notizen für mich",
+    "eintraege": [
+      {
+        "tag": "Wichtig",
+        "notizen": "Noch keine Notizen. Nur Grundgerüst"
+      }
+    ],
+    "versteckt": true
+  }
+]

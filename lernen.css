@@ -1,0 +1,161 @@
+/* Prüfungstrainer. Farben und Grundformen kommen aus style.css.
+   Jeder Bereich hat seine eigene Textmarker-Farbe. */
+.lernen { padding-top: clamp(0.75rem, 2.5vw, 1.75rem); }
+.lernen > h1 { font-size: clamp(1.75rem, 1.4rem + 1.8vw, 2.75rem); }
+[data-tab] { --markerfarbe: var(--gelb); }
+[data-tab="uebersicht"], [data-tab="faelle"], [data-tab="auswertung"] { --markerfarbe: var(--himmel); }
+[data-tab="lernen"], [data-tab="nachschlagen"] { --markerfarbe: var(--minze); }
+[data-tab="karten"], [data-tab="fragen"] { --markerfarbe: var(--rosa); }
+[data-tab="rechnen"] { --markerfarbe: var(--orange); }
+
+.reiter { position: sticky; top: 0; z-index: 2; display: flex; gap: 0.35rem; overflow-x: auto; margin: 1rem calc(-1 * clamp(1rem, 4vw, 2.5rem)) 0; padding: 0.6rem clamp(1rem, 4vw, 2.5rem); background: var(--grund); scrollbar-width: none; }
+.reiter::-webkit-scrollbar { display: none; }
+.reiter a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: 999px; background: var(--flaeche); color: var(--tinte); font-weight: 500; text-decoration: none; }
+.reiter a[aria-current] { background: var(--markerfarbe); color: var(--nacht); font-weight: 600; }
+
+.gross { font-size: clamp(1.875rem, 1.5rem + 1.8vw, 2.875rem); margin-top: 1.5rem; letter-spacing: -0.03em; }
+.zwischen { margin: 2.75rem 0 0.75rem; }
+.lernen .einstieg { margin-top: 1.25rem; }
+.lernen .abschnitt { margin-top: 3rem; }
+.lernen .abschnitt > h2 { font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem); }
+.warnhinweis { background: var(--gelb); color: var(--nacht); padding: 0.9rem 1.2rem; margin-top: 1rem; border-radius: 16px; }
+.fakten { color: var(--leise); font-size: 0.9375rem; }
+.tage { margin-top: 0.9rem; font-weight: 600; color: var(--tinte) !important; }
+.tage:empty { display: none; }
+button.zeile { width: 100%; text-align: left; border: 0; }
+.lernen .zurueck { margin: 1rem 0 0; }
+.zurueck + .gross, .quizkopf + .gross { margin-top: 0.5rem; }
+.abschnitt + .hinweis { margin-top: 2rem; }
+.zeile > p + .eingabe { margin-top: 1.1rem; }
+
+.balken { display: block; height: 8px; margin-top: 0.8rem; border-radius: 8px; background: var(--feld); overflow: hidden; }
+.balken > span { display: block; height: 100%; border-radius: 8px; background: var(--blau); transition: width 0.4s; }
+.kachel.stand { min-height: 190px; background: var(--markerfarbe); }
+.kachel.stand .zahl { font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem); }
+.kachel .balken { background: rgba(20, 22, 58, 0.16); }
+.kachel .balken > span { background: var(--nacht); }
+.lernen .station { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0 1rem; }
+.lernen .station .zeit { margin: 0.1rem 0 0; }
+.lernen .station p { color: var(--leise); }
+
+.punkte { display: grid; gap: 0.55rem; margin-top: 0.6rem; max-width: 70ch; }
+.punkte li { position: relative; padding-left: 1.3rem; }
+.punkte li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 9px; height: 9px; border-radius: 3px; background: var(--markerfarbe, var(--blau)); }
+@media (prefers-color-scheme: light) { .punkte li::before { box-shadow: 0 0 0 1px rgba(20, 22, 58, 0.25); } }
+
+.stoff { margin-top: 1.25rem; padding: 0.6rem clamp(1.1rem, 3vw, 1.75rem); background: var(--flaeche); border-radius: 26px; }
+.stoff > summary { font-family: var(--titel); font-size: 1.25rem; }
+.stoff[open] { padding-bottom: 1.6rem; }
+.stoff h3 { margin-top: 1.5rem; }
+.stoff summary + h3 { margin-top: 0.5rem; }
+
+.aufgabe { margin-top: 0.75rem; padding: clamp(1.2rem, 3vw, 1.6rem); background: var(--flaeche); border-radius: 24px; scroll-margin-top: 76px; }
+.aufgabe h3 { max-width: 60ch; margin-bottom: 0.9rem; line-height: 1.35; }
+.aufgabe .nr { display: inline-block; padding: 0.05em 0.5em; margin-right: 0.2em; border-radius: 999px; background: var(--markerfarbe); color: var(--nacht); font-size: 0.9375rem; }
+.loesung { margin-top: 0.4rem; }
+.loesung p { max-width: 70ch; padding: 0.9rem 1.1rem; background: var(--feld); border-radius: 14px; margin-bottom: 0.7rem; }
+.gross-details { margin-top: 1.5rem; padding: 0.4rem 1.4rem; background: var(--flaeche); border-radius: 24px; }
+.wahlreihe { display: flex; gap: 0.45rem; }
+.wahl { min-height: 44px; padding: 0 1.1rem; font-size: 0.9375rem; font-weight: 500; color: var(--leise); background: none; border: 2px solid var(--linie); border-radius: 999px; cursor: pointer; }
+.wahl[aria-pressed="true"] { color: var(--nacht); background: var(--minze); border-color: var(--minze); font-weight: 600; }
+.wahl:last-child[aria-pressed="true"] { background: var(--orange); border-color: var(--orange); }
+fieldset { border: 0; margin-top: 0.75rem; padding: 1.2rem 1.4rem; background: var(--flaeche); border-radius: 22px; }
+legend { float: left; width: 100%; font-family: var(--titel); font-weight: 700; font-size: 1.1875rem; margin-bottom: 0.25rem; }
+legend + * { clear: both; }
+.felder.oben + fieldset { margin-top: 1.5rem; }
+.ergebnis { margin-top: 1rem; }
+.ergebnis .paare { background: var(--feld); }
+
+/* Quiz */
+.quizkopf { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; margin-top: 1rem; color: var(--leise); font-size: 0.9375rem; }
+.quizkopf > span:first-child { color: var(--tinte); font-weight: 600; }
+.quizkopf .textknopf { margin-left: auto; }
+#inhalt > .balken { background: var(--flaeche); margin-top: 0.4rem; }
+.frage { margin: 1.75rem 0 1.4rem; max-width: 22em; font-size: clamp(1.5rem, 1.25rem + 1.3vw, 2.25rem); line-height: 1.18; }
+h3.frage { font-family: var(--titel); }
+.antworten, .vorrat, .ordnung { display: grid; gap: 0.6rem; max-width: 760px; }
+.ordnung { counter-reset: n; margin-top: 1rem; }
+.ordnung:not(:empty) { margin-bottom: 1rem; }
+.vorrat { margin-top: 0.75rem; }
+.vorrat + .knopf, .zuordnung + .knopf { margin-top: 1rem; }
+.ordnung li { counter-increment: n; display: grid; grid-template-columns: 2.4rem 1fr; align-items: center; }
+.ordnung li::before { content: counter(n); font-family: var(--titel); font-weight: 800; font-size: 1.25rem; color: var(--blau); }
+.antwort { width: 100%; min-height: 60px; padding: 0.9rem 1.25rem; font-weight: 500; line-height: 1.35; text-align: left; color: var(--tinte); background: var(--flaeche); border: 2px solid transparent; border-radius: 18px; cursor: pointer; transition: transform 0.12s, border-color 0.15s, background 0.2s; }
+.antwort:hover:enabled { border-color: var(--blau); }
+.antwort:active:enabled { transform: scale(0.985); }
+.antwort:disabled { cursor: default; color: var(--leise); }
+.antwort.richtig { background: var(--minze); color: var(--nacht); font-weight: 600; animation: treffer 0.35s; }
+.antwort.falsch { background: transparent; border-color: var(--rot); color: var(--tinte); text-decoration: line-through; text-decoration-color: var(--rot); }
+@keyframes treffer { 40% { transform: scale(1.025); } }
+select.richtig { background-color: var(--minze); border-color: var(--minze); color: var(--nacht); opacity: 1; }
+select.falsch { border-color: var(--rot); opacity: 1; color: var(--tinte); }
+.rueckmeldung { margin-top: 1rem; max-width: 760px; }
+.rueckmeldung.gut, .rueckmeldung.schlecht { padding: 1.2rem 1.4rem 1.4rem; background: var(--flaeche); border-radius: 22px; }
+.rueckmeldung.gut strong { padding: 0.1em 0.4em; border-radius: 0.3em; background: var(--minze); color: var(--nacht); }
+.rueckmeldung.schlecht strong { color: var(--rot); }
+.rueckmeldung p + p { margin-top: 0.5rem; }
+.rueckmeldung .knopf { margin-top: 1.1rem; }
+.zuordnung { display: grid; gap: 0.5rem; max-width: 760px; margin-top: 1rem; }
+.zuordnung > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 15rem); gap: 0.5rem 1.25rem; align-items: center; padding: 0.7rem 0.8rem 0.7rem 1.25rem; background: var(--flaeche); border-radius: 18px; }
+.zuordnung span { font-weight: 500; }
+.liste-falsch { margin-top: 1.5rem; padding: 1.4rem; background: var(--flaeche); border-radius: 24px; }
+
+/* Karteikarten */
+.karte-gross { position: relative; width: 100%; max-width: 640px; min-height: 320px; margin-top: 1.25rem; display: grid; perspective: 1400px; cursor: pointer; }
+.karte-gross .seite { grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: center; gap: 0.9rem; padding: clamp(1.5rem, 5vw, 2.5rem); border-radius: 30px; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform 0.5s cubic-bezier(0.3, 0.9, 0.35, 1); }
+.karte-gross .vorn { background: var(--rosa); color: var(--nacht); }
+.karte-gross .hinten { background: var(--flaeche); transform: rotateY(180deg); }
+.karte-gross.gedreht { cursor: default; }
+.karte-gross.gedreht .vorn { transform: rotateY(-180deg); }
+.karte-gross.gedreht .hinten { transform: rotateY(0); }
+.karte-gross:not(.gedreht) .hinten { visibility: hidden; }
+.karte-gross h2 { font-size: clamp(1.75rem, 1.3rem + 2.4vw, 2.875rem); line-height: 1.05; }
+.karte-gross h3 { color: var(--leise); }
+.karten-rueck { font-size: 1.25rem; line-height: 1.45; }
+
+/* Rechnen */
+.rechenform { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.mit-einheit { display: flex; align-items: center; gap: 0.7rem; width: min(100%, 320px); font-weight: 600; }
+.mit-einheit input { background: var(--flaeche); font-size: 1.25rem; font-weight: 600; }
+
+/* Fälle */
+.lage { max-width: 60ch; margin-top: 1rem; font-size: 1.1875rem; line-height: 1.5; }
+.auftraege { counter-reset: a; display: grid; gap: 0.5rem; max-width: 65ch; margin-top: 1.1rem; }
+.auftraege li { counter-increment: a; display: grid; grid-template-columns: 2rem 1fr; }
+.auftraege li::before { content: counter(a); font-family: var(--titel); font-weight: 800; color: var(--blau); }
+.auftraege + .knopf { margin-top: 1.2rem; }
+.sechs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 0.75rem; margin-top: 1rem; }
+.sechs label { display: flex; flex-direction: column; padding: 1.2rem; background: var(--flaeche); border-radius: 24px; }
+.sechs strong { font-family: var(--titel); font-size: 1.125rem; }
+.sechs span { color: var(--leise); font-size: 0.9375rem; margin-bottom: 0.7rem; }
+.sechs textarea { margin-top: auto; }
+main #inhalt > textarea { background: var(--flaeche); margin-top: 0.75rem; }
+
+/* Fachgespräch-Simulator */
+.aufnahme { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.7rem; margin-top: 1rem; color: var(--leise); }
+.aufnahme::before { content: ""; flex: none; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--linie); }
+.aufnahme.an { color: var(--tinte); font-weight: 600; }
+.aufnahme.an::before { background: #e5264f; animation: aufnahme 1.6s infinite; }
+@keyframes aufnahme { 50% { opacity: 0.35; } }
+.abspieler { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin: 0.25rem 0 0.9rem; }
+.abspieler audio { flex: 1 1 240px; max-width: 520px; height: 48px; }
+.nochoffen { display: inline-block; margin-left: 0.5rem; padding: 0 0.6rem; border-radius: 999px; background: var(--orange); color: var(--nacht); font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.luecke { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.8rem 1.25rem; }
+.luecke > div { flex: 1 1 16rem; }
+.luecke h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.35; max-width: 60ch; }
+.luecke .loesung p { color: var(--tinte); }
+.gross-details .sechs label { background: var(--feld); }
+
+.uhr { position: sticky; bottom: calc(0.75rem + env(safe-area-inset-bottom)); z-index: 3; display: flex; align-items: center; gap: 1rem; padding: 0.6rem 0.8rem 0.6rem 1.4rem; background: #3a45ff; color: #fff; border-radius: 999px; }
+.uhr-wert { font-family: var(--titel); font-size: 1.625rem; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.uhr .textknopf { margin-left: auto; padding: 0 0.6rem; color: #fff; }
+.uhr.um { background: var(--gelb); color: var(--nacht); }
+.uhr.um .textknopf { color: var(--nacht); }
+
+@media (min-width: 720px) { .kacheln.drei { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .zuordnung > div { grid-template-columns: minmax(0, 1fr); padding: 0.9rem; }
+  .lernen .knoepfe .knopf { flex: 1 1 auto; }
+  .uhr { font-size: 0.875rem; border-radius: 24px; line-height: 1.25; }
+  .karte-gross { min-height: 280px; }
+}

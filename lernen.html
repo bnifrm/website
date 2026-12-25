@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fachgespräch trainieren – Kaufleute für Büromanagement</title>
+  <meta name="description" content="Kostenloser Prüfungstrainer für das Fachgespräch der Kaufleute für Büromanagement: Marketing und Vertrieb, Personalwirtschaft. Mit Aufgaben, Quiz, Karteikarten, Fällen und PDF-Export." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css?v=9" />
+  <link rel="stylesheet" href="/lernen.css?v=10" />
+  <script src="/seite.js?v=26"></script>
+  <script src="/lernen.js?v=10"></script>
+</head>
+<body>
+  <main class="lernen">
+    <h1>Fachgespräch trainieren</h1>
+    <nav id="reiter" class="reiter" aria-label="Bereiche des Trainers"></nav>
+    <p id="speicher" class="warnhinweis" role="alert" hidden>Dieser Browser speichert gerade nichts, zum Beispiel im privaten Modus. Erstelle dein PDF, bevor du die Seite schließt.</p>
+    <div id="inhalt"></div>
+  </main>
+  <div id="zeit" class="uhr" hidden>
+    <span id="zeit-wert" class="uhr-wert" role="timer"></span>
+    <span id="zeit-text"></span>
+    <button id="zeit-stopp" class="textknopf" type="button">Stopp</button>
+  </div>
+
+  <script>
+    starte(() => zeigeAbschnitt("lernen", document.querySelector("main"), starteTrainer));
+  </script>
+</body>
+</html>

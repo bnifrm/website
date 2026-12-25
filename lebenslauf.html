@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lebenslauf – bueni.info</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css?v=9" />
+  <script src="/seite.js?v=9"></script>
+  <script src="/tresor.js?v=9"></script>
+</head>
+<body>
+  <main class="cv">
+    <h1>Lebenslauf</h1>
+    <p class="unterzeile">Dieser Bereich ist mit einer PIN geschützt.</p>
+    <form id="pin" class="felder oben">
+      <label class="eingabe">PIN
+        <input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+      </label>
+      <button class="knopf voll" type="submit">Lebenslauf öffnen</button>
+      <p class="hinweis" role="status"></p>
+    </form>
+  </main>
+
+  <script>
+    starte(() => pinFormular(document.getElementById("pin"), ({ text }) => {
+      merkeFreigabe(); // damit sind auch unfertige Abschnitte offen
+      document.querySelector("main").innerHTML = text;
+      scrollTo(0, 0);
+    }));
+  </script>
+</body>
+</html>

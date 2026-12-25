@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bueni.info</title>
+  <meta name="description" content="Bünis Prüfungstrainer für das Fachgespräch der Kaufleute für Büromanagement: Aufgaben, Quiz, Karteikarten, Probeprüfung und eine Quizshow." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css?v=14" />
+  <script src="/seite.js?v=25"></script>
+  <script src="/spielstart.js?v=2"></script>
+</head>
+<body>
+  <main>
+    <h1 class="start-titel">Fit fürs Fachgespräch</h1>
+    <p class="einstieg">Spielend üben oder in Ruhe lernen, für Kaufleute für Büromanagement.</p>
+
+    <div class="doppel">
+      <a class="hub-spiel gross" href="/spiele.html?spiel=quizshow">
+        <span class="hub-bild" data-szene="quizshow" aria-hidden="true"></span>
+        <span class="hub-text">
+          <strong>Quizshow</strong>
+          <span>Fragen zu allen zehn Wahlqualifikationen. Schaffst du es ins Scoreboard?</span>
+          <span class="hub-knopf">Jetzt spielen</span>
+        </span>
+      </a>
+      <a class="hub-spiel gross lernkachel" href="/lernen.html">
+        <span class="faecher" aria-hidden="true"><span>USP</span><span>SWOT</span><span>AIDA</span></span>
+        <span class="hub-text">
+          <strong>Lernen</strong>
+          <span>22 Kapitel, Aufgaben, Karteikarten und eine Probeprüfung.</span>
+          <span class="hub-knopf">Training starten</span>
+        </span>
+      </a>
+    </div>
+
+    <section id="probefrage" class="probefrage abschnitt" aria-label="Frage zum Ausprobieren" hidden></section>
+
+    <section class="abschnitt">
+      <h2>So kannst du üben</h2>
+      <div id="lernen">
+        <div class="kacheln start">
+          <a class="kachel dunkel breit hoch" href="/lernen.html#faelle">
+            <div class="bild uhrzeit" aria-hidden="true">20:00</div>
+            <div><h3>Fachgespräch-Simulator</h3><p>Fall ziehen, vorbereiten, vortragen, Nachfragen beantworten. Mit Timer und Aufnahme.</p></div>
+          </a>
+          <a class="kachel breit" style="--k:var(--minze)" href="/lernen.html#lernen">
+            <div class="zeilenbild" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div><h3>Lernstoff und Aufgaben</h3><p>22 Kapitel, 90 Aufgaben mit Lösungen.</p></div>
+          </a>
+          <a class="kachel" style="--k:var(--gelb)" href="/lernen.html#quiz">
+            <div class="bild zahl" aria-hidden="true">117</div>
+            <div><h3>Quiz</h3><p>Fragen mit Erklärung</p></div>
+          </a>
+          <a class="kachel" style="--k:var(--rosa)" href="/lernen.html#karten">
+            <div class="stapel" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div><h3>Karten</h3><p>Begriffe, Fristen, Formeln</p></div>
+          </a>
+          <a class="kachel breit" style="--k:var(--orange)" href="/lernen.html#rechnen">
+            <div class="bild rechnung" aria-hidden="true">6 ÷ 50 = 12 %</div>
+            <div><h3>Rechentrainer</h3><p>15 Aufgabentypen, jedes Mal mit neuen Zahlen.</p></div>
+          </a>
+          <a class="kachel breit" style="--k:var(--himmel)" href="/lernen.html#auswertung">
+            <div class="bild zahl" aria-hidden="true">PDF</div>
+            <div><h3>Auswertung</h3><p>Alle Antworten als PDF, fertig zum Prüfen durch eine KI.</p></div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="abschnitt">
+      <h2>Kurze Pause?</h2>
+      <a class="hub-spiel pausenspiel" href="/spiele.html?spiel=snake">
+        <span class="hub-bild" data-szene="snake" aria-hidden="true"></span>
+        <span class="hub-text">
+          <strong>Snake</strong>
+          <span>Der Klassiker mit verschiedenen Maps, Tempos und Skins.</span>
+          <span class="hub-knopf">Snake spielen</span>
+        </span>
+      </a>
+    </section>
+
+    <section class="abschnitt" id="projekte">
+      <h2>Projekte</h2>
+      <div id="liste"></div>
+    </section>
+  </main>
+
+  <script>
+    const zeigeProjekte = async () => {
+      const liste = document.getElementById("liste");
+      const hinweis = (text) => {
+        const zeile = el("div", "zeile");
+        zeile.append(el("p", "", text));
+        liste.replaceChildren(zeile);
+      };
+      try {
+        const projekte = await ladeProjekte();
+        if (!projekte.length) hinweis("Noch keine Projekte eingetragen.");
+
+        projekte.forEach((p) => {
+          const neuestes = p.eintraege.map((e) => e.datum).filter(Boolean).sort().pop();
+          const zeile = link("", "/projekt.html?id=" + encodeURIComponent(p.id), "zeile");
+          zeile.append(el("h3", "", p.titel), el("p", "", p.beschreibung));
+
+          const fakten = [];
+          if (p.technik && p.technik.length) fakten.push("Mit " + p.technik.join(", "));
+          if (neuestes) fakten.push("zuletzt aktualisiert am " + datum(neuestes));
+          if (fakten.length) zeile.append(el("p", "fakten", fakten.join(", ")));
+          liste.append(zeile);
+        });
+      } catch {
+        hinweis("Die Projekte konnten nicht geladen werden. Meist steckt ein Tippfehler in projekte.json.");
+      }
+      // Die Liste kommt erst nach dem Laden dazu, deshalb hier noch einmal zum Ziel springen.
+      if (location.hash === "#projekte") document.getElementById("projekte").scrollIntoView();
+    };
+    // Eine echte Quizfrage aus dem Trainer, direkt auf der Startseite.
+    const zeigeProbefrage = async () => {
+      const box = document.getElementById("probefrage");
+      try {
+        const antwort = await fetch("/lernen-daten.json?v=" + VERSION);
+        const { quiz } = await antwort.json();
+        const fragen = quiz.filter((q) => q.art === "wahl" && q.f.length < 90 && [q.r, ...q.x].every((t) => t.length < 60)).sort(() => Math.random() - 0.5);
+        let nr = 0;
+        const stelle = () => {
+          const q = fragen[nr++ % fragen.length];
+          const antworten = el("div", "antworten");
+          const aufloesung = el("div", "aufloesung");
+          aufloesung.setAttribute("role", "status");
+          [q.r, ...q.x].sort(() => Math.random() - 0.5).forEach((t) => {
+            const b = el("button", "", t);
+            b.type = "button";
+            b.onclick = () => {
+              [...antworten.children].forEach((x) => { x.disabled = true; if (x.textContent === q.r) x.classList.add("richtig"); });
+              if (t !== q.r) b.classList.add("falsch");
+              const weiter = el("button", "weiter", "Nächste Frage");
+              weiter.type = "button";
+              weiter.onclick = () => { stelle(); box.querySelector("button").focus({ preventScroll: true }); };
+              aufloesung.replaceChildren(el("p", "", (t === q.r ? "Richtig. " : "Leider falsch. ") + q.e), weiter);
+            };
+            antworten.append(b);
+          });
+          aufloesung.append(el("p", "", "Tipp auf eine Antwort, dann siehst du die Erklärung."));
+          const kopf = el("div");
+          kopf.append(el("p", "klein", "Kurz testen"), el("h2", "", q.f));
+          box.replaceChildren(kopf, antworten, aufloesung);
+        };
+        stelle();
+        box.hidden = false;
+      } catch { /* Ohne Frage bleibt die Startseite einfach ohne diese Karte. */ }
+    };
+
+    starte(() => {
+      baueHub();
+      if (istOffen("lernen")) zeigeProbefrage();
+      zeigeAbschnitt("lernen", document.getElementById("lernen"), () => {});
+      zeigeAbschnitt("projekte", document.getElementById("liste"), zeigeProjekte);
+      if (location.hash === "#projekte") document.getElementById("projekte").scrollIntoView();
+    });
+  </script>
+</body>
+</html>

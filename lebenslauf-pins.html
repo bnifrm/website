@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIN-Liste – bueni.info</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css?v=9" />
+  <script src="/seite.js?v=9"></script>
+  <script src="/tresor.js?v=9"></script>
+</head>
+<body>
+  <!-- Diese Seite ändert nichts auf der Website. Sie baut nur eine neue lebenslauf.json,
+       die erst durch das Hochladen ins Repo gilt. -->
+  <main>
+    <h1>PIN-Liste</h1>
+    <p id="text" class="unterzeile">Diesen Bereich öffnet nur die Master-PIN.</p>
+    <form id="pin" class="felder oben">
+      <label class="eingabe">Master-PIN
+        <input type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+      </label>
+      <button class="knopf voll" type="submit">Öffnen</button>
+      <p class="hinweis" role="status"></p>
+    </form>
+    <p id="neustart" class="hinweis"></p>
+
+    <div id="bearbeiten" hidden>
+      <label class="eingabe oben" for="liste">Alle PINs, die gelten sollen</label>
+      <p class="hinweis">Eine pro Zeile. Nach einem Leerzeichen kannst du eine Notiz schreiben, z. B. wer die PIN bekommen hat. Liste und Notizen kann nur die Master-PIN lesen. Wer nicht in der Liste steht, kommt nicht mehr hinein.</p>
+      <textarea id="liste" rows="8" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-top:.75rem; max-width:720px"></textarea>
+      <p id="warnung" class="hinweis" role="status"></p>
+
+      <details id="masterbereich" style="margin-top:1rem">
+        <summary id="mastertitel">Master-PIN ändern</summary>
+        <p class="hinweis" style="margin-top:0">Mindestens 10 Zeichen, Ziffern oder Buchstaben. Schreib sie dir sicher auf, sie lässt sich nicht wiederherstellen.</p>
+        <div class="felder oben">
+          <label class="eingabe">Neue Master-PIN
+            <input id="master1" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" />
+          </label>
+          <label class="eingabe">Master-PIN wiederholen
+            <input id="master2" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" />
+          </label>
+        </div>
+      </details>
+      <div class="knoepfe" style="align-items:center">
+        <button id="laden" class="knopf" type="button">Neuen Lebenslauf laden</button>
+        <input id="ladedatei" type="file" accept=".html,.txt,text/html,text/plain" hidden />
+      </div>
+      <p id="geladen" class="hinweis" role="status">Ohne neue Datei bleibt der jetzige Lebenslauf erhalten.</p>
+      <details>
+        <summary>Text des Lebenslaufs bearbeiten</summary>
+        <textarea id="inhalt" rows="20" aria-label="Lebenslauf als HTML" autocapitalize="off" autocorrect="off" spellcheck="false" style="font-size:.9375rem"></textarea>
+      </details>
+      <div class="knoepfe">
+        <button id="datei" class="knopf voll" type="button">Datei erstellen</button>
+        <button id="kopie" class="knopf" type="button">Inhalt kopieren</button>
+      </div>
+      <p id="ergebnis" class="hinweis" role="status"></p>
+    </div>
+  </main>
+
+  <script>
+    starte(async () => {
+      const MASTER_LAENGE = 10; // Mindestlänge der Master-PIN
+      const $ = (id) => document.getElementById(id);
+      const zeilen = () => $("liste").value.split("\n").map((z) => z.trim()).filter(Boolean);
+      const pins = () => [...new Set(zeilen().map((z) => z.split(/\s+/)[0]))];
+      const anzahl = () => `${pins().length} ${pins().length === 1 ? "PIN gilt" : "PINs gelten"}`;
+      let master = "";          // die Master-PIN, mit der du dich angemeldet hast
+      let einrichten = false;   // true: Es wird eine neue Master-PIN festgelegt
+
+      const pruefe = () => {
+        const kurz = pins().filter((p) => p.length < 8);
+        $("warnung").textContent = kurz.length
+          ? `Leicht zu knacken: ${kurz.join(", ")}. Wer die Datei herunterlädt, kann kurze PINs mit einem Programm durchprobieren. Sicherer sind mindestens 10 zufällige Buchstaben und Ziffern.`
+          : "";
+      };
+
+      const oeffneListe = (text, liste) => {
+        $("pin").remove();
+        $("neustart").remove();
+        $("liste").value = liste;
+        $("inhalt").value = text;
+        $("bearbeiten").hidden = false;
+        if (einrichten) {
+          $("masterbereich").open = true;
+          $("mastertitel").textContent = "Master-PIN festlegen";
+          $("datei").parentElement.before($("masterbereich"));
+        }
+        $("text").textContent = einrichten
+          ? "Leg deine Master-PIN fest, erstelle die Datei und lade sie als lebenslauf.json in dein Repo hoch. Ab dann öffnet nur noch die Master-PIN diese Seite."
+          : "Ändere die Liste, erstelle die Datei und lade sie als lebenslauf.json in dein Repo hoch. Erst dann gilt die neue Liste.";
+        pruefe();
+      };
+
+      const modusEinrichten = (hinweis) => {
+        einrichten = true;
+        $("text").textContent = hinweis;
+        const eingabe = $("pin").querySelector("input");
+        eingabe.type = "text";
+        eingabe.value = "";
+        eingabe.previousSibling.textContent = "Gültige PIN für den Lebenslauf ";
+        $("pin").querySelector("button").textContent = "Weiter";
+        $("pin").querySelector("[role=status]").textContent = "";
+        $("neustart").textContent = "";
+      };
+
+      // Bis zur ersten Datei mit Master-PIN läuft die Einrichtung über eine normale PIN.
+      try {
+        const t = await (await fetch("/lebenslauf.json", { cache: "no-store" })).json();
+        if (!t.verwaltung) modusEinrichten("Es gibt noch keine Master-PIN. Gib eine PIN ein, die gerade für den Lebenslauf gilt, dann legst du sie fest.");
+        else {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "textknopf";
+          b.textContent = "Master-PIN vergessen?";
+          b.onclick = () => modusEinrichten("Ohne Master-PIN ist die alte Liste nicht lesbar. Mit einer PIN, die für den Lebenslauf gilt, kannst du eine neue Liste und eine neue Master-PIN anlegen. Sie gelten erst, wenn du die Datei in dein Repo hochlädst.");
+          $("neustart").append(b);
+        }
+      } catch { /* Das Formular meldet den Ladefehler beim Absenden. */ }
+
+      pinFormular($("pin"), ({ text, liste }, pin) => {
+        if (einrichten) {
+          let alt = "";
+          try { alt = localStorage.getItem("lebenslauf-pins") || ""; } catch { /* keine gemerkte Liste */ }
+          oeffneListe(text, alt || pin);
+          return "";
+        }
+        if (liste === null) return "Das ist eine PIN für den Lebenslauf. Hier brauchst du die Master-PIN.";
+        master = pin;
+        // Früher lag die Liste unverschlüsselt im Browser, jetzt steckt sie in der Datei.
+        try { localStorage.removeItem("lebenslauf-pins"); } catch { /* nichts gespeichert */ }
+        oeffneListe(text, liste);
+        return "";
+      });
+
+      const baue = async () => {
+        const melde = (t) => { $("ergebnis").textContent = t; return null; };
+        const [m1, m2] = [$("master1").value.trim(), $("master2").value.trim()];
+        let gilt = master;
+        if (einrichten || m1 || m2) {
+          $("masterbereich").open = true;
+          if (m1.length < MASTER_LAENGE) return melde(`Die Master-PIN braucht mindestens ${MASTER_LAENGE} Zeichen.`);
+          if (/\s/.test(m1)) return melde("Die Master-PIN darf keine Leerzeichen enthalten.");
+          if (m1 !== m2) return melde("Die beiden Eingaben der Master-PIN sind verschieden.");
+          gilt = m1;
+        }
+        if (!pins().length) return melde("Trag mindestens eine PIN ein.");
+        if (pins().includes(gilt)) return melde("Die Master-PIN darf nicht in der Liste stehen.");
+        melde("Die Datei wird erstellt.");
+        return JSON.stringify(await verschliesse($("inhalt").value, pins(), gilt, zeilen().join("\n")));
+      };
+
+      $("laden").addEventListener("click", () => $("ladedatei").click());
+      $("ladedatei").addEventListener("change", async () => {
+        const datei = $("ladedatei").files[0];
+        if (!datei) return;
+        const text = await datei.text();
+        $("ladedatei").value = "";
+        if (!text.includes("cv-kopf")) { $("geladen").textContent = "Das ist keine Lebenslauf-Datei für diese Seite."; return; }
+        $("inhalt").value = text.trim();
+        $("geladen").textContent = `${datei.name} ist geladen. Erstelle jetzt die Datei und lade sie in dein Repo hoch.`;
+      });
+      $("liste").addEventListener("input", pruefe);
+      $("datei").addEventListener("click", async () => {
+        const json = await baue();
+        if (!json) return;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+        a.download = "lebenslauf.json";
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        $("ergebnis").textContent = `Fertig, ${anzahl()} nach dem Hochladen. Die Datei muss genau lebenslauf.json heißen, ohne Zusatz wie „2“.`;
+      });
+      $("kopie").addEventListener("click", async () => {
+        const json = await baue();
+        if (!json) return;
+        try {
+          await navigator.clipboard.writeText(json);
+          $("ergebnis").textContent = `Kopiert, ${anzahl()} nach dem Speichern. Öffne lebenslauf.json auf GitHub, ersetze den ganzen Inhalt und speichere.`;
+        } catch {
+          $("ergebnis").textContent = "Kopieren hat nicht geklappt. Nimm stattdessen „Datei erstellen“.";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
