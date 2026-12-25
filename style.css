@@ -379,8 +379,15 @@ a.zeile:active, button.zeile:active { transform: scale(0.99); }
   .cv .abschnitt > div { display: block; }
   .cv .profil { font-size: 10.6pt; line-height: 1.45; max-width: none; }
   .station, .station.knapp, .zeile { display: grid; grid-template-columns: 33mm minmax(0, 1fr); gap: 0 5mm; padding: 2.4mm 0; border-top: 0.3mm solid var(--linie); border-radius: 0; break-inside: avoid; }
+  /* Lange Einträge dürfen umbrechen. Safari kann das nur ohne Raster, sonst schiebt es sie ganz auf die nächste Seite. */
+  .station, .station.knapp { display: block; position: relative; padding-left: 38mm; break-inside: auto; }
+  .station.knapp, .station li, .cv h2, .cv .station h3 { break-inside: avoid; }
+  /* Unsichtbarer Platzhalter: Eine Überschrift steht nie allein am Seitenende, auch nicht in Safari. */
+  .cv h2::after, .cv .station h3::after { content: ""; display: block; height: 20mm; margin-bottom: -20mm; }
+  .station > .zeit { position: absolute; left: 0; top: 2.4mm; width: 33mm; }
   .station .zeit { font-size: 9.6pt; line-height: 1.45; margin: 0; }
-  .station ul { gap: 0.7mm; margin-top: 1.3mm; }
+  .station ul { display: block; margin-top: 1.3mm; }
+  .station li + li { margin-top: 0.7mm; }
   .station li { max-width: none; padding-left: 4mm; }
   .station li::before { top: 0.5em; width: 1.4mm; height: 1.4mm; }
   .zeile h3, .zeile p { margin: 0; }
