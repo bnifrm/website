@@ -29,6 +29,15 @@
     "eintraege": [
       {
         "datum": "2026-12-25",
+        "titel": "v1.1 – Heute lernen",
+        "tag": "Update",
+        "notizen": "Jeden Tag ein fertiges Lernpaket für 10, 15 oder 30 Minuten: Karteikarten, Quiz, Rechnen, Prüferfragen und Kurzfälle.\nFalsches kommt schnell wieder, Gekonntes in immer größeren Abständen.\nMit Prüfungstermin passt sich das Paket an, in den letzten zwei Tagen wird nur noch wiederholt.\nWochenübersicht mit deinen Lerntagen.\nBeim Wechsel zwischen den Bereichen beginnt die Seite jetzt immer oben.",
+        "link": "https://bueni.info/lernen.html#heute",
+        "linktext": "Heute lernen",
+        "dateien": []
+      },
+      {
+        "datum": "2026-12-25",
         "titel": "v1.0 – Prüfungstrainer mit Simulator",
         "tag": "Release",
         "notizen": "22 Kapitel zu Marketing und Vertrieb und Personalwirtschaft mit 90 Aufgaben.\nQuiz, Karteikarten und Rechentrainer.\nFachgespräch-Simulator mit 10 Fällen: 20 Minuten Vorbereitung, 20 Minuten Gespräch, eigene Aufnahme und Checkliste.\n„Meine Lücken“ sammelt, was noch fehlt.\nPDF-Export mit allen Antworten zur Korrektur durch eine KI.",
