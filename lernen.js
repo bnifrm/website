@@ -3,7 +3,7 @@
 let D;                       // Inhalte
 let S;                       // Lernstand
 const SCHLUESSEL = "fachgespraech-v1";
-const LEER = () => ({ v: 1, name: "", termin: "", text: {}, status: {}, kann: {}, quiz: {}, karten: {}, rechnen: [], wertung: {}, haken: {}, noten: {}, pruefung: null, luecken: {}, laeufe: {} });
+const LEER = () => ({ v: 1, name: "", termin: "", text: {}, status: {}, kann: {}, quiz: {}, karten: {}, rechnen: [], wertung: {}, haken: {}, noten: {}, pruefung: null, luecken: {}, laeufe: {}, wdh: {}, heute: null, tage: {}, dauer: 15, simTag: "" });
 const $ = (id) => document.getElementById(id);
 
 /* ---------- Kleine Helfer ---------- */
@@ -81,6 +81,7 @@ function einschaetzung(id) {
     const b = h("button", { type: "button", className: "wahl", "aria-pressed": String(S.status[id] === wert) }, text);
     b.onclick = () => {
       S.status[id] = S.status[id] === wert ? undefined : wert;
+      if (S.status[id]) merkeWdh(id, wert === "sicher", true); else delete S.wdh[id];
       [...gruppe.children].forEach((c, i) => c.setAttribute("aria-pressed", String(S.status[id] === ["sicher", "ueben"][i])));
       merke();
     };
@@ -122,20 +123,16 @@ const stat = {
 
 /* ---------- Übersicht ---------- */
 function seiteUebersicht(ziel) {
-  const tage = () => {
-    if (!S.termin) return "";
-    const d = Math.round((new Date(S.termin + "T00:00") - new Date(new Date().toDateString())) / 864e5);
-    return d > 1 ? `Noch ${d} Tage bis zur Prüfung.` : d === 1 ? "Morgen ist die Prüfung. Heute nur noch wiederholen." : d === 0 ? "Heute ist die Prüfung. Viel Erfolg!" : "Der Termin liegt in der Vergangenheit.";
-  };
-  const tageText = h("p", { className: "tage", role: "status" }, tage());
+  const paket = h("div", {}, paketKarte(false));
   const naechstes = D.kapitel.find((k) => !S.kann[k.id]) || D.kapitel[0];
   const zeile = (name, tab, [a, b], einheit) => h("a", { className: "kachel stand", href: "#" + tab, "data-tab": tab },
     h("div", { className: "bild zahl", "aria-hidden": "true" }, Math.round((a / b) * 100) + " %"), h("div", {}, h("h3", {}, name), h("p", {}, `${a} von ${b} ${einheit}`), balken(a, b)));
 
   ziel.append(
+    paket,
     h("p", { className: "einstieg" }, "Trainiere für das Fachgespräch der Kaufleute für Büromanagement in den Wahlqualifikationen Marketing und Vertrieb sowie Personalwirtschaft. Am Ende bekommst du alle Fragen und deine Antworten als PDF, das eine KI prüfen kann."),
     h("div", { className: "knoepfe" },
-      h("a", { className: "knopf voll", href: "#lernen/" + naechstes.id }, `Weiter mit ${naechstes.id}`),
+      h("a", { className: "knopf", href: "#lernen/" + naechstes.id }, `Kapitel ${naechstes.id} lesen`),
       h("a", { className: "knopf", href: "#faelle" }, "Fachgespräch simulieren")),
     abschnitt("Dein Stand", h("div", { className: "kacheln drei" },
       zeile("Aufgaben", "lernen", stat.aufgaben(), "beantwortet"),
@@ -146,11 +143,7 @@ function seiteUebersicht(ziel) {
       h("a", { className: "kachel stand", href: "#rechnen", "data-tab": "rechnen" },
         h("div", { className: "bild zahl", "aria-hidden": "true" }, String(S.rechnen.length)),
         h("div", {}, h("h3", {}, "Rechnen"), h("p", {}, S.rechnen.length ? `gerechnet, ${S.rechnen.filter((r) => r.ok).length} davon richtig` : "Noch nichts gerechnet"))))),
-    abschnitt("Prüfungstermin",
-      h("div", { className: "zeile" },
-        h("label", { className: "eingabe" }, "Datum aus deiner Einladung",
-          h("input", { type: "date", value: S.termin, onchange: (e) => { S.termin = e.target.value; tageText.textContent = tage(); merke(); } })),
-        tageText)),
+    abschnitt("Prüfungstermin", terminZeile(() => paket.replaceChildren(paketKarte(false)))),
     abschnitt("So läuft es ab",
       [["5 Min.", "Einführung", "Du bekommst zwei praxisbezogene Aufgaben und wählst eine."],
        ["20 Min.", "Vorbereitung", "Du löst den Fall allein. Deine Notizen werden nicht bewertet."],
@@ -260,27 +253,33 @@ function seiteQuiz(ziel) {
   aktualisiere();
 }
 
-function quizFrage(ziel) {
-  const q = runde.fragen[runde.i];
+// Antworten und Rückmeldung zu einer Quizfrage. danach(ok) liefert den Knopf (oder mehrere), mit dem es weitergeht.
+function quizAufgabe(q, danach) {
   const rueck = h("div", { className: "rueckmeldung", role: "status" });
   const fertig = (ok, antwort, loesung) => {
-    const alt = S.quiz[q.id];
-    S.quiz[q.id] = { r: ok, a: antwort, n: (alt?.n || 0) + 1 };
-    if (ok) runde.richtig++; else runde.falsch.push(q);
+    S.quiz[q.id] = { r: ok, a: antwort, n: (S.quiz[q.id]?.n || 0) + 1 };
+    merkeWdh(q.id, ok);
+    const weiter = danach(ok);
     schreibe();
-    const weiter = knopf(runde.i + 1 < runde.fragen.length ? "Nächste Frage" : "Ergebnis ansehen", () => { runde.i++; zeige(); }, "voll");
     rueck.className = "rueckmeldung " + (ok ? "gut" : "schlecht");
     rueck.append(h("p", {}, h("strong", {}, ok ? "Richtig." : "Nicht richtig."), " ", ok ? "" : loesung), q.e ? h("p", {}, q.e) : "", weiter);
-    weiter.focus({ preventScroll: true });
+    (weiter.matches("button") ? weiter : weiter.querySelector("button")).focus({ preventScroll: true });
     rueck.scrollIntoView({ block: "nearest" });
   };
+  return [q.art === "wahl" ? wahlFrage(q, fertig) : q.art === "ordnen" ? ordneFrage(q, fertig) : zuordnenFrage(q, fertig), rueck];
+}
+
+function quizFrage(ziel) {
+  const q = runde.fragen[runde.i];
+  const [antworten, rueck] = quizAufgabe(q, (ok) => {
+    if (ok) runde.richtig++; else runde.falsch.push(q);
+    return knopf(runde.i + 1 < runde.fragen.length ? "Nächste Frage" : "Ergebnis ansehen", () => { runde.i++; zeige(); nachOben(); }, "voll");
+  });
   ziel.append(
     h("div", { className: "quizkopf" }, h("span", {}, `Frage ${runde.i + 1} von ${runde.fragen.length}`), h("span", {}, `${q.k} ${kapitel(q.k).titel}`),
       h("button", { type: "button", className: "textknopf", onclick: () => { runde = null; zeige(); } }, "Beenden")),
     balken(runde.i, runde.fragen.length),
-    h("h2", { className: "frage" }, q.f),
-    q.art === "wahl" ? wahlFrage(q, fertig) : q.art === "ordnen" ? ordneFrage(q, fertig) : zuordnenFrage(q, fertig),
-    rueck);
+    h("h2", { className: "frage" }, fest(q.f)), antworten, rueck);
 }
 
 function wahlFrage(q, fertig) {
@@ -352,6 +351,27 @@ function quizEnde(ziel) {
 }
 
 /* ---------- Karteikarten ---------- */
+// Lange Wörter dürfen auf schmalen Handys an diesen Stellen getrennt werden, z. B. Beitrags-bemessungs-grenze.
+const TRENNSTELLE = /bemessungs|grenze|versicherung|management|klausel|schutz|klage|bescheid|bedarf|preis|frist|förderung|beschreibung|profil|gespräch|forschung|verdiener|gründe/g;
+const trenne = (t) => t.replace(/\p{L}{15,}/gu, (wort) => wort.replace(TRENNSTELLE, (teil, i) => (i > 3 ? "\u00ad" : "") + teil));
+
+// Karte zum Umdrehen mit den Knöpfen darunter. weiter(gewusst) entscheidet, wie es weitergeht.
+function karteZumDrehen(c, weiter, nein = "Nochmal zeigen") {
+  const antwort = h("div", { className: "karten-rueck", role: "status" });
+  const karte = h("div", { className: "karte-gross" }, h("div", { className: "seite vorn" }, h("h2", {}, trenne(c.v))), h("div", { className: "seite hinten" }, h("h3", {}, trenne(c.v)), antwort));
+  const drehe = () => {
+    if (karte.classList.contains("gedreht")) return;
+    karte.classList.add("gedreht");
+    antwort.append(h("p", {}, trenne(fest(c.h))));
+    const gut = knopf("Gewusst", () => weiter(true), "voll");
+    leiste.replaceChildren(gut, knopf(nein, () => weiter(false)));
+    gut.focus({ preventScroll: true });
+  };
+  karte.addEventListener("click", drehe);
+  const leiste = h("div", { className: "knoepfe" }, knopf("Umdrehen", drehe, "voll"));
+  return [karte, leiste];
+}
+
 let stapel = null;
 let kartenWahl = "alle";
 function seiteKarten(ziel) {
@@ -373,22 +393,17 @@ function seiteKarten(ziel) {
     return;
   }
   const c = stapel.karten[stapel.i];
-  const antwort = h("div", { className: "karten-rueck", role: "status" });
-  const weiter = (gut) => { S.karten[c.id] = gut ? Math.min(3, (S.karten[c.id] || 0) + 1) : 0; if (gut) stapel.gut++; schreibe(); stapel.i++; zeige(); };
-  const karte = h("div", { className: "karte-gross" }, h("div", { className: "seite vorn" }, h("h2", {}, c.v)), h("div", { className: "seite hinten" }, h("h3", {}, c.v), antwort));
-  const drehe = () => {
-    if (karte.classList.contains("gedreht")) return;
-    karte.classList.add("gedreht");
-    antwort.append(h("p", {}, c.h));
-    const gut = knopf("Gewusst", () => weiter(true), "voll");
-    leiste.replaceChildren(gut, knopf("Nochmal zeigen", () => weiter(false)));
-    gut.focus({ preventScroll: true });
+  const weiter = (gut) => {
+    S.karten[c.id] = gut ? Math.min(3, (S.karten[c.id] || 0) + 1) : 0;
+    merkeWdh(c.id, gut);
+    if (gut) stapel.gut++;
+    schreibe();
+    stapel.i++;
+    zeige();
   };
-  karte.addEventListener("click", drehe);
-  const leiste = h("div", { className: "knoepfe" }, knopf("Umdrehen", drehe, "voll"));
   ziel.append(h("div", { className: "quizkopf" }, h("span", {}, `Karte ${stapel.i + 1} von ${stapel.karten.length}`), h("span", {}, kapitel(c.k)?.titel || c.k),
     h("button", { type: "button", className: "textknopf", onclick: () => { stapel = null; zeige(); } }, "Beenden")),
-    karte, leiste);
+    ...karteZumDrehen(c, weiter));
 }
 
 /* ---------- Rechentrainer ---------- */
@@ -418,12 +433,8 @@ const liesZahl = (t) => {
   else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
   return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
 };
-let rechenTyp = "zufall";
-let rechnung = null;
-function seiteRechnen(ziel) {
-  const neu = () => { const t = rechenTyp === "zufall" ? aus(...Object.keys(RECHNEN)) : rechenTyp; rechnung = { typ: t, ...RECHNEN[t][1]() }; };
-  if (!rechnung) neu();
-  const q = rechnung;
+// Eingabe und Rechenweg zu einer Rechenaufgabe. danach(ok) liefert den Knopf, mit dem es weitergeht.
+function rechenFrage(q, danach) {
   const ein = h("input", { type: "text", inputMode: "decimal", autocomplete: "off", "aria-label": "Dein Ergebnis" });
   const rueck = h("div", { className: "rueckmeldung", role: "status" });
   const form = h("form", { className: "rechenform", onsubmit: (e) => {
@@ -433,22 +444,33 @@ function seiteRechnen(ziel) {
     const ok = Math.abs(n - q.a) <= (q.t || 0.005);
     S.rechnen.push({ t: RECHNEN[q.typ][0], f: q.f, a: ein.value.trim(), l: q.l, ok });
     S.rechnen = S.rechnen.slice(-100);
+    merkeWdh("r:" + q.typ, ok);
+    const weiter = danach(ok);
     schreibe();
     ein.disabled = true;
     pruefen.remove();
-    const weiter = knopf("Nächste Aufgabe", () => { neu(); zeige(); }, "voll");
     rueck.className = "rueckmeldung " + (ok ? "gut" : "schlecht");
     rueck.replaceChildren(h("p", {}, h("strong", {}, ok ? "Richtig." : "Nicht richtig.")), h("p", {}, q.l), weiter);
     weiter.focus({ preventScroll: true });
   } });
   const pruefen = h("button", { type: "submit", className: "knopf voll" }, "Prüfen");
   form.append(h("div", { className: "mit-einheit" }, ein, h("span", {}, q.e)), pruefen);
+  return [form, rueck];
+}
+
+let rechenTyp = "zufall";
+let rechnung = null;
+function seiteRechnen(ziel) {
+  const neu = () => { const t = rechenTyp === "zufall" ? aus(...Object.keys(RECHNEN)) : rechenTyp; rechnung = { typ: t, ...RECHNEN[t][1]() }; };
+  if (!rechnung) neu();
+  const q = rechnung;
+  const [form, rueck] = rechenFrage(q, () => knopf("Nächste Aufgabe", () => { neu(); zeige(); }, "voll"));
   ziel.append(
     h("p", { className: "unterzeile" }, "Jede Aufgabe kommt mit neuen Zahlen. Rechne mit dem Taschenrechner und schreib die Schritte mit."),
     h("div", { className: "felder oben" }, h("label", { className: "eingabe" }, "Aufgabentyp",
       h("select", { onchange: (e) => { rechenTyp = e.target.value; neu(); zeige(); } },
         h("option", { value: "zufall" }, "Zufällig gemischt"), Object.entries(RECHNEN).map(([k, [t]]) => h("option", { value: k, selected: rechenTyp === k }, t))))),
-    h("h2", { className: "frage" }, q.f), form, rueck,
+    h("h2", { className: "frage" }, fest(q.f)), form, rueck,
     h("p", { className: "hinweis" }, "Formeln findest du unter ", h("a", { href: "#nachschlagen" }, "Nachschlagen"), "."));
 }
 
@@ -611,8 +633,8 @@ const fallKopf = (f) => [
   h("ol", { className: "auftraege" }, f.auftraege.map((a) => h("li", {}, a)))];
 const fallTeil = (f) => (f.id[0] === "M" ? "Marketing und Vertrieb" : "Personalwirtschaft");
 
-// Betrag und Eurozeichen bleiben in einer Zeile.
-const fest = (t) => t.replace(/ €/g, "\u00a0€");
+// Was zusammengehört, bleibt in einer Zeile: 5.000 €, 12 %, z. B.
+const fest = (t) => t.replace(/ ([€%])/g, "\u00a0$1").replace(/\bz\. B\./g, "z.\u00a0B.");
 
 // Lücken: Punkte, die im Vortrag gefehlt haben, und Nachfragen mit "Nochmal üben".
 const offenePunkte = (f) => S.luecken[f.id] || [];
@@ -694,7 +716,7 @@ function seiteLuecken(ziel) {
           sitzt(() => { S.luecken[f.id] = offenePunkte(f).filter((x) => x !== i); }))),
         offeneFragen(f).map((n) => h("div", { className: "zeile luecke" }, h("div", {}, h("h3", {}, fest(n.frage)),
           h("details", { className: "loesung" }, h("summary", {}, "Lösung ansehen"), h("p", {}, n.loesung))),
-          sitzt(() => { S.status[n.id] = "sicher"; })))))),
+          sitzt(() => { S.status[n.id] = "sicher"; merkeWdh(n.id, true, true); })))))),
     h("div", { className: "knoepfe" }, h("a", { className: "knopf voll", href: "#faelle" }, "Nächste Runde"), h("a", { className: "knopf", href: "#auswertung" }, "PDF für die KI-Korrektur")));
 }
 
@@ -817,7 +839,7 @@ function pruefungAuswertung(ziel, f, P) {
     h("fieldset", {}, h("legend", {}, "Das habe ich genannt"),
       f.punkte.map((p, i) => h("label", { className: "haken" },
         h("input", { type: "checkbox", checked: Boolean(P.genannt[i]), onchange: (e) => { P.genannt[i] = e.target.checked; zaehle(); merke(); } }),
-        h("span", {}, p, vorher.includes(i) ? h("span", { className: "nochoffen" }, "fehlte letztes Mal") : ""))),
+        h("span", {}, fest(p), vorher.includes(i) ? h("span", { className: "nochoffen" }, "fehlte letztes Mal") : ""))),
       stand),
     h("details", { className: "loesung gross-details" }, h("summary", {}, "Lösungsskizze zum Fall"), h("p", {}, f.loesung), h("p", {}, "Ein anderer Lösungsweg ist in Ordnung, wenn du ihn gut begründest.")),
     h("h2", { className: "zwischen" }, "Deine Antworten auf die Nachfragen"),
@@ -835,6 +857,8 @@ function pruefungAuswertung(ziel, f, P) {
       if (offen.length === f.punkte.length && !confirm("Du hast keinen Punkt abgehakt. Dann gelten alle als Lücke. Trotzdem abschließen?")) return;
       S.luecken[f.id] = offen;
       S.laeufe[f.id] = (S.laeufe[f.id] || 0) + 1;
+      merkeWdh(f.id, offen.length <= 2);
+      merkeSimulation();
       S.pruefung = null;
       schreibe();
       location.hash = "#faelle/luecken";
@@ -1062,6 +1086,7 @@ function seiteAuswertung(ziel) {
       if (neu.v !== 1 || typeof neu.text !== "object") throw 0;
       if (!confirm("Der gespeicherte Stand ersetzt alles, was hier gerade steht. Fortfahren?")) return;
       S = { ...LEER(), ...neu };
+      heuteOffen = false;
       schreibe();
       zeige();
     } catch { sicherStatus.textContent = "Diese Datei ist kein Lernstand aus diesem Trainer."; }
@@ -1083,11 +1108,19 @@ function seiteAuswertung(ziel) {
       h("p", {}, "Dein Stand liegt nur in diesem Browser. Safari löscht ihn, wenn du die Seite länger nicht öffnest. Sichere ihn als Datei, auch um auf einem anderen Gerät weiterzumachen."),
       h("div", { className: "knoepfe" }, knopf("Lernstand speichern", () => { sichere(new Blob([JSON.stringify(S)], { type: "application/json" }), `Lernstand-Fachgespraech-${heute()}.json`); sicherStatus.textContent = "Der Lernstand wurde als Datei gespeichert."; }),
         knopf("Lernstand laden", () => datei.click()),
-        knopf("Alles löschen", () => { if (confirm("Wirklich alle Antworten und Ergebnisse löschen? Das lässt sich nicht rückgängig machen.")) { S = LEER(); runde = stapel = ziehung = null; stoppeZeit(); verwerfeAufnahmen(); schreibe(); zeige(); } }, "warnung")), datei, sicherStatus)));
+        knopf("Alles löschen", () => { if (confirm("Wirklich alle Antworten und Ergebnisse löschen? Das lässt sich nicht rückgängig machen.")) { S = LEER(); runde = stapel = ziehung = null; heuteOffen = false; stoppeZeit(); verwerfeAufnahmen(); schreibe(); zeige(); } }, "warnung")), datei, sicherStatus)));
 }
 
 /* ---------- Navigation ---------- */
-const TABS = [["uebersicht", "Übersicht", seiteUebersicht], ["lernen", "Lernen", seiteLernen], ["quiz", "Quiz", seiteQuiz], ["karten", "Karten", seiteKarten], ["rechnen", "Rechnen", seiteRechnen], ["faelle", "Fälle", seiteFaelle], ["fragen", "Prüferfragen", seiteFragen], ["nachschlagen", "Nachschlagen", seiteNachschlagen], ["auswertung", "Auswertung und PDF", seiteAuswertung]];
+const TABS = [["uebersicht", "Übersicht", seiteUebersicht], ["heute", "Heute", seiteHeute], ["lernen", "Lernen", seiteLernen], ["quiz", "Quiz", seiteQuiz], ["karten", "Karten", seiteKarten], ["rechnen", "Rechnen", seiteRechnen], ["faelle", "Fälle", seiteFaelle], ["fragen", "Prüferfragen", seiteFragen], ["nachschlagen", "Nachschlagen", seiteNachschlagen], ["auswertung", "Auswertung und PDF", seiteAuswertung]];
+
+let gezeigtAm = ""; // Lerntag, zu dem die Seite gerade gehört
+// Zum Anfang des Inhalts unter der Leiste mit den Bereichen, mit etwas Luft über der Überschrift.
+// genau: ohne Luft und auch dann, wenn man schon weiter oben ist. So steht im Paket jede Aufgabe an derselben Stelle.
+function nachOben(genau = false) {
+  const oben = $("inhalt").offsetTop - $("reiter").offsetHeight - (genau ? 0 : 12);
+  if (genau || scrollY > oben) scrollTo({ top: oben, behavior: "instant" });
+}
 
 function zeige() {
   const [tab, id] = decodeURIComponent(location.hash.slice(1)).split("/");
@@ -1098,7 +1131,9 @@ function zeige() {
   ziel.dataset.tab = t[0]; // bestimmt die Markerfarbe
   ziel.replaceChildren();
   ziel.append = (...kinder) => Element.prototype.append.apply(ziel, kinder.flat(9)); // nimmt auch Listen an
-  const laeuft = (t[0] === "quiz" && runde) || (t[0] === "karten" && stapel);
+  const laeuft = (t[0] === "quiz" && runde) || (t[0] === "karten" && stapel) || (t[0] === "heute" && heuteLaeuft());
+  gezeigtAm = bezugstag();
+  ziel.classList.toggle("im-paket", t[0] === "heute" && heuteLaeuft());
   if (t !== TABS[0] && !id && !laeuft) ziel.append(h("h2", { className: "gross" }, h("span", { className: "marker" }, t[1])));
   t[2](ziel, id);
   document.querySelectorAll("#reiter a").forEach((a) => {
@@ -1118,8 +1153,30 @@ async function starteTrainer() {
     return;
   }
   $("zeit-stopp").onclick = () => { if (S.pruefung && zeit?.art !== "auf") { S.pruefung.stopp = true; merke(); } stoppeZeit(); };
-  addEventListener("hashchange", () => { zeige(); const o = $("reiter").offsetTop; if (scrollY > o) scrollTo(0, o); });
+  // Neue Seiten beginnen oben, „Zurück“ führt an die Stelle, an der man war. Jeder Eintrag im Verlauf bekommt dafür eine Nummer.
+  const stellen = new Map();
+  let eintrag = 0;
+  const nummeriere = () => {
+    eintrag = history.state?.nr;
+    if (eintrag === undefined) history.replaceState({ nr: eintrag = Date.now() + Math.random() }, "");
+  };
+  addEventListener("scroll", () => stellen.set(eintrag, scrollY), { passive: true });
+  addEventListener("hashchange", () => {
+    zeige();
+    const war = stellen.get(history.state?.nr);
+    nummeriere();
+    const imPaket = $("inhalt").classList.contains("im-paket");
+    if (!imPaket && war !== undefined) scrollTo({ top: war, behavior: "instant" });
+    else nachOben(imPaket);
+    if (imPaket) fokusiere();
+  });
+  nummeriere();
   addEventListener("pagehide", schreibe);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) schreibe(); else bleibWach(inPruefung()); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return schreibe();
+    bleibWach(inPruefung());
+    // Seite über Nacht offen gelassen: neues Paket und neuen Tag anzeigen.
+    if (gezeigtAm !== bezugstag() && ["uebersicht", "heute"].includes($("inhalt").dataset.tab)) zeige();
+  });
   zeige();
 }
