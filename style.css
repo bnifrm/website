@@ -298,9 +298,10 @@ a.zeile:active, button.zeile:active { transform: scale(0.99); }
   .probefrage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2rem; }
   .probefrage .antworten { grid-area: 1 / 2 / span 2; margin-top: 0; align-content: start; }
 }
-/* Was weiter unten steht, taucht beim Scrollen weich auf. Ältere Browser zeigen es einfach sofort. */
+/* Was weiter unten steht, taucht beim Scrollen weich auf. Ältere Browser zeigen es einfach sofort.
+   Nur am Bildschirm: Beim Drucken wird nicht gescrollt, dort blieben die Abschnitte sonst unsichtbar. */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media screen and (prefers-reduced-motion: no-preference) {
     main > .abschnitt { animation: auftauchen linear both; animation-timeline: view(); animation-range: entry 0% entry 220px; }
     @keyframes auftauchen { from { opacity: 0; transform: translateY(40px); } }
   }
@@ -358,29 +359,34 @@ a.zeile:active, button.zeile:active { transform: scale(0.99); }
 @media print {
   @page { size: A4; margin: 14mm 16mm; }
   :root { --grund: #fff; --flaeche: #fff; --feld: #eef0fa; --linie: #cdd1e6; --tinte: #14163a; --leise: #3d4166; --blau: #3a45ff; color-scheme: light; }
-  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body { font-size: 9.6pt; line-height: 1.4; padding: 0; min-height: 0; display: block; }
+  *, *::before, *::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; animation: none !important; transition: none !important; }
+  body { font-size: 10pt; line-height: 1.4; padding: 0; min-height: 0; display: block; }
+  body > * { max-width: none; }
   .kopf, .fuss, .vorschau-hinweis, .knoepfe { display: none !important; }
   main { padding: 0; }
-  h2 { font-size: 13pt; break-after: avoid; }
-  h3 { font-size: 10.6pt; }
+  p, li { orphans: 2; widows: 2; }
+  h2 { font-size: 13.5pt; break-after: avoid; }
+  h3 { font-size: 11pt; }
   .cv { max-width: none; }
-  .cv-kopf { padding: 5mm 6mm; border-radius: 5mm; }
-  .cv-kopf h1 { font-size: 24pt; }
-  .cv-kopf .rolle { font-size: 11pt; margin-top: 1mm; }
-  .cv-kopf img { width: 25mm; border-radius: 3mm; }
-  .cv-kopf .kontaktliste { margin-top: 2.5mm; }
-  .cv .abschnitt { margin-top: 6mm; }
+  .cv-kopf { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6mm; padding: 6mm 7mm; border-radius: 5mm; break-inside: avoid; }
+  .cv-kopf h1 { font-size: 25pt; }
+  .cv-kopf .rolle { font-size: 11.5pt; margin-top: 1.2mm; }
+  .cv-kopf img { width: 27mm; border-radius: 3mm; }
+  .cv-kopf .kontaktliste { gap: 0.5mm 5mm; margin-top: 3mm; }
+  .cv-kopf .kontaktliste a { text-decoration: none; }
+  .cv .abschnitt { margin-top: 6.5mm; }
   .cv .abschnitt > h2 { margin-bottom: 2mm; }
   .cv .abschnitt > div { display: block; }
-  .cv .profil { font-size: 10.4pt; }
-  .station, .station.knapp, .zeile { display: grid; grid-template-columns: 31mm minmax(0, 1fr); gap: 0 4mm; padding: 2.2mm 0; border-top: 0.3mm solid var(--linie); border-radius: 0; break-inside: avoid; }
-  .station .zeit { font-size: 9.2pt; margin: 0; }
-  .station ul { gap: 0.6mm; margin-top: 1.2mm; }
-  .station li { max-width: none; padding-left: 3.5mm; }
-  .station li::before { width: 1.5mm; height: 1.5mm; }
-  .zeile h3 { margin: 0; }
-  .chips { margin: 0; gap: 1mm; }
-  .chips li { padding: 0.5mm 2.4mm; font-size: 9.2pt; }
-  .paare { padding: 0; }
+  .cv .profil { font-size: 10.6pt; line-height: 1.45; max-width: none; }
+  .station, .station.knapp, .zeile { display: grid; grid-template-columns: 33mm minmax(0, 1fr); gap: 0 5mm; padding: 2.4mm 0; border-top: 0.3mm solid var(--linie); border-radius: 0; break-inside: avoid; }
+  .station .zeit { font-size: 9.6pt; line-height: 1.45; margin: 0; }
+  .station ul { gap: 0.7mm; margin-top: 1.3mm; }
+  .station li { max-width: none; padding-left: 4mm; }
+  .station li::before { top: 0.5em; width: 1.4mm; height: 1.4mm; }
+  .zeile h3, .zeile p { margin: 0; }
+  .zeile p { max-width: none; }
+  .chips { margin: 0; gap: 1.2mm; }
+  .chips li { padding: 0.5mm 2.8mm; font-size: 9.6pt; }
+  .paare { grid-template-columns: 33mm minmax(0, 1fr); gap: 0 5mm; padding: 1.4mm 0; border-top: 0.3mm solid var(--linie); border-radius: 0; break-inside: avoid; }
+  .paare dt, .paare dd { padding: 0.9mm 0; }
 }
