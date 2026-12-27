@@ -222,3 +222,10 @@ main #inhalt > textarea { margin-top: 0.75rem; }
   /* Die Tafel reicht auf dem Handy bis zum Rand. */
   .paket { margin-inline: calc(-1 * var(--rand)); padding-inline: var(--rand); }
 }
+
+/* KI-Prüfung (ki.js) */
+.ki-block { margin: 1rem 0; }
+.ki-block .rueckmeldung { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--linie); }
+.ki-block .rueckmeldung h3 { margin-bottom: 0.5rem; }
+.rueckmeldung.halb strong { padding: 0 0.25em; color: #000; background: var(--gelb); }
+.ki-fazit { max-width: 60ch; margin-top: 1rem; }

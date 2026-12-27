@@ -1,9 +1,9 @@
 /* Prüfungstrainer Fachgespräch. Inhalte stehen in lernen-daten.json.
-   Alle Antworten bleiben im Browser (localStorage), nichts wird an einen Server geschickt. */
+   Alle Antworten bleiben im Browser (localStorage). Nur wer die KI-Prüfung (ki.js) startet, schickt Antworten ab. */
 let D;                       // Inhalte
 let S;                       // Lernstand
 const SCHLUESSEL = "fachgespraech-v1";
-const LEER = () => ({ v: 1, name: "", termin: "", text: {}, status: {}, kann: {}, quiz: {}, karten: {}, rechnen: [], wertung: {}, haken: {}, noten: {}, pruefung: null, luecken: {}, laeufe: {}, wdh: {}, heute: null, tage: {}, dauer: 15, simTag: "" });
+const LEER = () => ({ v: 1, name: "", termin: "", text: {}, status: {}, kann: {}, quiz: {}, karten: {}, rechnen: [], wertung: {}, haken: {}, noten: {}, pruefung: null, luecken: {}, laeufe: {}, wdh: {}, heute: null, tage: {}, dauer: 15, simTag: "", kiOk: false });
 const $ = (id) => document.getElementById(id);
 
 /* ---------- Kleine Helfer ---------- */
@@ -95,6 +95,8 @@ function aufgabe(a, nr, zeilen = 4) {
     h("h3", {}, h("span", { className: "nr" }, nr), " ", a.frage),
     feld(a.id, zeilen, "Deine Antwort", "Antwort zu: " + a.frage),
     h("details", { className: "loesung" }, h("summary", {}, "Lösung vergleichen"), h("p", {}, a.loesung)),
+    // Nachfragen zu einem Fall prüft der Knopf für den ganzen Fall.
+    a.id.includes(".n") ? "" : kiPruefung(a.id, () => [{ id: a.id, antwort: S.text[a.id] || "" }]),
     einschaetzung(a.id));
 }
 
@@ -738,6 +740,7 @@ function fallUeben(ziel, f) {
     h("div", { className: "knoepfe" }, knopf("Stoppuhr für den Vortrag", () => starteZeit("auf", 5, "Vortrag läuft, Ziel sind 3 bis 4 Minuten"))),
     h("h2", { className: "zwischen" }, "Nachfragen des Ausschusses"), f.nachfragen.map((n, i) => aufgabe(n, String(i + 1), 3)),
     h("details", { className: "loesung gross-details" }, h("summary", {}, "Lösungsskizze zum Fall"), h("p", {}, f.loesung)),
+    kiFall(f),
     h("h2", { className: "zwischen" }, "Bewerte dich selbst"), h("p", { className: "hinweis" }, "Noch besser: Lass jemanden zuhören und bewerten."), bewertung(f));
 }
 
@@ -848,6 +851,7 @@ function pruefungAuswertung(ziel, f, P) {
     }),
     P.fragen.length > gefragt.length ? h("p", { className: "hinweis" }, `${P.fragen.length - gefragt.length} weitere Nachfragen kamen nicht mehr dran. Du findest sie beim Fall unter „Fälle“.`) : "",
     h("details", { className: "loesung gross-details" }, h("summary", {}, "Deine Notizen"), sechsFelder(f)),
+    kiFall(f, gefragt),
     h("h2", { className: "zwischen" }, "Bewerte dich selbst"), bewertung(f),
     h("div", { className: "knoepfe" }, knopf("Runde abschließen", () => {
       const offen = f.punkte.map((_, i) => i).filter((i) => !P.genannt[i]);
@@ -1147,6 +1151,7 @@ function zeigeReiter() {
 
 async function starteTrainer() {
   S = lade();
+  await ladeKI();
   $("reiter").append(...TABS.map(([k, t]) => h("a", { href: "#" + k, "data-tab": k }, t)));
   try {
     const r = await fetch("/lernen-daten.json?v=" + VERSION);
