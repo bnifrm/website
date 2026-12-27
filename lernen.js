@@ -127,8 +127,7 @@ const stat = {
 function seiteUebersicht(ziel) {
   const paket = h("div", {}, paketKarte(false));
   const naechstes = D.kapitel.find((k) => !S.kann[k.id]) || D.kapitel[0];
-  const zeile = (name, tab, [a, b], einheit) => h("a", { className: "kachel stand", href: "#" + tab, "data-tab": tab },
-    h("div", { className: "bild zahl", "aria-hidden": "true" }, Math.round((a / b) * 100) + " %"), h("div", {}, h("h3", {}, name), h("p", {}, `${a} von ${b} ${einheit}`), balken(a, b)));
+  const zeile = (name, tab, [a, b], einheit) => h("a", { className: "standzeile", href: "#" + tab }, h("h3", {}, name), h("span", {}, `${a} von ${b} ${einheit}`), balken(a, b));
 
   ziel.append(
     paket,
@@ -136,15 +135,13 @@ function seiteUebersicht(ziel) {
     h("div", { className: "knoepfe" },
       h("a", { className: "knopf", href: "#lernen/" + naechstes.id }, `Kapitel ${naechstes.id} lesen`),
       h("a", { className: "knopf", href: "#faelle" }, "Fachgespräch simulieren")),
-    abschnitt("Dein Stand", h("div", { className: "kacheln drei" },
+    abschnitt("Dein Stand",
       zeile("Aufgaben", "lernen", stat.aufgaben(), "beantwortet"),
       zeile("Quiz", "quiz", stat.quiz(), "richtig"),
       zeile("Karteikarten", "karten", stat.karten(), "gewusst"),
       zeile("Fallaufgaben", "faelle", stat.faelle(), "bearbeitet"),
       zeile("Prüferfragen", "fragen", stat.fragen(), "beantwortet"),
-      h("a", { className: "kachel stand", href: "#rechnen", "data-tab": "rechnen" },
-        h("div", { className: "bild zahl", "aria-hidden": "true" }, String(S.rechnen.length)),
-        h("div", {}, h("h3", {}, "Rechnen"), h("p", {}, S.rechnen.length ? `gerechnet, ${S.rechnen.filter((r) => r.ok).length} davon richtig` : "Noch nichts gerechnet"))))),
+      h("a", { className: "standzeile", href: "#rechnen" }, h("h3", {}, "Rechnen"), h("span", {}, S.rechnen.length ? `${S.rechnen.filter((r) => r.ok).length} von ${S.rechnen.length} richtig` : "Noch nichts gerechnet"))),
     abschnitt("Prüfungstermin", terminZeile(() => paket.replaceChildren(paketKarte(false)))),
     abschnitt("So läuft es ab",
       [["5 Min.", "Einführung", "Du bekommst zwei praxisbezogene Aufgaben und wählst eine."],
@@ -354,7 +351,7 @@ function quizEnde(ziel) {
 
 /* ---------- Karteikarten ---------- */
 // Lange Wörter dürfen auf schmalen Handys an diesen Stellen getrennt werden, z. B. Beitrags-bemessungs-grenze.
-const TRENNSTELLE = /bemessungs|grenze|versicherung|management|klausel|schutz|klage|bescheid|bedarf|preis|frist|förderung|beschreibung|profil|gespräch|forschung|verdiener|gründe/g;
+const TRENNSTELLE = /bemessungs|grenze|versicherung|management|klausel|schutz|klage|bescheid|bedarf|preis|frist|förderung|beschreibung|profil|gespräch|forschung|verdiener|gründe|quote|kosten|zahlung|setzung|gericht/g;
 const trenne = (t) => t.replace(/\p{L}{15,}/gu, (wort) => wort.replace(TRENNSTELLE, (teil, i) => (i > 3 ? "\u00ad" : "") + teil));
 
 // Karte zum Umdrehen mit den Knöpfen darunter. weiter(gewusst) entscheidet, wie es weitergeht.
@@ -842,7 +839,7 @@ function pruefungAuswertung(ziel, f, P) {
     h("fieldset", {}, h("legend", {}, "Das habe ich genannt"),
       f.punkte.map((p, i) => h("label", { className: "haken" },
         h("input", { type: "checkbox", checked: Boolean(P.genannt[i]), onchange: (e) => { P.genannt[i] = e.target.checked; zaehle(); merke(); } }),
-        h("span", {}, fest(p), vorher.includes(i) ? h("span", { className: "nochoffen" }, "fehlte letztes Mal") : ""))),
+        h("span", {}, fest(p), vorher.includes(i) ? [" ", h("span", { className: "nochoffen" }, "fehlte letztes Mal")] : ""))),
       stand),
     h("details", { className: "loesung gross-details" }, h("summary", {}, "Lösungsskizze zum Fall"), h("p", {}, f.loesung), h("p", {}, "Ein anderer Lösungsweg ist in Ordnung, wenn du ihn gut begründest.")),
     h("h2", { className: "zwischen" }, "Deine Antworten auf die Nachfragen"),
@@ -1132,17 +1129,24 @@ function zeige() {
   const ziel = $("inhalt");
   if (mikro && !(inPruefung() && S.pruefung.phase > 1)) mikroAus(); // Mikrofon nie außerhalb des Gesprächs anlassen
   bleibWach(inPruefung());
-  ziel.dataset.tab = t[0]; // bestimmt die Markerfarbe
+  ziel.dataset.tab = t[0];
   ziel.replaceChildren();
   ziel.append = (...kinder) => Element.prototype.append.apply(ziel, kinder.flat(9)); // nimmt auch Listen an
   const laeuft = (t[0] === "quiz" && runde) || (t[0] === "karten" && stapel) || (t[0] === "heute" && heuteLaeuft());
   gezeigtAm = bezugstag();
   ziel.classList.toggle("im-paket", t[0] === "heute" && heuteLaeuft());
-  if (t !== TABS[0] && !id && !laeuft) ziel.append(h("h2", { className: "gross" }, h("span", { className: "marker" }, t[1])));
+  if (t !== TABS[0] && !id && !laeuft) ziel.append(h("h2", { className: "gross" }, t[1]));
   t[2](ziel, id);
   document.querySelectorAll("#reiter a").forEach((a) => {
-    if (a.dataset.tab === t[0]) { a.setAttribute("aria-current", "page"); a.parentElement.scrollLeft = a.offsetLeft - parseFloat(getComputedStyle(a.parentElement).paddingLeft); } else a.removeAttribute("aria-current");
+    if (a.dataset.tab === t[0]) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
+  zeigeReiter();
+}
+
+// Schiebt die Leiste so, dass der offene Bereich links am Rand steht.
+function zeigeReiter() {
+  const a = document.querySelector("#reiter [aria-current]");
+  if (a) a.parentElement.scrollLeft = a.offsetLeft - parseFloat(getComputedStyle(a.parentElement).paddingLeft);
 }
 
 async function starteTrainer() {
@@ -1184,4 +1188,5 @@ async function starteTrainer() {
     if (gezeigtAm !== bezugstag() && ["uebersicht", "heute"].includes($("inhalt").dataset.tab)) zeige();
   });
   zeige();
+  document.fonts?.ready.then(zeigeReiter); // mit der richtigen Schrift sind die Wörter anders breit
 }

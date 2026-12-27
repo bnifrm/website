@@ -1,8 +1,8 @@
 /* Baut aus dem geöffneten Lebenslauf eine PDF-Datei in A4, ohne den Druckdialog des Browsers.
    So sieht sie auf jedem Gerät gleich aus. Alles passiert im Browser, nichts wird übertragen.
    Gelesen wird der Inhalt über die Klassen aus style.css: cv-kopf, abschnitt, station, zeile, paare, chips. */
-const PDF_FARBE = { tinte: "#14163a", leise: "#3d4166", blau: "#3a45ff", linie: "#cdd1e6", himmel: "#add6ff", feld: "#eef0fa" };
-const PDF_SCHRIFT = { text: "/pdf-text.ttf", fett: "/pdf-fett.ttf", titel: "/pdf-titel.ttf" };
+const PDF_FARBE = { tinte: "#000000", leise: "#3a3a36", linie: "#c4c4bc" };
+const PDF_SCHRIFT = { text: "/pdf-text.ttf?v=2", fett: "/pdf-fett.ttf?v=2", titel: "/pdf-titel.ttf?v=2" };
 
 let pdfTeile;
 function ladePdfTeile() {
@@ -16,7 +16,7 @@ function ladePdfTeile() {
   })().catch((fehler) => { pdfTeile = null; throw fehler; });
 }
 
-// Foto wie auf der Seite zuschneiden (3:4, runde Ecken auf der Farbe des Kopfs).
+// Foto wie auf der Seite auf 3:4 zuschneiden.
 async function pdfFoto(bild) {
   if (!bild) return null;
   try {
@@ -25,16 +25,8 @@ async function pdfFoto(bild) {
     c.width = 600;
     c.height = 800;
     const x = c.getContext("2d");
-    x.fillStyle = PDF_FARBE.himmel;
+    x.fillStyle = "#fff"; // falls das Foto durchsichtige Stellen hat
     x.fillRect(0, 0, 600, 800);
-    const r = 66;
-    x.beginPath();
-    x.moveTo(r, 0);
-    x.arcTo(600, 0, 600, 800, r);
-    x.arcTo(600, 800, 0, 800, r);
-    x.arcTo(0, 800, 0, 0, r);
-    x.arcTo(0, 0, 600, 0, r);
-    x.clip();
     const m = Math.max(600 / bild.naturalWidth, 800 / bild.naturalHeight);
     const [b, h] = [bild.naturalWidth * m, bild.naturalHeight * m];
     x.drawImage(bild, (600 - b) / 2, (800 - h) / 2, b, h);
@@ -88,8 +80,7 @@ function bauePdfSeiten(main, dateien, foto, f) {
   const teilSchrift = (t, stil) => (stil.schrift === "titel" ? "titel" : t.fett || stil.schrift === "fett" ? "fett" : "text");
   const breiteVon = (t, stil) => {
     setze(teilSchrift(t, stil), stil.g);
-    const s = sauber(t.t);
-    return doc.getTextWidth(s) + (stil.eng || 0) * s.length;
+    return doc.getTextWidth(sauber(t.t));
   };
   // Verteilt die Wörter auf Zeilen, die in die Breite passen.
   const zeilenAus = (woerter, breite, stil) => {
@@ -122,18 +113,22 @@ function bauePdfSeiten(main, dateien, foto, f) {
       h: zeilen.length * zh,
       male: (x, y) => zeilen.forEach((z, i) => {
         const grund = y + i * zh + zh / 2 + s.g * 0.3528 * 0.34;
-        z.forEach((t) => {
+        z.forEach((t, j) => {
           setze(teilSchrift(t, s), s.g);
-          const farbe = t.link && !s.linkSchlicht ? PDF_FARBE.blau : t.fett ? PDF_FARBE.tinte : s.farbe;
-          doc.setTextColor(farbe).text(sauber(t.t), x + t.x, grund, { charSpace: s.eng || 0 });
+          // Unsichtbares Leerzeichen nach jedem Wort, damit Bewerbungsportale die Wörter beim Einlesen nicht zusammenkleben.
+          const wortende = !z[j + 1] || z[j + 1].x > t.x + t.b + 0.01;
+          doc.setTextColor(t.fett || t.link ? PDF_FARBE.tinte : s.farbe).text(sauber(t.t) + (wortende ? " " : ""), x + t.x, grund);
           geschrieben += t.t;
-          if (/^(https?|mailto|tel):/.test(t.link || "")) doc.link(x + t.x, y + i * zh, t.b, zh, { url: t.link });
+          if (!/^(https?|mailto|tel):/.test(t.link || "")) return;
+          doc.link(x + t.x, y + i * zh, t.b, zh, { url: t.link });
+          if (!s.linkSchlicht) doc.setDrawColor(PDF_FARBE.tinte).setLineWidth(0.15).line(x + t.x, grund + 0.6, x + t.x + t.b, grund + 0.6);
         });
       })
     };
   };
 
-  /* ---- Bausteine: { h, male(y), vor und nach: Abstände, haft: nicht vom nächsten trennen, linie: Linie darüber und Abstand zu ihr } ---- */
+  /* ---- Bausteine: { h, male(y), vor und nach: Abstände, haft: nicht vom nächsten trennen, linie: Linie darüber und Abstand zu ihr,
+     kopfzeile: Überschrift eines Abschnitts, die Linie darüber ist dick und die nächste Zeile hat keine } ---- */
   const teile = [];
   const dazu = (h, male, eig = {}) => teile.push({ h, male, vor: 0, ...eig });
   const mm = (n) => n * f;
@@ -141,7 +136,7 @@ function bauePdfSeiten(main, dateien, foto, f) {
   const punkt = (li, x, breite) => {
     const t = text(li, breite - 4, {});
     return { h: t.h, male: (y) => {
-      doc.setFillColor(PDF_FARBE.blau).circle(x + 0.9, y + 10.5 * f * 0.3528 * 0.71, 0.65, "F");
+      doc.setFillColor(PDF_FARBE.leise).rect(x, y + 10.5 * f * 0.3528 * 0.72, 1.9, 0.27, "F"); // Spiegelstrich
       t.male(x + 4, y);
     } };
   };
@@ -149,9 +144,9 @@ function bauePdfSeiten(main, dateien, foto, f) {
     const g = 9.8 * f, hoch = 5.7 * f, reihen = [[]];
     let nx = 0;
     [...liste.children].forEach((li) => {
-      const t = text(li, breite - 6, { g, farbe: PDF_FARBE.tinte });
+      const t = text(li, breite - 4.8, { g, farbe: PDF_FARBE.tinte });
       setze("text", g);
-      const b = Math.min(breite, pdfWoerter(li).reduce((s, w, i) => s + (i ? doc.getTextWidth(" ") : 0) + (w === "umbruch" ? 0 : w.reduce((q, p) => q + breiteVon(p, { g }), 0)), 0) + 6);
+      const b = Math.min(breite, pdfWoerter(li).reduce((s, w, i) => s + (i ? doc.getTextWidth(" ") : 0) + (w === "umbruch" ? 0 : w.reduce((q, p) => q + breiteVon(p, { g }), 0)), 0) + 4.8);
       if (nx && nx + b > breite) { reihen.push([]); nx = 0; }
       reihen[reihen.length - 1].push({ t, b, x: nx });
       nx += b + 1.5;
@@ -159,9 +154,8 @@ function bauePdfSeiten(main, dateien, foto, f) {
     return reihen.map((reihe) => {
       const h = Math.max(hoch, ...reihe.map((c) => c.t.h + 1));
       return { h: h + 1.3 * f, male: (y) => reihe.forEach((c) => {
-        const r = Math.min(h / 2, 2.85);
-        doc.setFillColor(PDF_FARBE.feld).roundedRect(x + c.x, y, c.b, h, r, r, "F");
-        c.t.male(x + c.x + 3, y + (h - c.t.h) / 2);
+        doc.setDrawColor(PDF_FARBE.linie).setLineWidth(0.25).rect(x + c.x, y, c.b, h);
+        c.t.male(x + c.x + 2.4, y + (h - c.t.h) / 2);
       }) };
     });
   };
@@ -171,7 +165,7 @@ function bauePdfSeiten(main, dateien, foto, f) {
     if (e.matches(".knoepfe, script, style")) return [];
     if (e.matches(".chips")) return chips(e, x, breite);
     if (e.matches("ul, ol")) return [...e.children].map((li, i) => ({ ...punkt(li, x, breite), vor: i ? mm(0.7) : mm(1.2) }));
-    if (e.matches("h2, h3, h4")) { const t = text(e, breite, { schrift: "titel", g: 11.5 * f, farbe: PDF_FARBE.tinte, zeile: 1.3, eng: -0.02 }); return [{ h: t.h, male: (y) => t.male(x, y), haft: true }]; }
+    if (e.matches("h2, h3, h4")) { const t = text(e, breite, { schrift: "titel", g: 12.5 * f, farbe: PDF_FARBE.tinte, zeile: 1.2 }); return [{ h: t.h, male: (y) => t.male(x, y), haft: true }]; }
     if (e.children.length && [...e.children].some((k) => k.matches("div, p, ul, ol, h2, h3, h4, dl, section"))) return spalte([...e.children], x, breite);
     const t = text(e, breite, { farbe: e.matches(".ort, .profil") ? PDF_FARBE.tinte : PDF_FARBE.leise });
     return t.h ? [{ h: t.h, male: (y) => t.male(x, y), vor: mm(0.3) }] : [];
@@ -203,7 +197,7 @@ function bauePdfSeiten(main, dateien, foto, f) {
       reihe(l, [...e.children].filter((k) => k !== zeit));
     } else if (e.matches(".zeile")) {
       const kopf = e.querySelector(":scope > h3");
-      const l = kopf ? text(kopf, SPALTE - 4, { schrift: "titel", g: 11 * f, farbe: PDF_FARBE.tinte, zeile: 1.35, eng: -0.02 }) : { h: 0, male: () => {} };
+      const l = kopf ? text(kopf, SPALTE - 4, { schrift: "titel", g: 12 * f, farbe: PDF_FARBE.tinte, zeile: 1.25 }) : { h: 0, male: () => {} };
       reihe(l, [...e.children].filter((k) => k !== kopf));
     } else if (e.matches(".paare")) {
       const [dt, dd] = ["dt", "dd"].map((x) => [...e.querySelectorAll(x)]);
@@ -219,11 +213,11 @@ function bauePdfSeiten(main, dateien, foto, f) {
   /* ---- Kopf ---- */
   const kopf = main.querySelector(".cv-kopf");
   if (kopf) {
-    const rand = 7, fotoB = foto ? 27 : 0, fotoH = 36, tb = B - 2 * rand - (foto ? fotoB + 6 : 0);
+    const fotoB = 27, fotoH = 36, tb = B - (foto ? fotoB + 6 : 0);
     const stuecke = [];
     const sammle = (e) => {
       if (e.matches("img, .knoepfe, script, style")) return;
-      if (e.matches("h1")) stuecke.push([text(e, tb, { schrift: "titel", g: 25, farbe: PDF_FARBE.tinte, zeile: 1.05, eng: -0.25 }), 0]);
+      if (e.matches("h1")) stuecke.push([text(e, tb, { schrift: "titel", g: 30, farbe: PDF_FARBE.tinte, zeile: 1 }), 0]);
       else if (e.matches(".rolle")) stuecke.push([text(e, tb, { g: 12, farbe: PDF_FARBE.tinte, zeile: 1.35 }), 1]);
       else if (e.matches(".kontaktliste") && e.children.length) {
         const stil = { g: 10.5, farbe: PDF_FARBE.tinte, linkSchlicht: true };
@@ -242,12 +236,10 @@ function bauePdfSeiten(main, dateien, foto, f) {
     };
     [...kopf.children].forEach(sammle);
     const th = stuecke.reduce((s, [t, vor], i) => s + t.h + (i ? vor : 0), 0);
-    const h = Math.max(th, foto ? fotoH : 0) + 12;
-    dazu(h, (y) => {
-      doc.setFillColor(PDF_FARBE.himmel).roundedRect(L, y, B, h, 5, 5, "F");
-      if (foto) doc.addImage(foto, "JPEG", L + B - rand - fotoB, y + (h - fotoH) / 2, fotoB, fotoH);
-      let ty = y + (h - th) / 2;
-      stuecke.forEach(([t, vor], i) => { ty += i ? vor : 0; t.male(L + rand, ty); ty += t.h; });
+    dazu(Math.max(th, foto ? fotoH : 0), (y) => {
+      if (foto) doc.addImage(foto, "JPEG", L + B - fotoB, y, fotoB, fotoH);
+      let ty = y - 1.4; // die großen Buchstaben beginnen auf Höhe der Fotokante
+      stuecke.forEach(([t, vor], i) => { ty += i ? vor : 0; t.male(L, ty); ty += t.h; });
     });
   }
 
@@ -256,14 +248,15 @@ function bauePdfSeiten(main, dateien, foto, f) {
     if (!e.matches(".abschnitt")) { inhalt([e]); return; }
     [...e.children].forEach((k) => {
       if (!k.matches("h2")) { inhalt([k]); return; }
-      const t = text(k, B, { schrift: "titel", g: 14.5 * f, farbe: PDF_FARBE.tinte, zeile: 1.25, eng: -0.05 });
-      dazu(t.h, (y) => t.male(L, y), { vor: mm(6), haft: true, nach: mm(1.6) });
+      const t = text(k, B, { schrift: "titel", g: 15.5 * f, farbe: PDF_FARBE.tinte, zeile: 1.15 });
+      dazu(t.h, (y) => t.male(L, y), { vor: mm(5.5), haft: true, nach: mm(1.6), linie: mm(1.9), kopfzeile: true });
     });
   });
 
   /* ---- Auf Seiten verteilen ---- */
   // Abstand über einem Baustein. Ganz oben auf einer Seite entfallen Abstand und Linie.
-  const abstand = (i) => (teile[i - 1]?.nach || 0) + teile[i].vor + (teile[i].linie || 0);
+  const linieUeber = (i) => (teile[i - 1]?.kopfzeile ? 0 : teile[i].linie || 0);
+  const abstand = (i) => (teile[i - 1]?.nach || 0) + teile[i].vor + linieUeber(i);
   let y = OBEN, leer = true;
   teile.forEach((b, i) => {
     // So viel Platz brauchen dieser Baustein und alle, die an ihm hängen.
@@ -277,7 +270,7 @@ function bauePdfSeiten(main, dateien, foto, f) {
     }
     if (!leer) {
       y += abstand(i);
-      if (b.linie) doc.setDrawColor(PDF_FARBE.linie).setLineWidth(0.3).line(L, y - b.linie, L + B, y - b.linie);
+      if (linieUeber(i)) doc.setDrawColor(b.kopfzeile ? PDF_FARBE.tinte : PDF_FARBE.linie).setLineWidth(b.kopfzeile ? 0.6 : 0.25).line(L, y - b.linie, L + B, y - b.linie);
     }
     b.male(y);
     y += b.h;

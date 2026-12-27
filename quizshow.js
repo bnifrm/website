@@ -1399,7 +1399,7 @@ function starteQuizshow(ziel, version) {
       s.restore();
     } else {
       s.fillStyle = "#ffffff";
-      s.font = '800 46px "Funnel Display", system-ui, sans-serif';
+      s.font = '800 46px "Fira Sans Condensed", system-ui, sans-serif';
       s.textAlign = "center";
       s.textBaseline = "alphabetic";
       s.fillText(String(level), 0, 228);
@@ -1490,7 +1490,7 @@ function starteQuizshow(ziel, version) {
     const t = schwebt ? (uhr - schwebt.zeit) / 1300 : 1;
     if (t >= 1 || (blitz && (hoelle || oben > -60) && t > 0.35)) return; // da steht dann die große Schrift
     s.globalAlpha = Math.min(1, (1 - t) * 2.5);
-    s.font = '800 25px "Funnel Display", system-ui, sans-serif';
+    s.font = '800 25px "Fira Sans Condensed", system-ui, sans-serif';
     s.textAlign = "center";
     s.lineWidth = 6;
     s.strokeStyle = NACHT;
@@ -1733,7 +1733,7 @@ function starteQuizshow(ziel, version) {
   window.addEventListener("blur", pause);
   new ResizeObserver(passeGroesseAn).observe(buehne);
   stil.addEventListener("load", passeGroesseAn);
-  document.fonts?.load('800 46px "Funnel Display"').then(() => male(), () => {});
+  document.fonts?.load('800 46px "Fira Sans Condensed"').then(() => male(), () => {});
 
   /* ---------- Start ---------- */
   optionen.append(nameFeld);

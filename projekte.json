@@ -5,6 +5,13 @@
     "beschreibung": "Aufbau und Weiterentwicklung von bueni.info, mit Patch Notes zu jeder Version.",
     "eintraege": [
       {
+        "datum": "2026-12-27",
+        "titel": "v1.1 – Neues Design",
+        "tag": "Update",
+        "notizen": "Gelbes Lernheft statt runder Pastellkacheln: gerade Ecken, klare Linien und eine neue Schrift.\nKarteikarten sind liniert, Quizfragen kreuzt du an wie auf dem Prüfungsbogen.\nIm dunklen Design wird die Seite zur Schultafel.\nAuch die Spiele haben neue Knöpfe und Menüs.",
+        "dateien": []
+      },
+      {
         "datum": "2026-12-25",
         "titel": "v1.0 – bueni.info ist da",
         "tag": "Release",
