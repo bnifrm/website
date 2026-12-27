@@ -2,7 +2,7 @@
    Name und Menü hier ändern, dann gilt es überall. */
 // Nach Änderungen an seite.js, style.css, ton.js, snake.js, quizshow.js, figuren.js, hoelle.js oder hoelle-ton.js hochzählen, auch das ?v=... in den
 // HTML-Dateien. Sonst zeigen Geräte bis zu 10 Minuten lang noch die alte Version.
-const VERSION = "35";
+const VERSION = "36";
 
 const SEITE = {
   name: "bueni.info",
@@ -18,6 +18,9 @@ const SEITE = {
     { text: "Spiele", ziel: "/spiele.html" }
   ]
 };
+
+// Farbe der Browserleiste über der Seite, passend zum Einband (--deckel in style.css).
+document.head.insertAdjacentHTML("beforeend", '<meta name="theme-color" content="#ffdd00" media="(prefers-color-scheme: light)" /><meta name="theme-color" content="#0f231d" media="(prefers-color-scheme: dark)" />');
 
 // Seite kurz verstecken, bis klar ist, ob der Wartungsmodus an ist.
 document.documentElement.classList.add("wird-geprueft");

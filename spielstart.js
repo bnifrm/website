@@ -80,7 +80,7 @@ const SZENEN = (() => {
     s.beginPath(); s.moveTo(-54, 178); s.lineTo(54, 178); s.lineTo(46, 244); s.lineTo(-46, 244); s.fill();
     kasten(s, -61, 170, 122, 13, 6, "#6a74ff");
     s.fillStyle = "#ffffff";
-    s.font = '800 46px "Funnel Display", system-ui, sans-serif';
+    s.font = '800 46px "Fira Sans Condensed", system-ui, sans-serif';
     s.textAlign = "center";
     s.fillText("1", 0, 228);
     [-26, 26].forEach((x) => oval(s, x, 169, 7, 5.5, "#f3cda9"));
@@ -300,7 +300,7 @@ const SZENEN = (() => {
 /* ---------- Zeichnen in einen Ausschnitt ---------- */
 const flugDichte = () => Math.min(window.devicePixelRatio || 1, 2);
 
-// feld: { x, y, b, h, r } in CSS-Pixeln. t: 0 = Vorschaubild, 1 = am Ziel. l: Landung, 0 bis 1.
+// feld: { x, y, b, h } in CSS-Pixeln. t: 0 = Vorschaubild, 1 = am Ziel. l: Landung, 0 bis 1.
 function maleSzene(stift, name, feld, t, l = 0) {
   const { male, sicht, landung } = SZENEN[name];
   let g = Math.min(feld.b / sicht[0], feld.h / sicht[1]), dx = 0, dy = 0;
@@ -313,18 +313,8 @@ function maleSzene(stift, name, feld, t, l = 0) {
   const d = flugDichte();
   stift.save();
   stift.setTransform(d, 0, 0, d, 0, 0);
-  if (feld.r > 0.5) {
-    const { x, y, b, h } = feld, r = Math.min(feld.r, b / 2, h / 2);
-    stift.beginPath();
-    stift.moveTo(x + r, y);
-    stift.arcTo(x + b, y, x + b, y + h, r);
-    stift.arcTo(x + b, y + h, x, y + h, r);
-    stift.arcTo(x, y + h, x, y, r);
-    stift.arcTo(x, y, x + b, y, r);
-  } else {
-    stift.beginPath();
-    stift.rect(feld.x, feld.y, feld.b, feld.h);
-  }
+  stift.beginPath();
+  stift.rect(feld.x, feld.y, feld.b, feld.h);
   stift.clip();
   stift.translate(feld.x + feld.b / 2, feld.y + feld.h / 2);
   stift.scale(g, g);
@@ -344,10 +334,10 @@ function baueVorschau(platz) {
     if (!b || !h) return;
     canvas.width = Math.round(b * flugDichte());
     canvas.height = Math.round(h * flugDichte());
-    maleSzene(canvas.getContext("2d"), platz.dataset.szene, { x: 0, y: 0, b, h, r: 0 }, 0);
+    maleSzene(canvas.getContext("2d"), platz.dataset.szene, { x: 0, y: 0, b, h }, 0);
   };
   new ResizeObserver(zeichne).observe(platz);
-  document.fonts?.load('800 46px "Funnel Display"').then(zeichne, () => {});
+  document.fonts?.load('800 46px "Fira Sans Condensed"').then(zeichne, () => {});
 }
 
 /* ---------- Flug ---------- */
@@ -358,7 +348,7 @@ function landeplatz() {
   const ziel = document.querySelector(".show-buehne, .snake-feld");
   if (!ziel || [...document.querySelectorAll('link[rel="stylesheet"]')].some((l) => !l.sheet)) return null;
   const r = ziel.getBoundingClientRect();
-  return r.width && r.height ? { x: r.left, y: r.top, b: r.width, h: r.height, r: 24 } : null;
+  return r.width && r.height ? { x: r.left, y: r.top, b: r.width, h: r.height } : null;
 }
 
 function fliege(kachel) {
@@ -367,7 +357,7 @@ function fliege(kachel) {
   const platz = kachel.querySelector(".hub-bild");
   const name = platz.dataset.szene;
   const r = platz.getBoundingClientRect();
-  const von = { x: r.left, y: r.top, b: r.width, h: r.height, r: 0 };
+  const von = { x: r.left, y: r.top, b: r.width, h: r.height };
   const canvas = el("canvas", "flug");
   canvas.setAttribute("aria-hidden", "true");
   document.body.append(canvas);
@@ -384,7 +374,7 @@ function fliege(kachel) {
     gewechselt = true;
     history.pushState(null, "", kachel.href);
     window.scrollTo({ top: 0, behavior: "instant" });
-    seite.classList.add("spiele"); // auf der Startseite sieht main sonst anders aus
+    seite.className = "spiele"; // auf der Startseite sieht main sonst anders aus
     document.querySelector(".kopf [aria-current]")?.removeAttribute("aria-current");
     zeigeSpiele(seite);
     const titel = seite.querySelector("h1");
@@ -397,7 +387,7 @@ function fliege(kachel) {
       canvas.width = Math.round(b * d);
       canvas.height = Math.round(h * d);
     }
-    const alles = { x: 0, y: 0, b, h, r: 0 };
+    const alles = { x: 0, y: 0, b, h };
     const zeit = Math.max(0, jetzt - beginn);
     const auf = Math.min(1, zeit / 520);
     const t = Math.min(1, zeit / FLUG);
@@ -411,7 +401,7 @@ function fliege(kachel) {
     if (landet) ziel = landeplatz() || ziel;
     stift.setTransform(1, 0, 0, 1, 0, 0);
     stift.clearRect(0, 0, canvas.width, canvas.height);
-    const feld = landet && ziel ? zwischen(alles, ziel, sanft(l)) : zwischen({ ...von, r: von.r || 24 }, alles, sanft(auf));
+    const feld = landet && ziel ? zwischen(alles, ziel, sanft(l)) : zwischen(von, alles, sanft(auf));
     maleSzene(stift, name, feld, t, sanft(l));
     canvas.style.opacity = l > 0.55 ? String(1 - (l - 0.55) / 0.45) : "1";
     if (l < 1) return requestAnimationFrame(bild);

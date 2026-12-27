@@ -350,7 +350,7 @@ function terminZeile(danach) {
     text);
 }
 
-// Die blaue Karte mit dem Paket. Sie steht auf der Übersicht und, ausführlicher, im Bereich „Heute“.
+// Die Tafel mit dem Paket. Sie steht auf der Übersicht und, ausführlicher, im Bereich „Heute“.
 function paketKarte(ausfuehrlich) {
   const P = aktuellesPaket();
   const karte = (titel, ...inhalt) => h("section", { className: "paket" }, h("div", {}, h(ausfuehrlich ? "h3" : "h2", {}, titel), inhalt), h("div", { className: "paket-woche" }, woche(), h("p", {}, serienText())));
@@ -450,7 +450,7 @@ function heuteEnde(ziel, P) {
 // Text und Verweis zu einem Schritt, der nicht saß.
 function nachlesen(s) {
   const x = inhaltVon(s);
-  const oft = (S.wdh[s.id]?.f || 0) > 2 ? h("span", { className: "nochoffen" }, `schon ${S.wdh[s.id].f}-mal falsch`) : "";
+  const oft = (S.wdh[s.id]?.f || 0) > 2 ? [" ", h("span", { className: "nochoffen" }, `schon ${S.wdh[s.id].f}-mal falsch`)] : "";
   const zuKapitel = (k) => (kapitel(k) ? h("a", { href: "#lernen/" + k }, `Kapitel ${k}`) : h("a", { href: "#nachschlagen" }, "Nachschlagen"));
   if (s.a === "karte") return [x.v, " ", zuKapitel(x.k), oft];
   if (s.a === "quiz") return [fest(x.f), " ", zuKapitel(x.k), oft];
@@ -564,7 +564,7 @@ function schrittFall(ziel, s, f, { fertig, weiter, ueberspringen }) {
     h("fieldset", {}, h("legend", {}, "Das habe ich genannt"),
       f.punkte.map((p, i) => h("label", { className: "haken" },
         h("input", { type: "checkbox", checked: Boolean(s.auf[i]), onchange: (e) => { s.auf[i] = e.target.checked; zaehle(); merke(); } }),
-        h("span", {}, fest(p), vorher.includes(i) ? h("span", { className: "nochoffen" }, "fehlte letztes Mal") : ""))), stand),
+        h("span", {}, fest(p), vorher.includes(i) ? [" ", h("span", { className: "nochoffen" }, "fehlte letztes Mal")] : ""))), stand),
     h("details", { className: "loesung gross-details" }, h("summary", {}, "Lösungsskizze zum Fall"), h("p", {}, f.loesung), h("p", {}, "Ein anderer Lösungsweg ist in Ordnung, wenn du ihn gut begründest.")),
     h("div", { className: "knoepfe" }, knopf("Weiter", () => {
       const fehlt = f.punkte.map((_, i) => i).filter((i) => !s.auf[i]);

@@ -38,7 +38,7 @@
 .snake.spielt[data-steuerung="kreuz"] { --platz: 17.5rem; }
 .snake.spielt[data-steuerung="kreuz"] .snake-kreuz { display: grid; }
 .snake-kreuz { grid-template: repeat(3, 64px) / repeat(3, 64px); gap: 4px; margin-top: 0.5rem; }
-.snake-taste { display: grid; place-items: center; background: var(--flaeche); border: 0; border-radius: 20px; cursor: pointer; }
+.snake-taste { display: grid; place-items: center; background: var(--flaeche); border: 2px solid var(--tinte); cursor: pointer; }
 .snake-taste:active { background: var(--gelb); }
 .snake-taste::before { content: ""; border: 11px solid transparent; border-bottom: 17px solid var(--tinte); border-top: 0; }
 .snake-taste:active::before { border-bottom-color: var(--nacht); }
@@ -80,17 +80,16 @@
 /* Einstellungen */
 .snake-optionen { display: grid; gap: 1.1rem; margin-top: 1.25rem; transition: opacity 0.2s; }
 .snake-optionen[inert] { opacity: 0.35; }
-.snake-gruppe h2 { font-size: 1.0625rem; letter-spacing: -0.01em; margin-bottom: 0.5rem; }
-.snake-reihe { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.35rem; }
-.mit-bild .snake-reihe { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
-.snake-wahl { min-height: 46px; padding: 0 0.2rem; font-size: 0.9688rem; font-weight: 500; color: var(--tinte); background: var(--flaeche); border: 2px solid transparent; border-radius: 999px; cursor: pointer; transition: transform 0.12s; }
-.snake-wahl:active { transform: scale(0.96); }
-.snake-wahl[aria-pressed="true"] { background: var(--gelb); color: var(--nacht); font-weight: 600; }
-.mit-bild .snake-wahl { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; padding: 0.6rem 0.4rem 0.55rem; border-radius: 18px; font-size: 0.875rem; line-height: 1.2; }
-.mit-bild canvas { display: block; background: #1a1d3e; border-radius: 10px; }
+.snake-gruppe h2 { font-size: 1.1875rem; margin-bottom: 0.5rem; }
+.snake-reihe { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 0 2px 2px 0; }
+.mit-bild .snake-reihe { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.snake-wahl { min-height: 46px; padding: 0 0.2rem; margin: 0 -2px -2px 0; font-size: 0.9688rem; color: var(--tinte); background: none; border: 2px solid var(--tinte); cursor: pointer; }
+.snake-wahl[aria-pressed="true"], .snake-wahl:active { background: var(--gelb); color: #000; font-weight: 600; }
+.mit-bild .snake-wahl { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; padding: 0.6rem 0.4rem 0.55rem; font-size: 0.875rem; line-height: 1.2; }
+.mit-bild canvas { display: block; background: #1a1d3e; }
 .mit-bild canvas[height="90"] { width: 60px; height: 60px; }
 .mit-bild canvas[height="72"] { width: 100%; max-width: 100px; height: auto; }
-.snake-wahl:focus-visible { outline: 3px solid var(--blau); outline-offset: 2px; }
+.snake-wahl:focus-visible { z-index: 1; }
 .snake-leiste span { white-space: nowrap; }
 @media (max-width: 374px) { .snake.spielt .snake-leiste { gap: 0.6rem; font-size: 1rem; } }
 @media (orientation: landscape) and (max-height: 900px) { .snake.spielt .snake-leiste .ton-knopf { margin: 0.4rem 0 0; } }

@@ -2,10 +2,10 @@
    Vor dem Start: Bühne und Einstellungen. Beim Spielen: Vollbild.
    --stufe ist die Farbe des aktuellen Levels, sie kommt aus quizshow.js. */
 .wartung:has(.show) { max-width: 940px; padding: 1.25rem 0 2rem; }
-.show { --stufe: var(--minze); display: grid; gap: 0 clamp(1.5rem, 4vw, 2.5rem); margin-top: 1.25rem; }
+.show { --stufe: var(--minze); --minze: #86efc5; --rosa: #ffb3d9; --akzent: var(--tinte); --kante: var(--tinte); display: grid; gap: 0 clamp(1.5rem, 4vw, 2.5rem); margin-top: 1.25rem; }
 .show button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none; cursor: pointer; }
 .show button:focus-visible { outline: none; }
-.show.tasten button:focus-visible { outline: 3px solid var(--blau); outline-offset: 2px; }
+.show.tasten button:focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; }
 .show-ansage { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* Leiste mit Punkten, Serie und Verwarnungen */
@@ -14,44 +14,44 @@
 .show-stand span { color: var(--leise); font-size: 0.9375rem; }
 .show-stand span:empty { display: none; }
 .show-karten { display: flex; gap: 5px; }
-.show-karten span { width: 17px; height: 25px; border: 2px solid var(--linie); border-radius: 4px; }
+.show-karten span { width: 17px; height: 25px; border: 2px solid var(--linie); }
 .show-karten .gelb { background: #ffd43b; border-color: #ffd43b; transform: rotate(-6deg); }
 .show-karten .rot { background: #ff4d5e; border-color: #ff4d5e; transform: rotate(6deg); }
-.show-pause { min-height: 44px; padding: 0 0.25rem; color: var(--blau); background: none; border: 0; }
+.show-pause { min-height: 44px; padding: 0 0.25rem; color: var(--akzent); background: none; border: 0; text-decoration: underline; text-underline-offset: 0.2em; }
 
 /* Bühne */
-.show-buehne { position: relative; overflow: hidden; background: #1a1d3e; border-radius: 24px; }
+.show-buehne { position: relative; overflow: hidden; background: #1a1d3e; }
 .show-buehne canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .show:not(.spielt) .show-buehne { position: sticky; top: 0.5rem; z-index: 2; aspect-ratio: 8 / 5; }
 .show-start { position: absolute; inset: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.6rem; padding: 0.8rem; font: inherit; color: #fff; background: none; border: 0; }
-.show-start strong { padding: 0.6rem 1rem; background: var(--nacht); border-radius: 14px; }
+.show-start strong { padding: 0.6rem 1rem; background: var(--nacht); }
 .show-start strong:empty { display: none; }
-.show-los, .show-haupt { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 1.6rem; font: inherit; font-weight: 600; color: var(--nacht); background: var(--gelb); border: 0; border-radius: 999px; }
-.show-neben { min-height: 50px; padding: 0 1.4rem; font: inherit; font-weight: 600; color: var(--tinte); background: var(--flaeche); border: 2px solid var(--linie); border-radius: 999px; }
-.show-haupt, .show-neben { transition: transform 0.12s; }
-.show-haupt:active, .show-neben:active { transform: scale(0.97); }
+.show-los, .show-haupt { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 1.6rem; font: inherit; font-weight: 600; color: #000; background: var(--gelb); border: 2px solid var(--kante); }
+.show-neben { min-height: 50px; padding: 0 1.4rem; font: inherit; font-weight: 600; color: var(--tinte); background: none; border: 2px solid var(--kante); }
+.show-los { border-color: var(--gelb); }
+@media (hover: hover) { .show-neben:hover { color: #000; background: var(--gelb); } .show-haupt:hover { color: var(--grund); background: var(--tinte); } }
 
 /* Einstellungen */
 .show-optionen { display: grid; gap: 1.1rem; margin-top: 1.25rem; }
 .wartung .show-regeln { color: var(--tinte); }
-.show-name { display: grid; gap: 0.5rem; font-family: var(--titel); font-weight: 700; font-size: 1.0625rem; }
-.show-name input { width: 100%; min-height: 50px; padding: 0 1.1rem; font: 500 1.0625rem "Funnel Sans", system-ui, sans-serif; color: var(--tinte); background: var(--flaeche); border: 2px solid var(--linie); border-radius: 16px; }
+.show-name { display: grid; gap: 0.5rem; font-family: var(--titel); font-weight: 800; font-size: 1.1875rem; }
+.show-name input { width: 100%; min-height: 50px; padding: 0 1.1rem; font: 500 1.0625rem "Fira Sans", system-ui, sans-serif; color: var(--tinte); background: var(--feld); border: 1px solid var(--tinte); }
 .show-name input::placeholder { color: var(--leise); opacity: 1; }
-.show-name input:focus { outline: none; border-color: var(--blau); }
+.show-name input:focus { outline: none; box-shadow: inset 0 0 0 1px var(--tinte), 0 0 0 4px var(--gelb); }
 .show-name input[aria-invalid="true"] { border-color: var(--rot); }
-.show-namefehlt { font: 600 0.9375rem/1.35 "Funnel Sans", system-ui, sans-serif; color: var(--rot); }
+.show-namefehlt { font: 600 0.9375rem/1.35 "Fira Sans", system-ui, sans-serif; color: var(--rot); }
 .show-namefehlt:empty { display: none; }
 
-.show-name small { font-family: "Funnel Sans", system-ui, sans-serif; font-weight: 400; font-size: 0.875rem; color: var(--leise); }
+.show-name small { font-family: "Fira Sans", system-ui, sans-serif; font-weight: 400; font-size: 0.875rem; color: var(--leise); }
 
 /* Scoreboard */
 .wartung .show-offline { margin-bottom: 0.5rem; font-size: 0.9375rem; }
 .wartung .show-board ol + .show-offline { margin-top: 0.5rem; }
-.show-board h2 { font-size: 1.0625rem; letter-spacing: -0.01em; margin-bottom: 0.5rem; }
+.show-board h2 { font-size: 1.0625rem; margin-bottom: 0.5rem; }
 .show-ende .show-board { margin-bottom: 1.5rem; }
 .show-ende .show-board h2 { font-size: 1.25rem; }
-.show-board ol { display: grid; gap: 0.3rem; margin: 0; padding: 0; list-style: none; }
-.show-board li { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem 0.55rem 0.9rem; background: var(--platz, var(--flaeche)); border-radius: 16px; }
+.show-board ol { display: grid; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--linie); }
+.show-board li { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; padding: 0.5rem 0.8rem 0.55rem; background: var(--platz, none); border-top: 1px solid var(--linie); }
 .show-board li.neu { --platz: var(--gelb); color: var(--nacht); }
 /* Treppchen: Gold, Silber und Bronze mit einem Glanzstreifen. Im Dunkeln tiefe Töne mit heller Schrift, im Hellen helle mit dunkler.
    --platz ist die Fläche, --zahl die Platznummer, --klein die kleine Schrift, --kante der Rand, --schein das Leuchten außen.
@@ -70,7 +70,7 @@
 .show-board li:is(.platz1, .platz2, .platz3) { color: var(--tinte); box-shadow: inset 0 0 0 1.5px var(--kante), 0 0 14px var(--schein); }
 .show-board li:is(.platz1, .platz2, .platz3) .show-rang { color: var(--zahl); }
 .show-board li:is(.platz1, .platz2, .platz3) small { color: var(--klein); }
-.show-board li.neu:is(.platz1, .platz2, .platz3) { outline: 3px solid var(--blau); outline-offset: -3px; }
+.show-board li.neu:is(.platz1, .platz2, .platz3) { outline: 3px solid var(--akzent); outline-offset: -3px; }
 .show-krone { height: 24px; margin: 0.1rem 0 0.15rem; }
 .show-krone svg { display: block; transform: rotate(-7deg); }
 .show-rang, .show-summe { font-family: var(--titel); font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -92,21 +92,20 @@
 @keyframes brennt-hinten { 0% { transform: scaleY(0.72) skewX(5deg); } 45% { transform: scaleY(1) skewX(-3deg); } 70% { transform: scaleY(0.82) skewX(-6deg); } 100% { transform: scaleY(1.06) skewX(4deg); } }
 @keyframes brennt-vorn { 0% { transform: scaleY(0.95) skewX(-6deg); } 40% { transform: scaleY(0.68) skewX(3deg); } 100% { transform: scaleY(1.04) skewX(7deg); } }
 .show-boardknoepfe { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
-.show-klein { min-height: 44px; padding: 0; font: inherit; font-size: 0.9375rem; color: var(--blau); background: none; border: 0; }
+.show-klein { min-height: 44px; padding: 0; font: inherit; font-size: 0.9375rem; color: var(--akzent); background: none; border: 0; text-decoration: underline; text-underline-offset: 0.2em; }
 /* Themen, aufklappbar: der Pfeil sitzt rechts */
-.show-gruppe summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 0.75rem; min-height: 60px; padding: 0.55rem 1.25rem 0.6rem 1rem; line-height: 1.3; background: var(--flaeche); border-radius: 18px; }
+.show-gruppe summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 0.75rem; min-height: 60px; padding: 0.55rem 0.5rem 0.6rem 0; line-height: 1.3; border-top: 1px solid var(--linie); border-bottom: 1px solid var(--linie); }
 .show-gruppe summary::before { grid-area: 1 / 2 / 3; width: 0.65rem; height: 0.65rem; margin-top: -0.3rem; transform: rotate(45deg); }
 .show-gruppe[open] summary::before { margin-top: 0.3rem; transform: rotate(225deg); }
-.show-gruppe summary strong { font-family: var(--titel); font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.01em; }
+.show-gruppe summary strong { font-family: var(--titel); font-weight: 800; font-size: 1.1875rem; }
 .show-themenzahl { font-size: 0.9375rem; font-weight: 400; color: var(--leise); }
 /* Themen zum An- und Ausschalten: das Kästchen links zeigt, dass mehrere gehen */
-.show-themen { display: grid; margin-top: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0.35rem; }
-.show-wahl { display: flex; align-items: center; gap: 0.75rem; min-height: 46px; padding: 0.45rem 0.9rem; font: inherit; font-size: 0.9688rem; font-weight: 500; line-height: 1.25; text-align: left; color: var(--tinte); background: var(--flaeche); border: 2px solid transparent; border-radius: 16px; transition: transform 0.12s; }
-.show-wahl::before { content: ""; flex: none; width: 1.25rem; height: 1.25rem; border: 2px solid var(--leise); border-radius: 6px; }
+.show-themen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); column-gap: 1.5rem; }
+.show-wahl { display: flex; align-items: center; gap: 0.75rem; min-height: 48px; padding: 0.45rem 0; font: inherit; font-size: 0.9688rem; line-height: 1.25; text-align: left; color: var(--tinte); background: none; border: 0; border-bottom: 1px solid var(--linie); }
+.show-wahl::before { content: ""; flex: none; width: 1.5rem; height: 1.5rem; border: 2px solid var(--tinte); }
 .show-wahl:first-child { grid-column: 1 / -1; }
-.show-wahl:active { transform: scale(0.98); }
-.show-wahl[aria-pressed="true"] { background: var(--gelb); color: var(--nacht); font-weight: 600; }
-.show-wahl[aria-pressed="true"]::before { background: var(--nacht) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.3 3.3L13 4.8' fill='none' stroke='%23ffe45c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 0.9rem no-repeat; border-color: var(--nacht); }
+.show-wahl[aria-pressed="true"] { font-weight: 600; }
+.show-wahl[aria-pressed="true"]::before { background: currentColor; -webkit-mask: var(--haken) center / 1.2rem no-repeat, linear-gradient(#000 0 0); mask: var(--haken) center / 1.2rem no-repeat, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
 .wartung .show-hinweis { font-size: 0.9375rem; }
 
 @media (min-width: 640px) {
@@ -125,13 +124,13 @@
   overflow-y: auto; overscroll-behavior: contain; touch-action: manipulation; -webkit-touch-callout: none;
 }
 .show.spielt .show-optionen { display: none; }
-.show.spielt .show-punkte { font-family: var(--titel); font-weight: 800; font-size: 1.375rem; letter-spacing: -0.02em; }
+.show.spielt .show-punkte { font-family: var(--titel); font-weight: 800; font-size: 1.375rem; }
 .show.spielt :is(.show-leiste, .show-unten, .show-ende) { width: 100%; max-width: 760px; margin-inline: auto; }
 
 .show-unten { display: grid; }
 .show-unten > * { grid-area: 1 / 1; min-width: 0; }
 .show-naechstes { place-self: center; display: grid; justify-items: center; gap: 0.6rem; text-align: center; color: var(--leise); font-size: 1.125rem; }
-.show-naechstes strong { text-wrap: balance; padding: 0.35rem 1.4rem 0.5rem; font-family: var(--titel); font-weight: 800; font-size: clamp(1.875rem, 8vw, 3rem); line-height: 1.1; letter-spacing: -0.03em; color: var(--nacht); border-radius: 999px; }
+.show-naechstes strong { text-wrap: balance; padding: 0.35rem 1.1rem 0.45rem; font-family: var(--titel); font-weight: 800; font-size: clamp(1.875rem, 8vw, 3rem); line-height: 1.1; color: var(--nacht); }
 .show-tafel.da ~ .show-naechstes, .show-treffen:not([hidden]) ~ .show-naechstes { visibility: hidden; }
 
 /* Angebot eines Prüfers unterwegs */
@@ -144,21 +143,21 @@
 /* Frage als Sprechblase des Prüfers, darunter die Antworten */
 .show-tafel { display: grid; gap: 0.5rem; align-content: start; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity 0.18s, transform 0.18s, visibility 0s 0.18s; }
 .show-tafel.da { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-.show-frage { position: relative; padding: 0.85rem 1.1rem 1rem; background: var(--flaeche); border-radius: 22px; margin-top: 0.45rem; }
-.show-frage::before { content: ""; position: absolute; top: -9px; left: calc(50% + var(--zeiger, 60px)); width: 22px; height: 22px; margin-left: -11px; background: inherit; border-radius: 5px 0 0 0; transform: rotate(45deg); }
+.show-frage { position: relative; padding: 0.75rem 1rem 0.9rem; background: var(--flaeche); border: 2px solid var(--kante); margin-top: 0.45rem; }
+.show-frage::before { content: ""; position: absolute; top: -12px; left: calc(50% + var(--zeiger, 60px)); width: 22px; height: 22px; margin-left: -11px; background: inherit; border: solid var(--kante); border-width: 2px 0 0 2px; clip-path: polygon(-10% -10%, 110% -10%, -10% 110%); transform: rotate(45deg); }
 .show-kopf { position: relative; display: flex; align-items: center; gap: 0.6rem; min-height: 1.9rem; }
-.show-level { padding: 0.1rem 0.7rem 0.15rem; font-family: var(--titel); font-weight: 700; color: var(--nacht); background: var(--stufe); border-radius: 999px; }
+.show-level { padding: 0.1rem 0.7rem 0.15rem; font-family: var(--titel); font-weight: 800; color: var(--nacht); background: var(--stufe); }
 .show-wert { color: var(--leise); font-variant-numeric: tabular-nums; }
-.show-sekunden { margin-left: auto; font-family: var(--titel); font-weight: 800; font-size: 1.625rem; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.show-zeit { height: 8px; margin: 0.5rem 0 0.6rem; background: var(--grund); border-radius: 4px; overflow: hidden; }
-.show-zeit span { display: block; height: 100%; background: var(--blau); border-radius: 4px; transform-origin: left; }
+.show-sekunden { margin-left: auto; font-family: var(--titel); font-weight: 800; font-size: 1.625rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.show-zeit { height: 8px; margin: 0.5rem 0 0.6rem; background: var(--grau); overflow: hidden; }
+.show-zeit span { display: block; height: 100%; background: var(--akzent); transform-origin: left; }
 .liest .show-zeit span { transform: none !important; }
 /* Solange es den Blitzbonus noch gibt, ist der Balken golden und das Extra steht bei den Punkten. */
 .show .schnell .show-zeit span { background: linear-gradient(90deg, #ff9d00, #ffc933); }
 .show-level { flex: none; }
 .show-wert { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hoelle .schnell .show-wert span { display: none; }
-.show-wert b { display: none; font-weight: 700; color: var(--gold); }
+.show-wert b { display: none; font-weight: 600; color: var(--gold); }
 .schnell .show-wert b { display: inline; }
 .show { --gold: #a35c00; }
 .show.hoelle { --gold: #ffd04a; }
@@ -175,9 +174,9 @@
 .show-text .da { opacity: 1; }
 
 .show-antworten { display: grid; gap: 0.4rem; }
-.show-antwort { display: flex; align-items: center; gap: 0.75rem; min-height: 54px; padding: 0.4rem 1rem 0.4rem 0.5rem; font: inherit; font-weight: 500; line-height: 1.22; text-align: left; color: var(--tinte); background: var(--flaeche); border: 2px solid transparent; border-radius: 18px; transition: opacity 0.2s, transform 0.12s; }
-.show-antwort:active:enabled { transform: scale(0.98); }
-.show-buchstabe { flex: none; display: grid; place-items: center; width: 38px; height: 38px; font-family: var(--titel); font-weight: 800; color: var(--nacht); background: var(--stufe); border-radius: 12px; }
+.show-antwort { display: flex; align-items: center; gap: 0.75rem; min-height: 54px; padding: 0.35rem 0.8rem 0.35rem 0.4rem; font: inherit; line-height: 1.22; text-align: left; color: var(--tinte); background: var(--flaeche); border: 2px solid var(--kante); transition: opacity 0.2s, transform 0.2s; }
+.show-antwort:active:enabled { color: #000; background: var(--gelb); }
+.show-buchstabe { flex: none; display: grid; place-items: center; width: 38px; height: 38px; font-family: var(--titel); font-weight: 800; color: var(--nacht); background: var(--stufe); }
 .liest .show-antwort { opacity: 0; transform: translateY(6px); }
 .show-antwort:nth-child(2) { transition-delay: 0.05s; }
 .show-antwort:nth-child(3) { transition-delay: 0.1s; }
@@ -193,7 +192,7 @@
 .show-loesung:empty { display: none; }
 .show-loesung { display: grid; gap: 0.4rem; justify-items: start; padding: 0.2rem 0.4rem 0; }
 .show-loesung h3 { display: flex; align-items: center; gap: 0.55rem; }
-.show-loesung h3::before { content: ""; width: 14px; height: 20px; border-radius: 3px; background: #ffd43b; transform: rotate(-8deg); }
+.show-loesung h3::before { content: ""; width: 14px; height: 20px; background: #ffd43b; transform: rotate(-8deg); }
 .show-loesung h3.raus::before { background: #ff4d5e; }
 .wartung .show-loesung p { line-height: 1.4; color: var(--tinte); }
 .show-loesung .show-haupt { width: 100%; margin-top: 0.15rem; }
@@ -208,7 +207,7 @@
 .show-punkt { position: absolute; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; background: none; border: 0; }
 .show-punkt::before { content: ""; width: 14px; height: 14px; background: #ff2d2d; border-radius: 50%; transition: transform 0.12s; }
 .show-punkt:active::before { transform: scale(1.7); }
-.wartung .show-testhinweis { max-width: 24em; margin: 0.5rem 1.5rem 0; padding: 0.7rem 1.1rem; font-weight: 600; line-height: 1.35; text-align: center; color: var(--nacht); background: var(--minze); border-radius: 16px; }
+.wartung .show-testhinweis { max-width: 24em; margin: 0.5rem 1.5rem 0; padding: 0.7rem 1.1rem; font-weight: 600; line-height: 1.35; text-align: center; color: var(--nacht); background: var(--minze); }
 .show-antwort.tipp { box-shadow: 0 0 0 3px #19b57a; }
 .show-tafel:not(.fertig, .liest) .tipp { animation: show-tipp 0.9s ease-in-out infinite; }
 @keyframes show-tipp { 50% { color: var(--nacht); background: var(--minze); box-shadow: 0 0 0 5px #19b57a; } }
@@ -216,16 +215,17 @@
 /* Ergebnis */
 .show-ende { align-self: start; max-height: 68vh; max-height: 68dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0.75rem 0.25rem 1.5rem; }
 .show-ende h2:focus { outline: none; }
-.wartung .show-endstand { font-family: var(--titel); font-weight: 800; font-size: clamp(2.75rem, 13vw, 4.5rem); line-height: 1; letter-spacing: -0.045em; color: var(--tinte); font-variant-numeric: tabular-nums; margin-top: 0.4rem; }
-.wartung .show-rekord.neu { display: inline-block; padding: 0.1rem 0.7rem; margin-top: 0.3rem; font-weight: 600; color: var(--nacht); background: var(--gelb); border-radius: 999px; }
-.show-werte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.9rem; }
-.show-werte div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 0.7rem 0.85rem 0.75rem; background: var(--flaeche); border-radius: 18px; }
+.wartung .show-endstand { font-family: var(--titel); font-weight: 800; font-size: clamp(2.75rem, 13vw, 4.5rem); line-height: 1; color: var(--tinte); font-variant-numeric: tabular-nums; margin-top: 0.4rem; }
+.wartung .show-rekord.neu { display: inline-block; padding: 0.1rem 0.7rem; margin-top: 0.3rem; font-weight: 600; color: var(--nacht); background: var(--gelb); }
+.show-werte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0.9rem; border: solid var(--linie); border-width: 1px 0; }
+.show-werte div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 0.7rem 0.5rem 0.75rem 0; }
+.show-werte div + div { padding-left: 0.8rem; border-left: 1px solid var(--linie); }
 .show-werte dt { font-size: 0.9375rem; line-height: 1.25; color: var(--leise); }
 .show-werte dd { font-family: var(--titel); font-weight: 800; font-size: 1.75rem; line-height: 1.15; }
 .show-knoepfe button { padding-inline: 0.75rem; }
 .show-knoepfe { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem; margin: 0.9rem 0 1.5rem; }
-.show-fehler { display: grid; gap: 0.5rem; margin-top: 0.6rem; }
-.show-fehler li { padding: 0.9rem 1.1rem 1rem; background: var(--flaeche); border-radius: 18px; }
+.show-fehler { display: grid; margin-top: 0.6rem; }
+.show-fehler li { padding: 0.9rem 0 1rem; border-top: 1px solid var(--linie); }
 .wartung .show-fehler p { color: var(--tinte); line-height: 1.4; }
 .wartung .show-fehler p + p { margin-top: 0.35rem; }
 .wartung .show-fehler p:first-child { font-weight: 600; }
@@ -247,14 +247,14 @@
 @media (min-width: 600px) and (min-height: 600px) {
   .show.spielt { padding-inline: max(1.25rem, env(safe-area-inset-left)); gap: 0.75rem; }
   .show-tafel { gap: 0.65rem; }
-  .show-frage { padding: 1.2rem 1.6rem 1.4rem; border-radius: 28px; }
+  .show-frage { padding: 1.2rem 1.6rem 1.4rem; }
   .wartung .show-thema { font-size: 1.0625rem; }
   .wartung .show-text { min-height: 4.1rem; font-size: 1.5rem; }
   .wartung .show-text[data-laenge="mittel"] { font-size: 1.625rem; }
   .wartung .show-text[data-laenge="kurz"], .wartung .show-tafel.pause .show-text { font-size: 1.875rem; }
   .show-sekunden { font-size: 2.125rem; }
-  .show-antwort { min-height: 66px; padding-left: 0.7rem; font-size: 1.1875rem; border-radius: 22px; }
-  .show-buchstabe { width: 44px; height: 44px; border-radius: 14px; }
+  .show-antwort { min-height: 66px; padding-left: 0.7rem; font-size: 1.1875rem; }
+  .show-buchstabe { width: 44px; height: 44px; }
   .wartung .show-loesung p { font-size: 1.125rem; }
   .show-loesung { grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.5rem; align-items: center; }
   .show-loesung .show-haupt { grid-column: 2; grid-row: 1 / span 2; width: auto; margin: 0; }
@@ -311,7 +311,7 @@
 /* ---------- Hölle, Level 11 bis 20 ---------- */
 .show.hoelle {
   color-scheme: dark;
-  --grund: #190508; --flaeche: #3a0d10; --feld: #190508; --linie: #7d251d; --tinte: #fff1e2; --leise: #f3c2a4; --blau: #ff9a4d; --rot: #ff8a75;
+  --grund: #190508; --flaeche: #3a0d10; --feld: #190508; --linie: #7d251d; --kante: #7d251d; --grau: #5c1a15; --tinte: #fff1e2; --leise: #f3c2a4; --akzent: #ff9a4d; --rot: #ff8a75;
   color: var(--tinte);
 }
 .show.hoelle.spielt { background: radial-gradient(120% 60% at 50% 108%, #7a1c12 0%, #3a0b0d 45%, #190508 100%) #190508; }
@@ -320,9 +320,7 @@
 .show.hoelle.spielt .show-punkte { font-size: 1.1875rem; white-space: nowrap; }
 .show.hoelle .show-stand { min-width: 0; }
 .show.hoelle .show-stand span { overflow: hidden; font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; }
-.show.hoelle .show-frage { box-shadow: 0 0 0 2px #8c2a1c, 0 0 26px rgba(255, 96, 30, 0.35); }
-.show.hoelle .show-frage::before { box-shadow: -2px -2px 0 0 #8c2a1c; }
-.show.hoelle .show-antwort { border-color: #7d251d; }
+.show.hoelle .show-frage { box-shadow: 0 0 26px rgba(255, 96, 30, 0.35); }
 .show.hoelle .show-antwort:is(.richtig, .falsch) { border-color: transparent; }
 .show.hoelle .ton-knopf { background: var(--flaeche); }
 .show.hoelle .ton-knopf.stumm { color: #190508; background: var(--tinte); }
@@ -335,24 +333,24 @@
 
 /* Große Schrift auf der Bühne */
 .show-titel { position: absolute; inset: 9% 6% auto; z-index: 1; display: grid; justify-items: center; gap: 0.7rem; text-align: center; color: #fff; pointer-events: none; animation: show-titel 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
-.show-titel strong { font-family: var(--titel); font-weight: 800; font-size: clamp(2.25rem, 10.5vw, 5rem); line-height: 1; letter-spacing: -0.035em; text-wrap: balance; text-shadow: 0 3px 0 rgba(20, 3, 6, 0.55); }
+.show-titel strong { font-family: var(--titel); font-weight: 800; font-size: clamp(2.25rem, 10.5vw, 5rem); line-height: 1; text-wrap: balance; text-shadow: 0 3px 0 rgba(20, 3, 6, 0.55); }
 .hoelle .show-titel strong { color: #ffd04a; text-shadow: 0 3px 0 #b3261a, 0 0 34px rgba(255, 80, 20, 0.8); }
-.show-titel span { max-width: 26em; padding: 0.5rem 1.1rem; font-size: clamp(1.0625rem, 4.4vw, 1.375rem); font-weight: 600; line-height: 1.3; background: rgba(20, 4, 8, 0.78); border-radius: 18px; text-wrap: balance; }
+.show-titel span { max-width: 26em; padding: 0.5rem 1.1rem; font-size: clamp(1.0625rem, 4.4vw, 1.375rem); font-weight: 600; line-height: 1.3; background: rgba(20, 4, 8, 0.78); text-wrap: balance; }
 /* Kurz am Anfang der Runde: wer man diesmal ist */
 .show-titel.klein { inset: 4% 4% auto; gap: 0.35rem; }
 .show-titel.klein strong { font-size: clamp(1.375rem, 6.4vw, 2.5rem); }
-.show-titel.klein span { padding: 0.25rem 0.8rem; font-size: 0.9375rem; font-weight: 500; }
+.show-titel.klein span { padding: 0.25rem 0.8rem; font-size: 0.9375rem; font-weight: 400; }
 /* Blitzbonus und kritischer Treffer */
 @media (max-width: 374px) { .hoelle .schnell .show-wert b { display: none; } .hoelle .schnell .show-wert span { display: inline; } }
-.show-titel.blitz strong { font-size: clamp(1.5rem, min(8.2vw, 7.2vh), 3.25rem); color: #ffe45c; text-shadow: 0 3px 0 #14163a, 0 0 26px rgba(255, 190, 40, 0.75); }
+.show-titel.blitz strong { font-size: clamp(1.5rem, min(8.2vw, 7.2vh), 3.25rem); color: #ffdd00; text-shadow: 0 3px 0 #000, 0 0 26px rgba(255, 190, 40, 0.75); }
 .hoelle .show-titel.blitz strong { color: #fff; text-shadow: 0 3px 0 #b3261a, 0 0 30px #ff7a1f; }
-.show-titel.blitz span { font-weight: 700; color: #14163a; background: #ffe45c; }
+.show-titel.blitz span { color: #000; background: #ffdd00; }
 @keyframes show-titel { from { opacity: 0; transform: scale(1.5); } }
 
 /* Sechs Antworten brauchen Platz: kompakter und ab 600 Pixeln in Spalten */
 .show-antworten.sechs { gap: 0.3rem; }
-.sechs .show-antwort { min-height: 46px; gap: 0.6rem; padding-block: 0.2rem; font-size: 0.9688rem; line-height: 1.18; border-radius: 15px; }
-.sechs .show-buchstabe { width: 32px; height: 32px; border-radius: 10px; }
+.sechs .show-antwort { min-height: 46px; gap: 0.6rem; padding-block: 0.2rem; font-size: 0.9688rem; line-height: 1.18; }
+.sechs .show-buchstabe { width: 32px; height: 32px; }
 .show-antwort:nth-child(4) { transition-delay: 0.15s; }
 .show-antwort:nth-child(5) { transition-delay: 0.2s; }
 .show-antwort:nth-child(6) { transition-delay: 0.25s; }

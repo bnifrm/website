@@ -392,7 +392,7 @@ const Hoelle = (() => {
     linie("M-44 192L-38 206L-46 218L-39 236M43 190L37 204L45 216L38 232", "#ff6a1f", 2);
     if (!weg && !(sin(uhr / 700 + nr * 3) > 0.97)) paar(() => form("M10 191L28 186L24 195L12 197Z", "#ffd23a"));
     s.textAlign = "center"; s.textBaseline = "alphabetic";
-    s.font = '800 34px "Funnel Display", system-ui, sans-serif';
+    s.font = '800 34px "Fira Sans Condensed", system-ui, sans-serif';
     s.lineWidth = 7; s.strokeStyle = weg ? "#4a2226" : "rgba(255, 90, 20, 0.45)";
     s.strokeText(String(level), 0, 231);
     s.fillStyle = weg ? "#8c5a50" : "#ffe070";
