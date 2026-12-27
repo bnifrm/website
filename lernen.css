@@ -215,3 +215,11 @@ main #inhalt > textarea { background: var(--flaeche); margin-top: 0.75rem; }
   .uhr { font-size: 0.875rem; border-radius: 24px; line-height: 1.25; }
   .karte-gross { min-height: 280px; }
 }
+
+/* KI-Prüfung */
+.ki-block { margin: 1rem 0; }
+.ki-block .rueckmeldung { padding: 1.2rem 1.4rem 1.4rem; background: var(--flaeche); border-radius: 22px; }
+.aufgabe .ki-block .rueckmeldung { background: var(--feld); }
+.ki-block .rueckmeldung h3 { margin-bottom: 0.5rem; font-size: 1.0625rem; }
+.rueckmeldung.halb strong { padding: 0.1em 0.4em; border-radius: 0.3em; background: var(--gelb); color: var(--nacht); }
+.ki-fazit { max-width: 60ch; margin-top: 1rem; }
