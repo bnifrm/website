@@ -125,6 +125,7 @@ select.falsch { border-color: var(--rot); color: var(--rot); text-decoration: li
 .auftraege { counter-reset: a; display: grid; gap: 0.5rem; max-width: 65ch; margin-top: 1.1rem; }
 .auftraege li { counter-increment: a; display: grid; grid-template-columns: 2rem 1fr; }
 .auftraege li::before { content: counter(a) "."; font-weight: 600; }
+.auftraege + .knopf { margin-top: 1.2rem; }
 /* Der Notizzettel mit sechs Kästen, wie er auch in den Tipps steht */
 .sechs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); margin: 1rem 0 0; padding: 0 1px 1px 0; }
 .sechs label { display: flex; flex-direction: column; margin: 0 -1px -1px 0; padding: 0.9rem 1rem 0; border: 1px solid var(--tinte); background: var(--feld); }
