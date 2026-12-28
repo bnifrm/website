@@ -9,11 +9,9 @@
      inHand(z, x, y)            Gegenstand in der vorderen Hand
    frisur: kurz, scheitel, pony, lang, bob, dutt, locken, wellen, kranz oder weglassen. */
 const KANDIDATEN = (() => {
-  const N = "#14163a";
-  const pfade = {};
-  const P = (d) => (pfade[d] ||= new Path2D(d));
-  const f = (z, d, farbe) => z.form(P(d), farbe);
-  const l = (z, d, farbe, dicke) => z.linie(P(d), farbe, dicke);
+  const N = "#1b1420";
+  const f = (z, d, farbe) => z.form(d, farbe);
+  const l = (z, d, farbe, dicke) => z.linie(d, farbe, dicke);
 
   // Augen und Mund für eigene Köpfe. x, y: Mitte zwischen den Augen
   function gesicht(z, stimmung, zu, { x = 3.5, y = 0, weit = 7.5, mund = 11, farbe = N, auge = 1, rot = "#8c2f3f", brauen = farbe } = {}) {
@@ -37,7 +35,7 @@ const KANDIDATEN = (() => {
   const stern = (z, x, y, r, farbe) => { let d = ""; for (let i = 0; i < 10; i++) { const w = -Math.PI / 2 + (i * Math.PI) / 5, k = i % 2 ? r * 0.45 : r; d += `${i ? "L" : "M"}${(x + Math.cos(w) * k).toFixed(1)} ${(y + Math.sin(w) * k).toFixed(1)}`; } f(z, d + "Z", farbe); };
 
   return [
-    { name: "Alex", haut: "#f2c9a4", haar: "#6b4327", frisur: "kurz", jacke: "#ffe45c" },
+    { name: "Alex", haut: "#f2c9a4", haar: "#6b4327", frisur: "kurz", jacke: "#e5533d" },
     { name: "Mika", haut: "#8d5b3e", haar: "#2a1d22", frisur: "locken", jacke: "#86efc5" },
     { name: "Robin", haut: "#f7d9bf", haar: "#e0a83e", frisur: "bob", jacke: "#ff9ccf" },
     { name: "Sam", haut: "#c98f63", haar: "#2c2230", frisur: "scheitel", jacke: "#ffffff" },
@@ -110,7 +108,7 @@ const KANDIDATEN = (() => {
       name: "König Konrad", haut: "#f4cfae", haar: "#e9ebf5", bart: true, jacke: "#6a3fc4", beine: ["#4a2c8c", "#5b38a6"], schuhe: "#ffcf4d",
       ruecken(z, s) { umhang(z, s, "#c22f43", "#8c1f31"); },
       brust(z) { knoepfe(z, "#ffcf4d"); f(z, "M-17-91L19-91L16-78C8-73-8-73-15-78Z", "#ffffff"); [[-8, -84], [1, -80], [10, -84]].forEach(([x, y]) => z.oval(x, y, 1.6, 2.4, N)); z.kasten(-17, -48, 34, 6, 2, "#ffcf4d"); },
-      zusatz(z) { f(z, "M-18-12L-23-37L-11-26L1-42L13-26L25-37L20-12Z", "#ffcf4d"); z.kasten(-18, -17, 38, 6, 2, "#f0ab0c"); [[-23, -38], [1, -43], [25, -38]].forEach(([x, y]) => z.oval(x, y, 3, 3, "#ffe89a")); z.oval(1, -23, 3.4, 4, "#d8414f"); z.oval(-10, -21, 2.2, 2.6, "#3db6ff"); z.oval(12, -21, 2.2, 2.6, "#3db6ff"); }
+      zusatz(z) { f(z, "M-18-12L-23-37L-11-26L1-42L13-26L25-37L20-12Z", "#f5a81c"); z.kasten(-18, -17, 38, 6, 2, "#d07f0a"); [[-23, -38], [1, -43], [25, -38]].forEach(([x, y]) => z.oval(x, y, 3, 3, "#d8414f")); z.oval(1, -23, 3.4, 4, "#d8414f"); z.oval(-10, -21, 2.2, 2.6, "#3db6ff"); z.oval(12, -21, 2.2, 2.6, "#3db6ff"); }
     },
     {
       name: "Superheldin Volta", haut: "#8d5b3e", haar: "#22152c", frisur: "lang", jacke: "#12a5a0", beine: ["#0d6f78", "#0f8790"], schuhe: "#ffcf4d",
@@ -126,7 +124,7 @@ const KANDIDATEN = (() => {
     {
       name: "Bauleiter Bodo", haut: "#e9bb93", haar: "#5a3a24", frisur: "kurz", jacke: "#ff7f2a", aermel: "#3f5f9c", beine: ["#2f4775", "#3f5f9c"], schuhe: "#7a4a2a",
       brust(z) { z.kasten(-17, -60, 34, 6, 0.1, "#f4ffb0"); z.kasten(-11, -90, 5, 53, 0.1, "#f4ffb0"); z.kasten(9, -90, 5, 53, 0.1, "#f4ffb0"); },
-      zusatz(z) { f(z, "M-22-10C-26-38 28-38 24-10Z", "#ffd43b"); z.kasten(-5, -36, 12, 26, 4, "#ffe680"); f(z, "M-24-11C-10-16 20-16 37-9C34-5 28-5 22-6C10-9-12-9-23-6Z", "#f0b81c"); }
+      zusatz(z) { f(z, "M-22-10C-26-38 28-38 24-10Z", "#ffffff"); z.kasten(-5, -36, 12, 26, 4, "#e6eaf4"); f(z, "M-24-11C-10-16 20-16 37-9C34-5 28-5 22-6C10-9-12-9-23-6Z", "#c4cde0"); }
     },
     {
       name: "Punkerin Zora", haut: "#f7d9bf", haar: "#ff3f9c", jacke: "#2b2b40", beine: ["#3d2b4f", "#54396b"], schuhe: "#1c1626",
@@ -146,14 +144,14 @@ const KANDIDATEN = (() => {
       inHand(z, x, y) { l(z, `M${x + 2} ${y}L${x + 4} -1M${x + 2} ${y}C${x + 1} ${y - 11} ${x + 14} ${y - 11} ${x + 13} ${y - 3}`, "#6b4327", 4); }
     },
     {
-      name: "Clown Pippo", haut: "#fff1e4", haar: "#3db6ff", jacke: "#ffd43b", beine: ["#d8414f", "#f0606c"], schuhe: "#d8414f",
-      brust(z) { [[-8, -80, "#3db6ff"], [8, -72, "#ff5a5a"], [-6, -60, "#3fc97f"], [9, -52, "#3db6ff"]].forEach(([x, y, c]) => z.oval(x, y, 4, 4, c)); [-14, -5, 5, 15].forEach((x) => z.oval(x, -89, 7, 5, "#ffffff")); },
+      name: "Clown Pippo", haut: "#fff1e4", haar: "#3db6ff", jacke: "#ffffff", beine: ["#d8414f", "#f0606c"], schuhe: "#d8414f",
+      brust(z) { [[-8, -80, "#3db6ff"], [8, -72, "#ff5a5a"], [-6, -60, "#3fc97f"], [9, -52, "#3db6ff"]].forEach(([x, y, c]) => z.oval(x, y, 4, 4, c)); [-14, -5, 5, 15].forEach((x, i) => z.oval(x, -89, 7, 5, i % 2 ? "#ff5a5a" : "#3db6ff")); },
       hinterKopf(z) { [[-21, -8, 13], [-25, 5, 11], [-15, -20, 11], [23, -8, 13], [27, 5, 11], [17, -20, 11]].forEach(([x, y, r], i) => z.oval(x, y, r, r, i % 3 === 2 ? "#6fcbff" : "#3db6ff")); },
       zusatz(z) { z.oval(3.5, 13, 11, 6, "#ffffff"); l(z, "M-4 11C0 18 8 18 12 11", "#d8414f", 3); z.oval(4, 5, 5.5, 5.5, "#ff3b3b"); z.oval(2.4, 3.2, 1.6, 1.6, "#ffb3b3"); f(z, "M-10-20L2-44L13-20Z", "#ff5a5a"); z.oval(2, -45, 4, 4, "#ffd43b"); [[-1, -26], [6, -24], [3, -33]].forEach(([x, y]) => z.oval(x, y, 1.8, 1.8, "#ffd43b")); }
     },
     {
       name: "Taucherin Coralie", haut: "#e8b890", haar: "#c9683a", frisur: "bob", jacke: "#1f3f78", beine: ["#17305c", "#1f3f78"], schuhe: "#ffb703",
-      ruecken(z) { z.kasten(-31, -94, 15, 52, 7, "#ffd43b"); z.kasten(-28, -100, 9, 8, 2, "#8f9bbb"); },
+      ruecken(z) { z.kasten(-31, -94, 15, 52, 7, "#ff6b4a"); z.kasten(-28, -100, 9, 8, 2, "#8f9bbb"); },
       brust(z) { f(z, "M-17-74L17-62L17-54L-17-66Z", "#21c7c1"); l(z, "M3-90L3-40", "#17305c", 2); },
       zusatz(z, stimmung, zu) { l(z, "M-14 12C-26 10-27 0-26-14L-26-36", "#ff7a3d", 5); z.strich("#1c2a4a", 4, -20, -3, -12, -3); z.kasten(-13, -10, 34, 19, 8, "#1c2a4a"); z.kasten(-10, -7, 28, 13, 6, "#bfefff"); gesicht(z, stimmung, zu, { y: 0, mund: null, brauen: null }); z.strich("rgba(255, 255, 255, 0.9)", 2, -6, -4, -2, -6); }
     },
@@ -161,7 +159,7 @@ const KANDIDATEN = (() => {
       name: "Weihnachtself Jingle", haut: "#f7d9bf", haar: "#e0a83e", frisur: "pony", jacke: "#2fa35c", beine: ["#ffffff", "#e23b4e"], schuhe: "#2fa35c",
       brust(z) { f(z, "M-19-90L21-90L15-78L9-84L3-76L-3-84L-9-76L-14-84Z", "#e23b4e"); z.kasten(-17, -50, 34, 7, 2, "#1c1626"); z.kasten(-2, -52, 10, 11, 2, "#ffcf4d"); },
       hinterKopf(z) { f(z, "M-14-4L-36-14L-24 9Z", this.haut); f(z, "M16-4L38-14L26 9Z", this.haut); },
-      zusatz(z) { f(z, "M-22-10C-22-34-4-46-30-54C6-58 26-34 24-10Z", "#2fa35c"); z.kasten(-24, -17, 50, 9, 4, "#ffffff"); z.oval(-31, -53, 5, 5, "#ffcf4d"); z.oval(-31, -51, 1.4, 1.4, "#8a5a10"); z.oval(-9, 7, 3.4, 2.2, "#ffb0a8"); z.oval(16, 7, 3.4, 2.2, "#ffb0a8"); }
+      zusatz(z) { f(z, "M-22-10C-22-34-4-46-30-54C6-58 26-34 24-10Z", "#2fa35c"); z.kasten(-24, -17, 50, 9, 4, "#ffffff"); z.oval(-31, -53, 5, 5, "#f5a81c"); z.oval(-31, -51, 1.4, 1.4, "#8a5a10"); z.oval(-9, 7, 3.4, 2.2, "#ffb0a8"); z.oval(16, 7, 3.4, 2.2, "#ffb0a8"); }
     },
 
     /* ---------- Tiere und Fabelwesen ---------- */
@@ -211,8 +209,8 @@ const KANDIDATEN = (() => {
       }
     },
     {
-      name: "Frosch Fridolin", haut: "#6cc25a", haar: "#6cc25a", jacke: "#ffd43b", beine: ["#4fa542", "#6cc25a"], schuhe: "#e8476f",
-      brust(z) { l(z, "M3-90L3-38", "#e0b11c", 2); knoepfe(z, "#a87d0a", 8); f(z, "M-15-91L20-91L13-82L-9-82Z", "#f0c22a"); },
+      name: "Frosch Fridolin", haut: "#6cc25a", haar: "#6cc25a", jacke: "#e23b4e", beine: ["#4fa542", "#6cc25a"], schuhe: "#ffb703",
+      brust(z) { l(z, "M3-90L3-38", "#a82234", 2); knoepfe(z, "#ffd43b", 8); f(z, "M-15-91L20-91L13-82L-9-82Z", "#c22f43"); },
       kopf(z, stimmung, zu) {
         z.oval(-10, -17, 10, 10, "#6cc25a"); z.oval(15, -17, 10, 10, "#6cc25a"); z.oval(2, 1, 27, 19, "#6cc25a"); z.oval(3, 9, 20, 9, "#a5dd8c");
         [-9, 16].forEach((x) => { if (zu) z.strich("#2f6b28", 2.4, x - 6, -17, x + 6, -17); else { z.oval(x, -18, 7, 7, "#ffffff"); z.oval(x + 1.5, -17.5, 3.2, 4, N); } });
@@ -237,7 +235,7 @@ const KANDIDATEN = (() => {
       brust(z) { stern(z, 3, -66, 9, "#ffd76a"); },
       hinterKopf(z) { [["#ff8fd0", -20, -14, 12], ["#ffd76a", -25, -2, 11], ["#7ee0c4", -26, 11, 11], ["#86b8ff", -23, 24, 10]].forEach(([c, x, y, r]) => z.oval(x, y, r, r, c)); },
       kopf(z, stimmung, zu) {
-        f(z, "M-13-14L-12-33L-1-20Z", "#fbf7ff"); f(z, "M-10-17L-10-27L-4-20Z", "#ffc2e4"); f(z, "M4-19L15-52L16-17Z", "#ffcf4d"); [[6, -26, 15, -23], [9, -34, 16, -31], [12, -42, 16, -40]].forEach((p) => z.strich("#e09c1c", 1.8, ...p));
+        f(z, "M-13-14L-12-33L-1-20Z", "#fbf7ff"); f(z, "M-10-17L-10-27L-4-20Z", "#ffc2e4"); f(z, "M4-19L15-52L16-17Z", "#f5a81c"); [[6, -26, 15, -23], [9, -34, 16, -31], [12, -42, 16, -40]].forEach((p) => z.strich("#c9780a", 1.8, ...p));
         z.oval(1, -2, 21, 20, "#fbf7ff"); z.oval(10, 11, 15, 12, "#ffe3f3"); [[-4, -21, 9, "#ff8fd0"], [5, -19, 7, "#ffd76a"]].forEach(([x, y, r, c]) => z.oval(x, y, r, r * 0.8, c));
         gesicht(z, stimmung, zu, { x: 4, y: -3, weit: 7.5, mund: 16, auge: 1.25 }); z.oval(6, 8, 1.6, 2, "#d98bb5"); z.oval(15, 8, 1.6, 2, "#d98bb5");
         z.oval(-10, 6, 3.4, 2.2, "#ffb3d9");
@@ -245,10 +243,10 @@ const KANDIDATEN = (() => {
     },
     {
       name: "Dino Rudi", haut: "#4bb58c", haar: "#4bb58c", jacke: "#ff8f5a", beine: ["#348a69", "#4bb58c"], schuhe: "#ffffff",
-      ruecken(z, s) { f(z, `M-6-52C-26-46-34-24-${58 + s * 4}-14C-44-6-18-10-2-36Z`, "#4bb58c"); [[-22, -45], [-32, -33], [-43, -22]].forEach(([x, y]) => f(z, `M${x - 6} ${y + 5}L${x - 7} ${y - 9}L${x + 6} ${y - 3}Z`, "#ffd43b")); },
+      ruecken(z, s) { f(z, `M-6-52C-26-46-34-24-${58 + s * 4}-14C-44-6-18-10-2-36Z`, "#4bb58c"); [[-22, -45], [-32, -33], [-43, -22]].forEach(([x, y]) => f(z, `M${x - 6} ${y + 5}L${x - 7} ${y - 9}L${x + 6} ${y - 3}Z`, "#ff6f61")); },
       brust(z) { [-82, -70, -58, -46].forEach((y) => z.kasten(-17, y, 34, 5, 0.1, "#ffffff")); },
       kopf(z, stimmung, zu) {
-        [[-17, 8, 10], [-20, -6, 11], [-13, -19, 11], [0, -26, 10]].forEach(([x, y, r]) => f(z, `M${x - r * 0.3} ${y + r * 0.8}L${x - r * 1.1} ${y - r * 0.8}L${x + r * 0.7} ${y - r * 0.5}Z`, "#ffd43b"));
+        [[-17, 8, 10], [-20, -6, 11], [-13, -19, 11], [0, -26, 10]].forEach(([x, y, r]) => f(z, `M${x - r * 0.3} ${y + r * 0.8}L${x - r * 1.1} ${y - r * 0.8}L${x + r * 0.7} ${y - r * 0.5}Z`, "#ff6f61"));
         z.kasten(-8, 8, 16, 22, 7, "#3fa07a"); z.oval(0, -3, 20, 20, "#4bb58c"); f(z, "M2-13C16-16 34-10 35 2C36 13 20 17 2 16Z", "#4bb58c"); f(z, "M0 11C12 14 26 13 34 6C33 15 18 20 2 18Z", "#a9e3c6");
         z.oval(28, -5, 1.8, 1.4, "#24604a");
         gesicht(z, stimmung, zu, { x: 6, y: -7, weit: 6.5, mund: null, auge: 1.3 });
@@ -270,7 +268,7 @@ const KANDIDATEN = (() => {
       name: "Alien Zorp", haut: "#9be36b", haar: "#9be36b", jacke: "#6a3fc4", beine: ["#4a2c8c", "#5b38a6"], schuhe: "#c9ff9e",
       brust(z) { f(z, "M-17-90L19-90L3-64Z", "#c22fb0"); z.oval(3, -74, 5, 5, "#ffe45c"); z.kasten(-17, -47, 34, 6, 2, "#c22fb0"); },
       kopf(z, stimmung, zu) {
-        l(z, "M-8-26C-12-38-20-40-22-46M10-26C14-38 22-40 24-46", "#7cc44f", 3.4); z.oval(-22, -47, 4.4, 4.4, "#ffe45c"); z.oval(24, -47, 4.4, 4.4, "#ffe45c"); z.kasten(-5, 14, 11, 16, 5, "#7cc44f");
+        l(z, "M-8-26C-12-38-20-40-22-46M10-26C14-38 22-40 24-46", "#7cc44f", 3.4); z.oval(-22, -47, 4.6, 4.6, "#ff5c8a"); z.oval(24, -47, 4.6, 4.6, "#ff5c8a"); z.kasten(-5, 14, 11, 16, 5, "#7cc44f");
         f(z, "M1 27C-12 25-28 4-28-10C-28-28-14-34 1-34C16-34 30-28 30-10C30 4 14 25 1 27Z", "#9be36b");
         if (zu) { z.strich("#1b2440", 3, -17, -5, -5, 0); z.strich("#1b2440", 3, 21, -5, 9, 0); } else { z.oval(-10, -4, 6.4, 10.5, "#1b2440", -0.6); z.oval(14, -4, 6.4, 10.5, "#1b2440", 0.6); z.oval(-11, -9, 2.2, 2.8, "#ffffff"); z.oval(13, -9, 2.2, 2.8, "#ffffff"); }
         if (stimmung === "froh") f(z, "M-5 13Q2 23 9 13Z", "#3f6b22"); else if (stimmung === "traurig") z.oval(2, 16, 3.6, 3.6, "#3f6b22"); else z.strich("#3f6b22", 2, -2, 15, 6, 15);

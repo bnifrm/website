@@ -1,8 +1,8 @@
 /* Gemeinsamer Code für alle Seiten: Wartungsmodus, Kopf- und Fußzeile.
    Name und Menü hier ändern, dann gilt es überall. */
-// Nach Änderungen an seite.js, style.css, ton.js, snake.js, quizshow.js, figuren.js, hoelle.js oder hoelle-ton.js hochzählen, auch das ?v=... in den
+// Nach Änderungen an seite.js, style.css, ton.js, snake.js, quizshow.js, studio.js, figuren.js, hoelle.js oder hoelle-ton.js hochzählen, auch das ?v=... in den
 // HTML-Dateien. Sonst zeigen Geräte bis zu 10 Minuten lang noch die alte Version.
-const VERSION = "36";
+const VERSION = "37";
 
 const SEITE = {
   name: "bueni.info",
@@ -104,7 +104,7 @@ function zeigeWartung(w) {
 // Das erste Spiel ist beim ersten Besuch ausgewählt. Reihenfolge tauschen: Zeilen tauschen.
 const SPIELE = [
   { name: "Snake", link: "snake", dateien: ["/ton.js", "/snake.js"], starte: (ziel) => starteSnake(ziel, VERSION) },
-  { name: "Quizshow", link: "quizshow", dateien: ["/ton.js", "/figuren.js", "/hoelle.js", "/quizshow.js", "/hoelle-ton.js"], starte: (ziel) => starteQuizshow(ziel, VERSION) }
+  { name: "Quizshow", link: "quizshow", dateien: ["/ton.js", "/studio.js", "/figuren.js", "/hoelle.js", "/quizshow.js", "/hoelle-ton.js"], starte: (ziel) => starteQuizshow(ziel, VERSION) }
 ];
 
 // Das Spiel aus der Adresse, z. B. /spiele.html?spiel=quizshow

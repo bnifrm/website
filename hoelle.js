@@ -1,44 +1,32 @@
 /* Die Hölle der Quizshow: Level 11 bis 20. Wird von quizshow.js benutzt, sobald jemand Tisch 10 schafft.
-   Hier stehen das Aussehen (Welt, Tische, Dämonen), die Geräusche und die Metal-Musik.
-   Den Ablauf und die Regeln regelt quizshow.js, die Fragen stehen in quizshow-fragen.json (Level 11 bis 20).
+   Hier steht das Aussehen: die Welt, die Tische und die Dämonen. Die Hölle ist das verbrannte Studio, auch hier ist alles aus Kästchen.
+   Geräusche und Metal-Musik stehen in hoelle-ton.js, Ablauf und Regeln in quizshow.js, die Fragen in quizshow-fragen.json (Level 11 bis 20).
    Reihenfolge der Dämonen ändern: Einträge in DAEMONEN tauschen. */
 const Hoelle = (() => {
-  const VOLL = Math.PI * 2;
+  const { VOLL, K, FUSS, FERN, BODEN, setze, oval, form, linie, strich, eck, schrift, klemme, misch, sanft, zufall, rest } = Studio; // Werkzeug aus studio.js
   let s;          // der Stift, mit dem gerade gezeichnet wird
   let uhr = 0;    // Spielzeit in Millisekunden
   const sin = Math.sin, cos = Math.cos;
-  const klemme = (t) => Math.max(0, Math.min(1, t));
-  const misch = (a, b, t) => a + (b - a) * t;
-  const sanft = (t) => { t = klemme(t); return t * t * (3 - 2 * t); };
-  const farbe = (a, b, t) => `rgb(${a.map((v, i) => Math.round(misch(v, b[i], klemme(t)))).join(",")})`;
-  const zufall = (n) => Math.abs(sin(n * 12.9898) * 43758.5453) % 1; // immer gleich für dieselbe Zahl
-
-  /* ---------- Grundformen ---------- */
-  const oval = (x, y, rx, ry, farbe, dreh = 0) => { s.fillStyle = farbe; s.beginPath(); s.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), dreh, 0, VOLL); s.fill(); };
-  const pfade = {};
-  const form = (d, farbe) => { s.fillStyle = farbe; s.fill(pfade[d] ||= new Path2D(d)); };
-  const linie = (d, farbe, dicke) => { s.strokeStyle = farbe; s.lineWidth = dicke; s.stroke(pfade[d] ||= new Path2D(d)); };
-  const strich = (farbe, dicke, ...p) => {
-    s.strokeStyle = farbe; s.lineWidth = dicke;
-    s.beginPath(); s.moveTo(p[0], p[1]);
-    for (let i = 2; i < p.length; i += 2) s.lineTo(p[i], p[i + 1]);
-    s.stroke();
+  const beginne = (stift, zeit) => { s = stift; if (zeit !== undefined) uhr = zeit; setze(stift); };
+  const mische = (a, b, t) => `rgb(${a.map((v, i) => Math.round(misch(v, b[i], klemme(t)))).join(",")})`;
+  const bogen = (farbe, dicke, ax, ay, bx, by, cx, cy) => {
+    const dunkel = dicke > 6 && Studio.schatten(farbe);
+    [[dunkel || farbe, dicke, 0], ...(dunkel ? [[farbe, dicke * 0.72, dicke * 0.13]] : [])].forEach(([f, d, v]) => { s.strokeStyle = f; s.lineWidth = d; s.beginPath(); s.moveTo(ax - v, ay - v); s.quadraticCurveTo(bx - v, by - v, cx - v, cy - v); s.stroke(); });
   };
-  const bogen = (farbe, dicke, ax, ay, bx, by, cx, cy) => { s.strokeStyle = farbe; s.lineWidth = dicke; s.beginPath(); s.moveTo(ax, ay); s.quadraticCurveTo(bx, by, cx, cy); s.stroke(); };
   // zeichnet fn einmal normal und einmal gespiegelt
   const paar = (fn) => { fn(1); s.save(); s.scale(-1, 1); fn(-1); s.restore(); };
 
-  // Viele Flammen auf einmal: jede ist [x, y, halbe Breite, Höhe, Phase]
-  function flammen(liste, farben = ["#d92a1c", "#ff8420", "#ffe070"]) {
-    [1, 0.66, 0.36].forEach((k, i) => {
+  // Viele Flammen auf einmal, eckig wie aus Papier geschnitten: jede ist [x, y, halbe Breite, Höhe, Phase]
+  function flammen(liste, farben = ["#d8321f", "#ff8420", "#ffdd00"]) {
+    [1, 0.66, 0.34].forEach((k, i) => {
       s.fillStyle = farben[i];
       s.beginPath();
       for (const [x, y, breit, hoch, ph] of liste) {
-        const b = breit * (i ? k + 0.08 : 1), h = hoch * k * (0.86 + 0.14 * sin(uhr / 105 + ph * 2.3));
-        const w = sin(uhr / 160 + ph) * breit * 0.45 * k;
+        const b = breit * (i ? k + 0.06 : 1), h = hoch * k * (0.84 + 0.16 * sin(uhr / 105 + ph * 2.3));
+        const w = sin(uhr / 160 + ph) * breit * 0.5 * k, v = sin(uhr / 120 + ph * 1.7) * 0.1;
         s.moveTo(x - b, y);
-        s.bezierCurveTo(x - b * 1.15, y - h * 0.45, x - b * 0.25 + w * 0.4, y - h * 0.5, x + w, y - h);
-        s.bezierCurveTo(x + b * 0.35 + w * 0.5, y - h * 0.55, x + b * 1.2, y - h * 0.4, x + b, y);
+        s.lineTo(x - b * 1.02 + w * 0.15, y - h * (0.34 + v)); s.lineTo(x - b * 0.5 + w * 0.3, y - h * 0.26); s.lineTo(x - b * 0.42 + w * 0.6, y - h * (0.68 - v)); s.lineTo(x - b * 0.12 + w * 0.6, y - h * 0.56);
+        s.lineTo(x + w, y - h); s.lineTo(x + b * 0.4 + w * 0.5, y - h * 0.46); s.lineTo(x + b * 0.62 + w * 0.5, y - h * (0.6 + v)); s.lineTo(x + b, y - h * 0.2); s.lineTo(x + b, y);
       }
       s.fill();
     });
@@ -96,10 +84,11 @@ const Hoelle = (() => {
      Mitte des Kopfs ist 0/0, der Tisch beginnt bei y = 62. groesse vergrößert die ganze Figur.
      hinten: hinter dem Körper (Flügel, Beine). koerper. kopfHinten und kopf bewegen sich beim Fressen zusammen.
      o = { auf: Maul 0 bis 1, blick, zu: blinzelt, wut: 0 bis 1 } */
+  // grund: Farbe der Tafel dahinter, dunkel hinter hellen Dämonen und glühend hinter dunklen
   const RUMPF = "M-43 80C-44 42-33 34-13 27L13 27C33 34 44 42 43 80L42 116L-42 116Z";
   const DAEMONEN = [
     {
-      name: "Zwick", titel: "Kobold", groesse: 0.98, haut: "#ff6242", klaue: "#ffd9a0", stimme: 150, maul: [0, 9, 11],
+      name: "Zwick", grund: "#2c0d12", titel: "Kobold", groesse: 0.98, haut: "#ff6242", klaue: "#ffd9a0", stimme: 150, maul: [0, 9, 11],
       hinten() { bogen("#c93a22", 6, 30, 70, 74, 60, 58, 16 + sin(uhr / 300) * 5); form("M58 20L48 8L60-2L70 10Z", "#c93a22"); },
       koerper() { form(RUMPF, "#e04a2e"); oval(0, 62, 17, 24, "#ff9a6b"); },
       kopfHinten() { paar(() => { form("M14-4C30-20 44-20 50-14C44 2 30 10 16 10Z", "#e04a2e"); form("M20-2C32-12 40-14 45-12C40-1 30 5 20 6Z", "#ffb08a"); }); },
@@ -112,7 +101,7 @@ const Hoelle = (() => {
       }
     },
     {
-      name: "Glotz", titel: "Zyklop", groesse: 1.05, haut: "#9b5de5", klaue: "#4c2a86", stimme: 95, maul: [0, 15, 14],
+      name: "Glotz", grund: "#f0852c", titel: "Zyklop", groesse: 1.05, haut: "#9b5de5", klaue: "#4c2a86", stimme: 95, maul: [0, 15, 14],
       hinten() {},
       koerper() { form(RUMPF, "#7a3fc9"); [[-24, 58, 5], [22, 52, 4], [28, 66, 6], [-14, 70, 3]].forEach(([x, y, r]) => oval(x, y, r, r, "#5d2aa3")); },
       kopfHinten() { paar(() => form("M12-14C20-34 34-36 40-46C44-28 32-14 20-6Z", "#f3e3c3")); },
@@ -131,7 +120,7 @@ const Hoelle = (() => {
       }
     },
     {
-      name: "Gräfin Fledder", titel: "Vampirin", groesse: 1.1, haut: "#d8cbe8", klaue: "#c21f3a", stimme: 210, maul: [0, 11, 8],
+      name: "Gräfin Fledder", grund: "#e0601f", titel: "Vampirin", groesse: 1.1, haut: "#d8cbe8", klaue: "#c21f3a", stimme: 210, maul: [0, 11, 8],
       hinten() {
         const w = sin(uhr / 260) * 5;
         paar(() => {
@@ -152,7 +141,7 @@ const Hoelle = (() => {
       }
     },
     {
-      name: "Knochen-Karl", titel: "Skelett", groesse: 1.14, haut: "#f1e8d2", klaue: "#f1e8d2", stimme: 120, maul: [0, 15, 11],
+      name: "Knochen-Karl", grund: "#e8701f", titel: "Skelett", groesse: 1.14, haut: "#f1e8d2", klaue: "#f1e8d2", stimme: 120, maul: [0, 15, 11],
       hinten() {},
       koerper() {
         form("M-48 82C-50 40-34 26-16 24L16 24C34 26 50 40 48 82Z", "#241318");
@@ -173,7 +162,7 @@ const Hoelle = (() => {
       }
     },
     {
-      name: "Grunzor", titel: "Schlächter", groesse: 1.2, haut: "#8a9a3c", klaue: "#e9dcb0", stimme: 80, maul: [0, 17, 15],
+      name: "Grunzor", grund: "#5c1418", titel: "Schlächter", groesse: 1.2, haut: "#8a9a3c", klaue: "#e9dcb0", stimme: 80, maul: [0, 17, 15],
       hinten() { paar(() => [[34, 40, 58, 14], [42, 50, 74, 34]].forEach(([x, y, a, b]) => form(`M${x - 6} ${y}L${a} ${b}L${x + 6} ${y + 8}Z`, "#d8d2c4"))); },
       koerper() { form("M-52 82C-54 42-38 32-15 26L15 26C38 32 54 42 52 82L50 122L-50 122Z", "#66732a"); paar(() => { oval(37, 44, 17, 13, "#4a3a34"); oval(37, 42, 11, 8, "#6d5850"); }); form("M-10 30L10 30L4 80L-4 80Z", "#4a3a34"); },
       kopfHinten() { paar(() => { form("M16-8L40-22L30 6Z", "#66732a"); }); form("M-7-16L-4-40L2-24L7-42L9-15Z", "#3a1a12"); },
@@ -187,7 +176,7 @@ const Hoelle = (() => {
       }
     },
     {
-      name: "Frau Achtbein", titel: "Spinnenkönigin", groesse: 1.22, haut: "#4b2f63", klaue: "#1d1028", stimme: 230, maul: [0, 14, 10],
+      name: "Frau Achtbein", grund: "#f0852c", titel: "Spinnenkönigin", groesse: 1.22, haut: "#4b2f63", klaue: "#1d1028", stimme: 230, maul: [0, 14, 10],
       hinten() {
         paar((seite) => [0, 1, 2, 3].forEach((i) => {
           const w = sin(uhr / 230 + i * 1.4 + seite) * 5;
@@ -211,7 +200,7 @@ const Hoelle = (() => {
       }
     },
     {
-      name: "Schlangella", titel: "Gorgone", groesse: 1.28, haut: "#5dae78", klaue: "#e8d35a", stimme: 170, maul: [0, 13, 10],
+      name: "Schlangella", grund: "#5c1418", titel: "Gorgone", groesse: 1.28, haut: "#5dae78", klaue: "#e8d35a", stimme: 170, maul: [0, 13, 10],
       hinten() {},
       koerper() { form(RUMPF, "#2c6b48"); for (let y = 0; y < 3; y++) for (let x = -2; x <= 2; x++) oval(x * 13 + (y % 2) * 6, 46 + y * 11, 6, 5, y % 2 ? "#3d8a5e" : "#357a52"); form("M-13 28C-6 38 6 38 13 28L18 34C8 46-8 46-18 34Z", "#e8c34a"); },
       kopfHinten() {
@@ -234,7 +223,7 @@ const Hoelle = (() => {
       }
     },
     {
-      name: "Zerberus", titel: "Höllenhund", groesse: 1.32, haut: "#3a2c3a", klaue: "#f1e8d2", stimme: 65, maul: [0, 15, 12],
+      name: "Zerberus", grund: "#ef7d26", titel: "Höllenhund", groesse: 1.32, haut: "#3a2c3a", klaue: "#f1e8d2", stimme: 65, maul: [0, 15, 12],
       hund(o) {
         paar(() => { form("M8-14L20-42L26-6Z", "#2a1e2b"); form("M13-15L20-33L22-9Z", "#8c2f3a"); });
         form("M-22-8C-20-24 20-24 22-8C24 4 16 14 13 24C8 32-8 32-13 24C-16 14-24 4-22-8Z", this.haut);
@@ -249,7 +238,7 @@ const Hoelle = (() => {
       kopf(o) { this.hund(o); }
     },
     {
-      name: "Baron Asche", titel: "Fürst der Flammen", groesse: 1.42, haut: "#2b1a1a", klaue: "#ff8a2e", stimme: 58, maul: [0, 13, 12],
+      name: "Baron Asche", grund: "#f59a2c", titel: "Fürst der Flammen", groesse: 1.42, haut: "#2b1a1a", klaue: "#ff8a2e", stimme: 58, maul: [0, 13, 12],
       hinten() {
         paar(() => { form("M18 40L60-18L56 26L92 0L74 44L104 40L62 82Z", "#120a0c"); });
         flammen([[-46, 40, 13, 62, 0.4], [46, 40, 13, 62, 2.2], [-66, 58, 10, 44, 3.1], [66, 58, 10, 44, 4.8]]);
@@ -279,7 +268,7 @@ const Hoelle = (() => {
       }
     },
     {
-      name: "Satan", titel: "Herr der Hölle", groesse: 1.62, haut: "#b5162b", klaue: "#120608", stimme: 48, maul: [0, 12, 12],
+      name: "Satan", grund: "#1a0608", titel: "Herr der Hölle", groesse: 1.62, haut: "#b5162b", klaue: "#120608", stimme: 48, maul: [0, 12, 12],
       hinten(o) {
         const w = sin(uhr / 420) * 4;
         paar(() => {
@@ -323,252 +312,280 @@ const Hoelle = (() => {
 
   // Ganze Figur hinter dem Tisch. Tischkante bei y = 170, Boden bei 240.
   function maleDaemon(nr, o = RUHE) {
-    const p = DAEMONEN[nr];
+    const p = DAEMONEN[nr], atmet = sin(uhr / 620 + nr);
     s.save();
     s.translate(0, 170);
-    s.scale(p.groesse, p.groesse);
+    s.scale(p.groesse * (1 - atmet * 0.006), p.groesse * (1 + atmet * 0.014));
     s.translate(0, -62);
     p.hinten(o);
     s.save();
-    s.translate(0, sin(uhr / 500 + nr) * 1.1);
+    s.translate(0, sin(uhr / 500 + nr) * 1.4);
     p.kopfHinten(o);
     s.restore();
     p.koerper(o);
     form("M-8 12L8 12L10 32L-10 32Z", p.haut);
-    s.translate(0, sin(uhr / 500 + nr) * 1.1);
+    s.translate(0, sin(uhr / 500 + nr) * 1.4 + o.auf * 1.5);
+    s.rotate(sin(uhr / 900 + nr * 2) * 0.025);
     p.kopf(o);
     s.restore();
   }
 
   /* ---------- Tisch ---------- */
   // o: Zustand des Dämons, weg: 0 = steht da, 1 = zu Asche zerfallen, blitz: 1 = gerade getroffen
-  function maleTisch(stift, zeit, nr, level, { o = RUHE, weg = 0, blitz = 0, rueck = 0, ohne = false, statt, BODEN = 240 } = {}) {
-    s = stift; uhr = zeit;
-    const p = DAEMONEN[nr];
-    // brennender Torbogen
-    const torB = 66 + nr * 2.2, torY = 100 - nr * 2;
-    s.fillStyle = "#4a0a10";
-    s.beginPath(); s.moveTo(-torB, BODEN); s.lineTo(-torB, torY); s.arc(0, torY, torB, Math.PI, 0); s.lineTo(torB, BODEN); s.fill();
-    s.fillStyle = "#7d1414";
-    s.beginPath(); s.moveTo(-torB + 9, BODEN); s.lineTo(-torB + 9, torY); s.arc(0, torY, torB - 9, Math.PI, 0); s.lineTo(torB - 9, BODEN); s.fill();
-    const feuer = weg > 0.5 ? 0.35 : 1;
-    const kranz = [];
-    for (let i = 0; i <= 10; i++) { const w = Math.PI * (1 + i / 10); kranz.push([cos(w) * torB, torY + sin(w) * torB + 5, 8, (24 + nr * 1.6) * feuer, i * 1.7 + nr]); }
-    [-1, 1].forEach((k) => [150, 195, 240].forEach((y, i) => kranz.push([k * torB, y, 7, 24 * feuer, i + k])));
-    flammen(kranz);
+  function maleTisch(stift, zeit, nr, level, { o = RUHE, weg = 0, blitz = 0, rueck = 0, ohne = false, statt } = {}) {
+    beginne(stift, zeit);
+    const p = DAEMONEN[nr], feuer = weg > 0.5 ? 0.35 : 1, b = 80 + nr * 2, oben = 28 - nr * 1.5;
+    // verkohlte Tafel aus dem Studio, der Rand brennt
+    if (nr < DAEMONEN.length - 1) {
+      flammen(Array.from({ length: 7 }, (_, i) => [-b + 8 + i * (b - 8) / 3, oben + 6, 13, (30 + zufall(i + nr) * 22) * feuer, i * 1.7 + nr]));
+      eck("#0f0405", -b + 12, 200, -b + 18, 200, -b + 20, BODEN - 2, -b + 12, BODEN - 2); eck("#0f0405", b - 12, 200, b - 18, 200, b - 20, BODEN - 2, b - 12, BODEN - 2);
+      eck("#0f0405", -b, oben + 5, -b + 22, oben - 1, -b * 0.4, oben + 4, 4, oben - 2, b * 0.5, oben + 3, b - 14, oben - 2, b, oben + 7, b - 3, 90, b + 1, 140, b - 2, 206, b * 0.3, 203, -b * 0.4, 206, -b + 2, 203, -b - 1, 150, -b + 3, 96);
+      s.save(); s.beginPath(); s.rect(-b + 7, oben + 8, 2 * b - 14, 190 - oben); s.clip();
+      s.fillStyle = Studio.mischFarbe(p.grund, "#150608", weg > 0.5 ? 0.6 : 0.28); s.fillRect(-b, oben, 2 * b, 200);
+      s.fillStyle = Studio.mischFarbe(p.grund, "#150608", weg > 0.5 ? 0.5 : 0.04 + 0.05 * sin(uhr / 300 + nr)); s.beginPath(); s.ellipse(0, 112, 62, 72, 0, 0, VOLL); s.fill();
+      s.restore();
+    }
 
     s.save(); // Körper enden am Boden
     s.beginPath(); s.rect(-500, -1200, 1000, 1200 + BODEN + 2); s.clip();
-    if (statt) { statt(); s = stift; }
+    if (statt) { statt(); beginne(stift, zeit); }
     if (!ohne && weg < 1) {
       s.save();
-      if (weg) { // zerfällt: sackt zusammen und wird dunkel
+      if (weg) { // zerfällt: sackt zusammen und wird durchsichtig
         s.beginPath(); s.rect(-200, -200, 400, 372); s.clip();
         s.globalAlpha = 1 - weg * weg;
         s.translate(sin(uhr / 22) * 3 * (1 - weg), 172); s.scale(1 + weg * 0.25, 1 - weg * 0.8); s.translate(0, -172);
       }
       s.translate(rueck, 0);
       maleDaemon(nr, o);
-      if (blitz > 0) { s.globalAlpha = blitz * 0.6; oval(0, 170 - 62 * p.groesse, 44 * p.groesse, 44 * p.groesse, "#ffffff"); s.globalAlpha = 1; }
+      if (blitz > 0) { s.globalAlpha = blitz * 0.6; s.fillStyle = "#ffffff"; s.beginPath(); s.ellipse(0, 170 - 62 * p.groesse, 44 * p.groesse, 44 * p.groesse, 0, 0, VOLL); s.fill(); s.globalAlpha = 1; }
       s.restore();
     }
     s.restore();
-    if (weg > 0 && weg < 1) for (let i = 0; i < 26; i++) {
-      const w = zufall(i) * VOLL, r = weg * (30 + zufall(i + 50) * 80);
-      s.globalAlpha = 1 - weg;
-      const g = 2 + zufall(i + 9) * 4;
-      oval(cos(w) * r, 110 + sin(w) * r - weg * 40, g, g, i % 3 ? "#ff8420" : "#2a1015");
+    if (weg > 0 && weg < 1) for (let i = 0; i < 40; i++) { // Asche und Glut in Kästchen
+      const w = zufall(i) * VOLL, r = (1 - (1 - weg) ** 2) * (30 + zufall(i + 50) * 100), g = (4 + zufall(i + 9) * 8) * (1 - weg * 0.6);
+      s.globalAlpha = 1 - weg * weg;
+      s.save(); s.translate(cos(w) * r, 112 + sin(w) * r * 0.8 - weg * 46); s.rotate(w + weg * 4); s.fillStyle = i % 3 === 0 ? "#2a1015" : i % 3 === 1 ? "#ff8420" : "#ffdd00"; s.fillRect(-g / 2, -g / 2, g, g); s.restore();
       s.globalAlpha = 1;
     }
+    if (nr < DAEMONEN.length - 1 || weg) { // Namensschild
+      const l = p.name.length * 6.6 + 18, y = nr < DAEMONEN.length - 1 ? oben - 12 : 6;
+      eck("#0f0405", -l / 2 - 2, y - 1, l / 2 + 1, y - 3, l / 2 + 3, y + 21, 4, y + 23, -l / 2, y + 21);
+      schrift(p.name, 0, y + 15.5, 15.5, weg > 0.5 ? "#8c5a45" : "#ffb35c");
+    }
 
-    // besessener Tisch: Lavagestein mit Augen und glühender Zahl
+    // besessener Tisch: verkohltes Pult mit Augen und glühender Zahl
     const bebt = weg ? 0 : sin(uhr / 45 + nr) * 0.5;
     s.save();
     s.translate(bebt, 0);
-    oval(0, BODEN + 4, 74, 8, "rgba(0, 0, 0, 0.5)");
-    form("M-56 178L56 178L50 246L30 243L12 247L-10 243L-32 247L-49 244Z", "#2b1216");
-    form("M-56 178L-30 178L-36 246L-49 244Z", "#3b1a1e");
-    form("M-65 172L-52 168L-30 171L-8 167L20 171L46 167L64 171L62 184L36 187L6 183L-24 187L-50 184L-63 186Z", "#4a2226");
-    linie("M-44 192L-38 206L-46 218L-39 236M43 190L37 204L45 216L38 232", "#ff6a1f", 2);
-    if (!weg && !(sin(uhr / 700 + nr * 3) > 0.97)) paar(() => form("M10 191L28 186L24 195L12 197Z", "#ffd23a"));
-    s.textAlign = "center"; s.textBaseline = "alphabetic";
-    s.font = '800 34px "Fira Sans Condensed", system-ui, sans-serif';
-    s.lineWidth = 7; s.strokeStyle = weg ? "#4a2226" : "rgba(255, 90, 20, 0.45)";
-    s.strokeText(String(level), 0, 231);
-    s.fillStyle = weg ? "#8c5a50" : "#ffe070";
-    s.fillText(String(level), 0, 231);
+    eck("rgba(0, 0, 0, 0.45)", -58, BODEN + 3, 52, BODEN + 3, 92, BODEN + 13, -30, BODEN + 13);
+    eck("#1c0a0c", -56, 180, 56, 180, 53, 246, 30, 243, 12, 247, -10, 243, -32, 247, -53, 244);
+    eck("#321418", -52, 184, 52, 184, 49, 241, 28, 238, 10, 242, -12, 238, -30, 242, -49, 239);
+    eck("#4a2024", -55, 165, 55, 165, 63, 176, -63, 176); eck("#1c0a0c", -63, 176, 63, 176, 62, 183, 34, 186, 8, 183, -22, 187, -62, 183);
+    const glut = weg ? "#5a2a22" : "#ff7a1f";
+    linie("M-46 190L-40 204L-47 216L-40 234M45 189L38 203L47 215L40 231M-40 204L-32 207M38 203L31 200", glut, 2.2);
+    if (!weg && !(sin(uhr / 700 + nr * 3) > 0.97)) paar(() => form("M9 194L28 187L24 197L12 200Z", "#ffdd00"));
+    s.font = '800 38px "Fira Sans Condensed", "Arial Narrow", system-ui, sans-serif';
+    if (!weg) { s.lineWidth = 7; s.strokeStyle = "rgba(255, 90, 20, 0.5)"; s.strokeText(String(level), 0, 234); }
+    schrift(String(level), 0, 234, 38, weg ? "#8c5a50" : "#ffdd00");
     // Klauen auf der Tischkante
-    if (!ohne && !weg) paar(() => { oval(34, 169, 9, 6, p.haut); [-6, 0, 6].forEach((d) => form(`M${31.5 + d} 171L${34 + d} 181L${36.5 + d} 171Z`, p.klaue)); });
+    if (!ohne && !weg) paar(() => { oval(34, 170, 9, 6, p.haut); [-6, 0, 6].forEach((d) => form(`M${31.5 + d} 172L${34 + d} 182L${36.5 + d} 172Z`, p.klaue)); });
     s.restore();
   }
 
   /* ---------- Welt ---------- */
   // glut: 1 = es brennt normal, kleiner = das Feuer geht aus
-  function maleHintergrund(stift, zeit, { breite, oben, unten, BODEN, kamera, glut = 1, ruhig }) {
-    s = stift; uhr = ruhig ? 0 : zeit;
-    const hoch = BODEN - oben;
-    const himmel = s.createLinearGradient(0, Math.min(oben, -80), 0, BODEN);
-    himmel.addColorStop(0, "#150306"); himmel.addColorStop(0.45, "#4a0a12"); himmel.addColorStop(0.8, farbe([74, 20, 26], [184, 48, 26], glut)); himmel.addColorStop(1, farbe([110, 48, 36], [255, 138, 46], glut));
-    s.fillStyle = himmel;
-    s.fillRect(0, oben, breite, hoch);
-
-    // schwarze Sonne
-    const sx = breite * 0.74 - kamera * 0.02 % 60, sy = Math.max(oben + 46, 40);
-    const schein = s.createRadialGradient(sx, sy, 20, sx, sy, 90);
-    schein.addColorStop(0, "rgba(255, 170, 60, 0.75)"); schein.addColorStop(1, "rgba(255, 120, 30, 0)");
-    s.fillStyle = schein; s.fillRect(sx - 90, sy - 90, 180, 180);
-    oval(sx, sy, 24, 24, "#1d0508");
-
-    // Rauch
-    s.globalAlpha = 0.3;
-    for (let i = 0; i < 7; i++) { const x = ((zufall(i) * 700 + uhr / (60 + i * 9) - kamera * 0.05) % 700 + 700) % 700 - 100; oval(x, oben + 26 + zufall(i + 7) * 70, 74, 15, "#1a0508"); }
+  function maleHintergrund(stift, zeit, { breite, oben, unten, kamera, glut = 1, ruhig }) {
+    beginne(stift, ruhig ? 0 : zeit);
+    const links = kamera * FERN - breite / 2, x0 = Math.floor(links / K), spalten = Math.ceil(breite / K) + 1;
+    // Der Himmel: jede Reihe Kästchen hat eine Farbe, unten glüht es
+    const reihen = Math.ceil((FUSS - oben) / K);
+    for (let j = 0; j < reihen; j++) {
+      const t = klemme(j / Math.max(18, reihen * 0.8));
+      s.fillStyle = t < 0.35 ? mische([255, 150, 40].map((v) => v * misch(0.4, 1, glut)), [226, 74, 30].map((v) => v * misch(0.4, 1, glut)), t / 0.35) : t < 0.7 ? mische([226, 74, 30].map((v) => v * misch(0.4, 1, glut)), [122, 22, 24], (t - 0.35) / 0.35) : mische([122, 22, 24], [40, 9, 14], (t - 0.7) / 0.3);
+      s.fillRect(0, FUSS - (j + 1) * K, breite, K + 0.5);
+    }
+    // Schwarze Sonne aus Kästchen mit flackerndem Kranz, sie steht hinter dem Tisch, an dem man ist
+    const stelle = kamera / 360 + 1 / 6, n = Math.floor(stelle), platz = (nr) => Math.round(((nr * 360 - 30) * FERN) / K) * K, mitte = misch(platz(n), platz(n + 1), stelle - n) - links, my = 11;
+    const kranz = [[], [], []], sonne = [];
+    for (let j = -12; j <= 12; j++) for (let i = -12; i <= 12; i++) {
+      const d = Math.hypot(i + 0.5, j + 0.5), rand = 9.2 + 1.7 * sin(Math.atan2(j, i) * 7 + uhr / 700) * sin(uhr / 330 + i) + zufall(i * 31 + j * 17 + Math.floor(uhr / 160)) * 1.3;
+      if (d < 7.9) sonne.push([i, j]); else if (d < rand) kranz[d < 8.7 ? 2 : d < 9.8 ? 1 : 0].push([i, j]);
+    }
+    const kaestchen = (liste, farbe) => { s.fillStyle = farbe; s.beginPath(); liste.forEach(([i, j]) => s.rect(mitte + i * K, FUSS - (my + j + 1) * K, K, K)); s.fill(); };
+    s.globalAlpha = misch(0.25, 1, glut);
+    kaestchen(kranz[0], "#d8321f"); kaestchen(kranz[1], "#ff8420"); kaestchen(kranz[2], "#ffdd00");
     s.globalAlpha = 1;
-
-    // Berge, alle paar Gipfel ein Vulkan
-    const fern = kamera * 0.22 - breite / 2;
-    for (let i = Math.floor(fern / 88) - 1; i < (fern + breite) / 88 + 1; i++) {
-      const x = i * 88 - fern, h = 60 + zufall(i) * 84, vulkan = ((i % 3) + 3) % 3 === 0;
-      s.fillStyle = "#380a10";
-      s.beginPath(); s.moveTo(x - 66, BODEN); s.lineTo(x - 24, BODEN - h * 0.62); s.lineTo(x - (vulkan ? 12 : 4), BODEN - h); s.lineTo(x + (vulkan ? 12 : 6), BODEN - h + (vulkan ? 0 : 6)); s.lineTo(x + 34, BODEN - h * 0.5); s.lineTo(x + 76, BODEN); s.fill();
-      if (vulkan) {
-        strich("#ff7a1f", 3, x - 2, BODEN - h, x + 4, BODEN - h * 0.8, x - 6, BODEN - h * 0.6, x + 2, BODEN - h * 0.42);
-        flammen([[x, BODEN - h + 3, 11, 30 * glut, i]]);
-        for (let k = 0; k < 5; k++) { const t = (uhr / 1500 + zufall(i + k * 7)) % 1, d = (zufall(k + i) - 0.5) * 70; oval(x + d * t, BODEN - h - 60 * t + 90 * t * t, 2.6, 2.6, "#ffb347"); }
+    kaestchen(sonne, "#120406");
+    // Berge aus Säulen, manche sind Vulkane
+    [[0, "#6d171b", 5, 7, 3], [40, "#38090f", 2, 5, 2]].forEach(([v, farbe, tief, hoch, weit], lage) => {
+      s.fillStyle = farbe; s.beginPath();
+      const lava = [];
+      for (let i = Math.floor(x0 / weit) - 1; i <= (x0 + spalten) / weit; i++) {
+        const n = Math.round(tief + hoch * (0.5 + 0.5 * sin(i * 0.9 + v)) * zufall(i + v + 1) + (rest(i, 7) === 3 ? 3 : 0));
+        s.rect(i * weit * K - links, FUSS - n * K, weit * K, n * K);
+        if (!lage && rest(i, 7) === 3) lava.push([i * weit + 1, n]);
       }
+      s.fill();
+      lava.forEach(([i, n]) => { // Lava läuft in Kästchen herunter, oben spritzt es
+        for (let k = 0; k < n; k++) { const an = rest(k + Math.floor(uhr / 240) + i, 4); s.fillStyle = an < 2 ? "#ff8420" : an === 2 ? "#ffdd00" : "#d8321f"; if (k < 4 || an) s.fillRect((i + (k > 2 && k < 6 ? 1 : 0)) * K - links, FUSS - (n - k) * K, K, K); }
+        for (let k = 0; k < 6; k++) { const t = (uhr / 1300 + zufall(i + k * 7)) % 1, g = 6 * (1 - t); s.fillStyle = k % 2 ? "#ffdd00" : "#ff8420"; s.fillRect((i + 0.5) * K - links + (zufall(k + i) - 0.5) * 90 * t - g / 2, FUSS - n * K - 90 * t + 110 * t * t, g, g); }
+      });
+    });
+    // Karos und Glutkästchen
+    s.strokeStyle = "rgba(20, 4, 8, 0.28)"; s.lineWidth = 1; s.beginPath();
+    for (let x = -rest(links, K); x <= breite; x += K) { s.moveTo(x, oben); s.lineTo(x, FUSS); }
+    for (let y = FUSS - K; y >= oben; y -= K) { s.moveTo(0, y); s.lineTo(breite, y); }
+    s.stroke();
+    for (let i = 0; i < breite / 34; i++) {
+      const takt = uhr / 1500 + zufall(i) * 5, n = Math.floor(takt), hell = sin((takt - n) * Math.PI);
+      s.globalAlpha = hell * 0.8 * glut; s.fillStyle = i % 3 ? "#ff8420" : "#ffdd00";
+      s.fillRect((x0 + Math.floor(zufall(n * 3 + i) * spalten)) * K - links, FUSS - (1 + Math.floor(zufall(n + i * 7) * reihen)) * K, K, K);
     }
-    // brennende Reste der Lichterwand aus dem Studio
-    const mitte = kamera * 0.55 - breite / 2, feuer = [];
-    for (let i = Math.floor(mitte / 52) - 1; i < (mitte + breite) / 52 + 1; i++) {
-      const x = i * 52 - mitte, h = 34 + zufall(i + 40) * 74, kipp = (zufall(i + 3) - 0.5) * 18;
-      s.fillStyle = "#1f0709";
-      s.beginPath(); s.moveTo(x - 6, BODEN); s.lineTo(x - 5 + kipp, BODEN - h); s.lineTo(x + kipp, BODEN - h + 7); s.lineTo(x + 5 + kipp, BODEN - h - 5); s.lineTo(x + 6, BODEN); s.fill();
-      feuer.push([x + kipp, BODEN - h + 8, 9, 36 * glut, i]);
-    }
-    flammen(feuer, ["#a81c18", "#e8601c", "#ffb03a"]);
+    s.globalAlpha = 1;
     // Feuerwand direkt hinter den Tischen
-    const nah = kamera * 0.85 - breite / 2, wand = [];
-    for (let i = Math.floor(nah / 30) - 1; i < (nah + breite) / 30 + 1; i++) wand.push([i * 30 - nah, BODEN + 4, 19, (34 + zufall(i + 11) * 46) * glut, i * 1.3]);
+    const nah = kamera * 0.88 - breite / 2, wand = [];
+    for (let i = Math.floor(nah / 34) - 1; i < (nah + breite) / 34 + 1; i++) wand.push([i * 34 - nah, FUSS + 5, 22, (26 + zufall(i + 11) * 42) * glut, i * 1.3]);
     flammen(wand);
     // Sternschnuppen aus Feuer
     if (!ruhig && glut > 0.95) for (let i = 0; i < 2; i++) {
       const takt = 2700 + i * 1100, n = Math.floor(uhr / takt), t = (uhr % takt) / 900;
       if (t > 1) continue;
-      const x = zufall(n + i * 31) * breite * 1.2, y0 = oben - 20, y1 = BODEN - 70;
-      const px = x - t * 120, py = misch(y0, y1, t);
-      strich("rgba(255, 170, 70, 0.5)", 6, px + 34, py - (y1 - y0) * 0.16, px, py); oval(px, py, 6, 6, "#ffe9a0");
+      const x = zufall(n + i * 31) * breite * 1.2, y0 = oben - 20, y1 = FUSS - 40;
+      for (let k = 6; k >= 0; k--) { const u = t - k * 0.035, g = 13 - k * 1.6; if (u < 0) continue; s.fillStyle = k < 2 ? "#ffffff" : k < 4 ? "#ffdd00" : "#ff8420"; s.save(); s.translate(x - u * 120, misch(y0, y1, u)); s.rotate(u * 9); s.fillRect(-g / 2, -g / 2, g, g); s.restore(); }
     }
 
-    // Boden aus Lavagestein
-    const boden = s.createLinearGradient(0, BODEN, 0, unten);
-    boden.addColorStop(0, "#45151a"); boden.addColorStop(1, "#12050a");
-    s.fillStyle = boden; s.fillRect(0, BODEN, breite, unten - BODEN);
-    s.fillStyle = farbe([150, 62, 32], [255, 171, 61], glut); s.fillRect(0, BODEN, breite, 2.5);
-    const vorn = kamera - breite / 2;
-    s.strokeStyle = farbe([120, 44, 26], [255, 106, 31], glut); s.lineWidth = 2;
-    s.beginPath();
-    for (let i = Math.floor(vorn / 58) - 1; i < (vorn + breite) / 58 + 1; i++) {
-      const x = i * 58 - vorn + zufall(i) * 20, y = BODEN + 6 + zufall(i + 5) * 12;
-      s.moveTo(x, y); s.lineTo(x + 12, y + 6); s.lineTo(x + 9, y + 13); s.lineTo(x + 25, y + 19); s.moveTo(x + 12, y + 6); s.lineTo(x + 24, y + 3);
-    }
-    s.stroke();
+    // Boden: verkohlte Fliesen mit glühenden Fugen
+    const boden = s.createLinearGradient(0, FUSS, 0, unten);
+    boden.addColorStop(0, "#4a1517"); boden.addColorStop(1, "#1c070a");
+    s.fillStyle = boden; s.fillRect(0, FUSS, breite, unten - FUSS);
+    s.save(); s.beginPath(); s.rect(0, FUSS, breite, unten - FUSS); s.clip();
+    const weg = breite / 2, k = Studio.tiefe(unten) / FERN;
+    [["#0f0405", 4], [mische([90, 30, 20], [255, 122, 31], glut * (0.72 + 0.12 * sin(uhr / 420))), 1.6]].forEach(([f, d]) => {
+      s.strokeStyle = f; s.lineWidth = d; s.beginPath();
+      for (let i = Math.floor((kamera * FERN - weg) / (K * 4)); i <= (kamera * FERN + weg) / (K * 4) + 1; i++) { const x = i * K * 4 - kamera * FERN; s.moveTo(weg + x, FUSS); s.lineTo(weg + x * k, unten); }
+      [229, 254, 292, 340, 400, 480].forEach((y) => { if (y < unten) { s.moveTo(0, y); s.lineTo(breite, y); } });
+      s.stroke();
+    });
+    s.restore();
+    s.fillStyle = "#0f0405"; s.fillRect(0, FUSS - 1, breite, 3);
   }
 
-  // Lavaloch zwischen zwei Tischen, darüber springt man
+  // Lavaloch zwischen zwei Tischen: Hier fehlt eine Fliese, darüber springt man
   function maleGrube(stift, zeit, x, y) {
-    s = stift; uhr = zeit;
-    oval(x, y, 33, 9, "#1a0508"); oval(x, y + 1, 28, 6.5, "#ff6a1f"); oval(x - 5, y + 1, 15, 3.4, "#ffd04a");
-    [0, 1, 2].forEach((i) => { const t = (uhr / 900 + i / 3) % 1; s.globalAlpha = 1 - t; oval(x - 14 + i * 14, y - t * 20, 3 * (1 - t * 0.5), 3 * (1 - t * 0.5), "#ffb347"); s.globalAlpha = 1; });
+    beginne(stift, zeit);
+    eck("#0f0405", x - 30, y - 9, x + 30, y - 9, x + 38, y + 10, x - 38, y + 10);
+    eck("#d8321f", x - 27, y - 5, x + 27, y - 5, x + 34, y + 8, x - 34, y + 8);
+    eck("#ff8420", x - 25, y - 1, x + 25, y - 1, x + 32, y + 8, x - 32, y + 8);
+    const w = sin(uhr / 400) * 6;
+    eck("#ffdd00", x - 14 + w, y + 2, x + 12 + w, y + 2, x + 15 + w, y + 6, x - 17 + w, y + 6);
+    [0, 1, 2, 3].forEach((i) => { const t = (uhr / 900 + i / 4) % 1, g = 6 * (1 - t); s.fillStyle = i % 2 ? "#ffdd00" : "#ff8420"; s.fillRect(x - 20 + i * 13 - g / 2, y - t * 26 - g / 2, g, g); });
   }
 
   // Publikum aus Teufelchen, Flammen ganz vorn, Funken in der Luft
   function maleVorne(stift, zeit, { breite, oben, unten, kamera, glut = 1, tobt = 0, ruhig }) {
-    s = stift; uhr = ruhig ? 0 : zeit;
-    const nah = kamera * 1.2 - breite / 2;
-    for (let i = Math.floor(nah / 36) - 1; i < (nah + breite) / 36 + 1; i++) {
-      const wer = zufall(i + 0.5), huepft = tobt ? Math.abs(sin(uhr / 100 + wer * 6)) * 9 * tobt : 0;
-      const x = i * 36 - nah + wer * 10, y = unten - 7 - wer * 6 - huepft;
-      s.fillStyle = "#0d0306";
-      s.beginPath(); s.moveTo(x - 9, y - 4); s.lineTo(x - 11, y - 18); s.lineTo(x - 3, y - 9); s.lineTo(x + 3, y - 9); s.lineTo(x + 11, y - 18); s.lineTo(x + 9, y - 4); s.fill();
-      oval(x, y, 10, 10, "#0d0306"); oval(x, y + 18, 17, 12, "#0d0306");
-      if (i % 3) paar2(x, y);
+    beginne(stift, ruhig ? 0 : zeit);
+    const nah = kamera * 1.3 - breite / 2;
+    for (let i = Math.floor(nah / 38) - 1; i < (nah + breite) / 38 + 1; i++) {
+      const wer = zufall(i + 0.5), huepft = tobt ? Math.abs(sin(uhr / 100 + wer * 6)) * 9 * tobt : sin(uhr / 1200 + wer * 8) * 0.6;
+      const x = i * 38 - nah + wer * 10, y = unten - 21 - wer * 6 - huepft;
+      s.fillStyle = "#0a0203";
+      s.beginPath(); s.moveTo(x - 9, y - 3); s.lineTo(x - 15, y - 11); s.lineTo(x - 13, y - 22); s.lineTo(x - 3, y - 9); s.lineTo(x + 3, y - 9); s.lineTo(x + 13, y - 22); s.lineTo(x + 15, y - 11); s.lineTo(x + 9, y - 3); s.fill(); // Hörner
+      s.beginPath(); s.ellipse(x, y, 10.5, 10.5, 0, 0, VOLL); s.fill();
+      s.beginPath(); s.moveTo(x - 21, y + 40); s.lineTo(x - 18, y + 17); s.lineTo(x - 7, y + 10); s.lineTo(x + 7, y + 10); s.lineTo(x + 18, y + 17); s.lineTo(x + 21, y + 40); s.fill();
+      if (tobt && i % 2) { s.strokeStyle = "#0a0203"; s.lineWidth = 3.4; const w = sin(uhr / 110 + wer * 7) * 4; s.beginPath(); s.moveTo(x + 17, y + 22); s.lineTo(x + 19 + w, y - 26); s.moveTo(x + 12 + w, y - 34); s.lineTo(x + 12 + w, y - 26); s.lineTo(x + 26 + w, y - 26); s.lineTo(x + 26 + w, y - 34); s.moveTo(x + 19 + w, y - 26); s.lineTo(x + 19 + w, y - 37); s.stroke(); }
+      if (i % 3) { s.fillStyle = "#ff5a2e"; s.beginPath(); s.moveTo(x - 7, y - 3); s.lineTo(x - 1.6, y); s.lineTo(x - 5.4, y + 2); s.moveTo(x + 7, y - 3); s.lineTo(x + 1.6, y); s.lineTo(x + 5.4, y + 2); s.fill(); }
     }
     const feuer = [];
-    for (let i = Math.floor(nah / 64) - 1; i < (nah + breite) / 64 + 1; i++) feuer.push([i * 64 - nah + 30, unten + 6, 15, (24 + zufall(i + 70) * 20) * glut, i * 2.1]);
+    for (let i = Math.floor(nah / 76) - 1; i < (nah + breite) / 76 + 1; i++) feuer.push([i * 76 - nah + 30, unten + 2, 16, (30 + zufall(i + 70) * 22) * glut, i * 2.1]);
     flammen(feuer);
     if (ruhig) return;
     const hoch = unten - oben;
-    for (let i = 0; i < 34; i++) {
+    for (let i = 0; i < Math.min(60, breite / 11); i++) {
       const t = (uhr / (2600 + zufall(i) * 2600) + zufall(i + 20)) % 1;
-      const x = ((zufall(i + 60) * breite + sin(uhr / 500 + i) * 14 - kamera * 0.9) % breite + breite) % breite;
+      const x = rest(zufall(i + 60) * breite + sin(uhr / 500 + i) * 14 - kamera * 0.9, breite);
       s.globalAlpha = (1 - t) * 0.9 * Math.min(1, glut + 0.1);
-      const g = 1 + zufall(i + 80) * 1.8;
+      const g = 2 + zufall(i + 80) * 3;
       s.fillStyle = i % 3 ? "#ffb347" : "#ff5a2e";
-      s.fillRect(x, unten - t * hoch, g * 1.6, g * 1.6);
+      s.fillRect(x, unten - t * hoch, g, g);
     }
     s.globalAlpha = 1;
   }
-  function paar2(x, y) { s.fillStyle = "#ff5a2e"; s.beginPath(); s.ellipse(x - 3.6, y - 1, 2, 1.4, 0.4, 0, VOLL); s.ellipse(x + 3.6, y - 1, 2, 1.4, -0.4, 0, VOLL); s.fill(); }
 
   /* ---------- Loch im Studioboden und Sturz durch den Schacht ---------- */
   // auf: 0 bis 1
   function maleLoch(stift, zeit, x, y, auf) {
-    s = stift; uhr = zeit;
-    const r = 46 * auf;
+    beginne(stift, zeit);
+    const r = 48 * auf;
     if (r < 1) return;
-    const glut = s.createLinearGradient(0, y - 150 * auf, 0, y);
-    glut.addColorStop(0, "rgba(255, 110, 30, 0)"); glut.addColorStop(1, "rgba(255, 130, 40, 0.6)");
+    const glut = s.createLinearGradient(0, y - 170 * auf, 0, y);
+    glut.addColorStop(0, "rgba(255, 110, 30, 0)"); glut.addColorStop(1, "rgba(255, 130, 40, 0.65)");
     s.fillStyle = glut;
-    s.beginPath(); s.moveTo(x - r, y); s.lineTo(x - r * 1.5, y - 150 * auf); s.lineTo(x + r * 1.5, y - 150 * auf); s.lineTo(x + r, y); s.fill();
-    s.fillStyle = "#0b0c22";
-    s.beginPath();
-    for (let i = 0; i <= 18; i++) { const w = (i / 18) * VOLL, k = r * (1.06 + zufall(i % 18) * 0.2); s.lineTo(x + cos(w) * k, y + sin(w) * k * 0.3); }
-    s.fill();
-    oval(x, y + 1, r * 0.96, r * 0.27, "#5c0d10"); oval(x, y + r * 0.08, r * 0.8, r * 0.18, "#ff6a1f"); oval(x, y + r * 0.12, r * 0.5, r * 0.09, "#ffd04a");
+    s.beginPath(); s.moveTo(x - r, y); s.lineTo(x - r * 1.5, y - 170 * auf); s.lineTo(x + r * 1.5, y - 170 * auf); s.lineTo(x + r, y); s.fill();
+    [["#0a0305", 1.12, 0], ["#8c1a14", 0.96, 1], ["#ff7a1f", 0.8, 3], ["#ffdd00", 0.5, 5]].forEach(([f, k, tief], n) => {
+      s.fillStyle = f; s.beginPath();
+      for (let i = 0; i < 16; i++) { const w = (i / 16) * VOLL, q = r * k * (n ? 1 : 0.94 + zufall(i) * 0.26); s.lineTo(x + cos(w) * q, y + tief * auf + sin(w) * q * 0.29); }
+      s.fill();
+    });
   }
   function maleRisse(stift, x, y, stark) {
-    s = stift;
-    s.strokeStyle = "#ff6a1f"; s.lineWidth = 2.4;
-    s.beginPath();
-    for (let i = 0; i < 9; i++) {
-      let w = (i / 9) * VOLL + zufall(i), px = x, py = y;
-      s.moveTo(px, py);
-      for (let k = 1; k <= 4; k++) { const l = 24 * stark * (0.6 + zufall(i * 5 + k)); w += (zufall(i + k * 3) - 0.5) * 1.1; px += cos(w) * l; py += sin(w) * l * 0.26; s.lineTo(px, py); }
-    }
-    s.stroke();
+    beginne(stift);
+    const wege = () => {
+      s.beginPath();
+      for (let i = 0; i < 9; i++) {
+        let w = (i / 9) * VOLL + zufall(i), px = x, py = y;
+        s.moveTo(px, py);
+        for (let k = 1; k <= 4; k++) { const l = 26 * stark * (0.6 + zufall(i * 5 + k)); w += (zufall(i + k * 3) - 0.5) * 1.1; px += cos(w) * l; py += sin(w) * l * 0.26; s.lineTo(px, py); }
+      }
+      s.stroke();
+    };
+    s.strokeStyle = "#0a0305"; s.lineWidth = 6; wege();
+    s.strokeStyle = "#ff7a1f"; s.lineWidth = 2.4; wege();
   }
   // t: 0 = gerade durchs Loch, 1 = gleich unten
   function maleSchacht(stift, zeit, { breite, oben, unten, t }) {
-    s = stift; uhr = zeit;
-    const g = s.createLinearGradient(0, oben, 0, unten);
-    g.addColorStop(0, "#0b0205"); g.addColorStop(0.6, "#3a0810"); g.addColorStop(1, t > 0.5 ? "#ff6a1f" : "#8c1e14");
-    s.fillStyle = g; s.fillRect(0, oben, breite, unten - oben);
-    const lauf = uhr * 1.35;
-    for (let i = 0; i < 22; i++) { // vorbeirasende Striche
-      const x = breite * (0.16 + 0.68 * zufall(i)), l = 40 + zufall(i + 4) * 90, h = unten - oben + l;
-      const y = unten - ((lauf * (0.7 + zufall(i + 8)) + zufall(i) * h) % h);
-      strich(`rgba(255, 190, 120, ${0.12 + zufall(i + 2) * 0.2})`, 2, x, y, x, y + l);
+    beginne(stift, zeit);
+    const hoch = unten - oben, reihen = Math.ceil(hoch / 24) + 1;
+    for (let j = 0; j < reihen; j++) { // in Stufen heller, je näher der Grund kommt
+      const u = j / reihen;
+      s.fillStyle = u > 0.6 ? mische([96, 18, 18], [255, 122, 31], (u - 0.6) / 0.4 * (0.2 + 0.8 * t)) : mische([14, 4, 7], [96, 18, 18], u / 0.6);
+      s.fillRect(0, oben + j * 24, breite, 25);
     }
-    [0, 1].forEach((seite) => [["#260a10", 74, 0.62], ["#14060a", 46, 1]].forEach(([farbe, tief, tempo], e) => {
+    const lauf = uhr * 1.35;
+    for (let i = 0; i < 30; i++) { // vorbeirasende Striche
+      const x = breite * (0.14 + 0.72 * zufall(i)), l = 50 + zufall(i + 4) * 130, h = hoch + l;
+      const y = unten - ((lauf * (0.7 + zufall(i + 8)) + zufall(i) * h) % h);
+      s.fillStyle = `rgba(255, 214, 140, ${0.14 + zufall(i + 2) * 0.3})`; s.fillRect(x, y, 1.5 + zufall(i + 6) * 2.5, l);
+    }
+    // Brocken aus dem Studio fallen mit: Kästchen von der Wand, Prüfungsbögen, ein Pult
+    for (let i = 0; i < 14; i++) {
+      const tempo = 0.16 + zufall(i + 3) * 0.34, h = hoch + 160, y = unten + 80 - rest(uhr * tempo + zufall(i) * h, h), x = breite * (0.2 + 0.6 * zufall(i + 40)) + sin(uhr / 500 + i) * 12;
+      s.save(); s.translate(x, y); s.rotate(uhr / 340 * (zufall(i + 9) - 0.5) * 2 + i);
+      if (i % 3 === 0) { eck("#ffffff", -11, -15, 11, -15, 11, 15, -11, 15); s.fillStyle = "#b9b9b0"; [-8, -3, 2, 7].forEach((z) => s.fillRect(-7, z, z > 5 ? 8 : 14, 1.6)); } else { const g = 8 + zufall(i + 7) * 9; s.fillStyle = i % 3 === 1 ? "#ffdd00" : "#c9ae00"; s.fillRect(-g / 2, -g / 2, g, g); }
+      s.restore();
+    }
+    // Felswände aus Stufen, vorn schneller als hinten
+    [0, 1].forEach((seite) => [["#3a0d12", 74, 0.62], ["#16060a", 44, 1]].forEach(([farbe, tief, tempo], e) => {
       s.fillStyle = farbe;
-      const rand = seite ? breite : 0, k = seite ? -1 : 1, schritt = 62, v = (lauf * tempo) % schritt, n0 = Math.floor((lauf * tempo) / schritt);
-      s.beginPath(); s.moveTo(rand, oben - 80);
-      for (let i = -1; i * schritt + oben - v < unten + 90; i++) {
-        const n = i + n0 + e * 50 + seite * 90, y = oben + i * schritt - v;
-        s.lineTo(rand + k * tief * (0.55 + zufall(n) * 0.75), y); s.lineTo(rand + k * tief * (0.35 + zufall(n + 0.5) * 0.4), y + schritt * 0.55);
+      const kante = seite ? breite : 0, k = seite ? -1 : 1, stufe = 30, v = (lauf * tempo) % stufe, n0 = Math.floor((lauf * tempo) / stufe);
+      s.beginPath(); s.moveTo(kante, oben - 80);
+      for (let i = -1; i * stufe + oben - v < unten + 60; i++) {
+        const n = i + n0 + e * 50 + seite * 90, y = oben + i * stufe - v, w = Math.round(tief * (0.3 + zufall(n) * 0.9) / 12) * 12;
+        s.lineTo(kante + k * w, y); s.lineTo(kante + k * w, y + stufe);
       }
-      s.lineTo(rand, unten + 90); s.fill();
+      s.lineTo(kante, unten + 90); s.fill();
     }));
     const feuer = [];
-    for (let x = -10; x < breite + 30; x += 34) feuer.push([x, unten + 12, 22, 20 + 130 * t * t, x]);
+    for (let x = -10; x < breite + 30; x += 34) feuer.push([x, unten + 4, 22, 24 + 150 * t * t, x]);
     flammen(feuer);
   }
 
   /* ---------- Der Dämon wird groß und frisst den Kandidaten ---------- */
   // t: Millisekunden seit Beginn. ziel: wo der Kandidat steht (Mitte des Körpers), relativ zum Tisch.
   const FRISST = { wachsen: 1000, stoss: 1350, schnapp: 1660, kaut: 2100, schluckt: 2950, ruelpst: 3450, fertig: 4300 };
-  // teil: "koerper" (hinter dem Tisch) oder "kopf" (davor)
-  function maleRiese(stift, zeit, nr, t, ziel, teil) {
-    s = stift; uhr = zeit;
+  // teil: "koerper" (hinter dem Tisch) oder "kopf" (davor). schuhe: ihre Farbe, sie fliegen am Ende wieder heraus
+  function maleRiese(stift, zeit, nr, t, ziel, teil, schuhe = "#2b2b3a") {
+    beginne(stift, zeit);
     const p = DAEMONEN[nr];
     const w = sanft(t / FRISST.wachsen);
     const gK = misch(p.groesse, Math.min(2.5, p.groesse * 1.85), w);       // Körper
@@ -597,7 +614,6 @@ const Hoelle = (() => {
     }
     // Hals, der sich mitstreckt
     const hx = 0, hy = 172 - 30 * gK, kx = x, ky = y + 14 * gH;
-    s.lineCap = "round";
     bogen(p.haut, 13 * gK, hx, hy, misch(hx, kx, 0.35), Math.min(hy, ky) - 30 * k, kx, ky);
     if (t > FRISST.schluckt && t < FRISST.ruelpst) { const u = (t - FRISST.schluckt) / (FRISST.ruelpst - FRISST.schluckt); oval(0, misch(ky, hy + 20, u), 13 * gK, 12 * gK, p.haut); }
     s.save();
@@ -613,13 +629,13 @@ const Hoelle = (() => {
       s.globalAlpha = 1 - u;
       [0, 1, 2, 3].forEach((i) => oval(x - 30 - u * 70 - i * 9, y + my * gH + 14 - u * 24 + (i % 2) * 14, 13 + u * 15, 11 + u * 12, "#b7c94a"));
       s.globalAlpha = 1;
-      [0, 1].forEach((i) => { s.save(); s.translate(x - 14 - u * (100 + i * 46), y + my * gH + 14 - 78 * u + 250 * u * u); s.rotate(u * (7 + i * 3)); oval(0, 0, 9, 5, "#ffffff"); oval(-3, -4, 5, 4, "#e4e7ff"); s.restore(); });
+      [0, 1].forEach((i) => { s.save(); s.translate(x - 14 - u * (100 + i * 46), y + my * gH + 14 - 78 * u + 250 * u * u); s.rotate(u * (7 + i * 3)); s.scale(1.25, 1.25); form("M-6-7L5-7C6-3 13-3 14 2L14 4.5L-7 4.5Z", schuhe); s.restore(); });
     }
   }
 
   // Satan taumelt und stürzt um. t: 0 bis 1 Taumeln, 1 bis 2 Umfallen, ab 2 liegt er.
   function maleSatansFall(stift, zeit, t) {
-    s = stift; uhr = zeit;
+    beginne(stift, zeit);
     const p = DAEMONEN[9], faellt = klemme(t - 1) ** 2.2;
     s.save();
     s.translate(74, 238 - faellt * 6);
@@ -639,7 +655,7 @@ const Hoelle = (() => {
 
   // Dämon zu Fuß, kommt dem Kandidaten entgegen. boden: wo seine Füße stehen
   function maleWanderer(stift, zeit, nr, x, boden, { phase, tempo, richtung, auf }) {
-    s = stift; uhr = zeit;
+    beginne(stift, zeit);
     const p = DAEMONEN[nr], g = p.groesse * 0.86;
     const hebt = Math.abs(sin(phase)) * 5 * tempo;
     oval(x, boden, 40 * g, 7, "rgba(0, 0, 0, 0.45)");
@@ -664,11 +680,11 @@ const Hoelle = (() => {
 
   // Energieblitz vom Kandidaten zum Dämon, t von 0 bis 1
   function maleBlitz(stift, zeit, x0, y0, x1, y1, t) {
-    s = stift; uhr = zeit;
-    const x = misch(x0, x1, t), y = misch(y0, y1, t) - sin(t * Math.PI) * 22;
-    [0.28, 0.2, 0.12, 0].forEach((d, i) => { const u = Math.max(0, t - d); s.globalAlpha = 0.35 + i * 0.2; oval(misch(x0, x1, u), misch(y0, y1, u) - sin(u * Math.PI) * 22, 4 + i * 2.4, 4 + i * 2.4, i > 2 ? "#ffffff" : "#8fe9ff"); });
-    s.globalAlpha = 1;
-    strich("#d8f7ff", 2, x - 12, y - 7, x - 3, y + 3, x + 2, y - 5, x + 12, y + 6);
+    beginne(stift, zeit);
+    // eine Kugel aus Zacken mit Schweif
+    const ort = (u) => [misch(x0, x1, u), misch(y0, y1, u) - sin(u * Math.PI) * 22], [x, y] = ort(t), [vx, vy] = ort(Math.max(0, t - 0.34)), w = Math.atan2(y - vy, x - vx), nx = -sin(w), ny = cos(w);
+    [["#2f9fd8", 14], ["#bfefff", 8]].forEach(([f, d]) => eck(f, vx, vy, x + nx * d, y + ny * d, x - nx * d, y - ny * d));
+    [["#2f9fd8", 19, 9], ["#bfefff", 14, 7.5], ["#ffffff", 9, 5.5]].forEach(([f, a, b]) => { s.fillStyle = f; s.beginPath(); for (let i = 0; i < 16; i++) { const v = (i / 16) * VOLL + zeit / 70, r = i % 2 ? b : a; s.lineTo(x + cos(v) * r, y + sin(v) * r); } s.fill(); });
   }
 
   return { DAEMONEN, FRISST, maleHintergrund, maleVorne, maleTisch, maleGrube, maleLoch, maleRisse, maleSchacht, maleRiese, maleSatansFall, maleWanderer, maleBlitz };
