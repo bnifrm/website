@@ -150,6 +150,20 @@ a.thema b { text-decoration: underline; text-decoration-thickness: 1px; text-und
 .bogen.ohne ~ div { max-width: 760px; }
 .bogen.ohne ~ .gesagt, .bogen.ohne + div > .gesagt { max-width: 760px; margin-top: 1rem; }
 
+/* Vorlesen und Einsprechen (stimme.js) */
+.laut { position: absolute; top: 0; right: 0; min-height: 44px; padding: 0 0.9rem; font: inherit; color: inherit; background: none; border: solid var(--tinte); border-width: 0 0 2px 2px; cursor: pointer; }
+.laut[aria-pressed="true"] { color: #000; background: var(--gelb); }
+.bogen .laut ~ strong { margin-top: 0.75rem; }
+.bogen:has(.laut) > p { padding-right: 6.5rem; }
+.mitmikro { position: relative; }
+.mitmikro textarea { padding-bottom: 3.75rem; resize: none; }
+.mikro { position: absolute; right: 0.5rem; bottom: 0.5rem; display: grid; place-items: center; width: 48px; height: 48px; color: var(--tinte); background: var(--feld); border: 2px solid var(--tinte); cursor: pointer; }
+.mikro span { width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--mikrofon) center / 100% no-repeat; mask: var(--mikrofon) center / 100% no-repeat; }
+.mikro { --mikrofon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 1h8v13H8zM3 9h3v7h12V9h3v10h-7.5v4h-3v-4H3z'/%3E%3C/svg%3E"); }
+.mikro[aria-pressed="true"] { color: #000; background: var(--gelb); }
+.mikro[aria-pressed="true"] span { -webkit-mask: none; mask: none; width: 18px; height: 18px; animation: hoert 1.2s infinite; }
+@keyframes hoert { 50% { opacity: 0.35; } }
+
 /* Lerncode */
 .lerncode { margin: 0.75rem 0 !important; padding: 0.7rem 0.9rem 0.75rem; max-width: 34rem !important; color: #000 !important; background: var(--gelb); font: 800 clamp(1.5rem, 1rem + 2.9vw, 2.375rem)/1.15 var(--titel); letter-spacing: 0.02em; user-select: all; }
 .lerncode span { display: inline-block; white-space: nowrap; }

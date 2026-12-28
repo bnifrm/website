@@ -84,7 +84,7 @@ function seiteKurs(ziel, id) {
       h("span", { className: "kasten" + (x.fertig ? " ja" : ""), "aria-hidden": "true" }),
       h("span", {}, h("b", {}, kapitel(x.k).titel), h("span", {}, x.fertig ? `Geschafft mit ${x.punkte} Punkten` : "Etwa 10 Minuten"))))),
       offen.length ? h("div", { className: "thema zu" }, h("span", { className: "kasten", "aria-hidden": "true" }), h("span", {}, h("b", {}, "Nachprüfung"), h("span", {}, "Fünf neue Fragen, sobald alle Haken sitzen")))
-        : h("section", { className: "dran" }, h("h3", {}, "Nachprüfung"), h("p", {}, K.pruefung?.ergebnisse ? "Was noch nicht sitzt, übst du in der nächsten Runde." : K.pruefung ? "Du hast schon angefangen." : `Fünf neue Fragen zu deinen Themen, ohne Zeitdruck. Ab ${KURS_SITZT} Punkten sitzt ein Thema.`), h("a", { className: "knopf", href: "#kurs/pruefung" }, K.pruefung?.ergebnisse ? "Ergebnis ansehen" : K.pruefung ? "Weitermachen" : "Nachprüfung starten"))),
+        : h("section", { className: "dran" }, h("h3", {}, "Nachprüfung"), h("p", {}, K.pruefung?.ergebnisse ? "Was noch nicht sitzt, übst du in der nächsten Runde." : K.pruefung ? "Du hast schon angefangen." : `Fünf neue Fragen zu deinen Themen, ohne Zeitdruck. Ab ${KURS_SITZT} Punkten sitzt ein Thema.`), h("a", { className: "knopf", href: "#kurs/pruefung", onclick: weckeStimme }, K.pruefung?.ergebnisse ? "Ergebnis ansehen" : K.pruefung ? "Weitermachen" : "Nachprüfung starten"))),
     h("button", { type: "button", className: "textknopf verwerfen", onclick: () => { if (confirm("Diesen Kurs löschen? Deine Gespräche bleiben erhalten.")) { merkeWeg(K.id); S.kurs = null; schreibe(); zeige(); } } }, "Kurs verwerfen"));
   heuteStart(ziel);
   kursBilanz(ziel);
@@ -198,9 +198,9 @@ function kursFrage(ziel, t) {
   }, "voll");
   ziel.append(h("div", { className: "bogen ohne" }, h("p", {}, kapitel(t.k).titel), h("strong", {}, fest(t.frage))),
     letzter ? h("div", {}, h("p", { className: "gesagt" }, letzter.a), kursUrteil(letzter)) : "",
-    h("div", { className: "antwortteil" }, h("label", { className: "eingabe" }, letzter ? "Versuch es noch einmal" : "Deine Antwort", feldchen), los, stand,
+    h("div", { className: "antwortteil" }, fgEingabe(letzter ? "Versuch es noch einmal" : "Deine Antwort", feldchen, stand), los, stand,
       letzter ? h("div", { className: "zwei" }, knopf("Andere Frage", () => { S.kurs.gefragt.push(t.frage); kursErsatzfrage(t); t.versuche = []; schreibe(); zeige(); nachOben(); }), knopf("Nachlesen", () => { t.schritt = 1; schreibe(); zeige(); nachOben(); })) : "",
-      h("p", { className: "hinweis" }, `Ab ${KURS_SITZT} Punkten ist das Thema geschafft. Diktieren geht über deine Tastatur.`)));
+      h("p", { className: "hinweis" }, `Ab ${KURS_SITZT} Punkten ist das Thema geschafft. ${mikroHinweis()}`)));
 }
 
 function kursGeschafft(ziel, t) {
@@ -244,15 +244,16 @@ function kursPruefung(ziel) {
   const q = P.fragen.find((x) => !x.fertig);
   if (!q) return P.ergebnisse ? kursErgebnis(ziel) : P.eigen ? kursVergleiche(ziel, P) : kursWerte(ziel);
   const nr = P.fragen.indexOf(q) + 1, bild = ausschuss(P.wer, { heft: true, start: "fragt" });
-  const bogen = fgBogen(q.p, `${fgName(P, q.p)} fragt`, fest(q.f));
+  const bogen = fgBogen(bild, q.p, `${fgName(P, q.p)} fragt`, fest(q.f));
   bild.zeige("fragt", q.p);
   const weiter = () => { q.fertig = true; kursNeu = P.fragen.find((x) => !x.fertig) || null; schreibe(); zeige(); scrollTo({ top: 0, behavior: "instant" }); };
   const ab = knopf("Antworten", () => { if (q.a.trim().length > 1) weiter(); }, "voll breit");
+  const stand = h("p", { className: "hinweis", role: "status" });
   const feldchen = fgFeld(q, "a", { zeilen: 5, platz: "Aussage, Begründung, Beispiel", name: "Deine Antwort", tippt: () => { ab.disabled = q.a.trim().length < 2; } });
   ab.disabled = q.a.trim().length < 2;
   ziel.append(fgLeiste(`Nachprüfung ${nr} von ${P.fragen.length}`, { uhr: false, zurueck: "#kurs" }), bild, bogen,
-    h("div", { className: "antwortteil" }, h("label", { className: "eingabe" }, "Deine Antwort", feldchen), ab, knopf("Weiß ich nicht", () => { q.a = ""; weiter(); }), h("p", { className: "hinweis" }, "Ohne Uhr und ohne Tipp. Diktieren geht über deine Tastatur.")));
-  if (kursNeu === q) { kursNeu = null; bogen.sage(bild); }
+    h("div", { className: "antwortteil" }, fgEingabe("Deine Antwort", feldchen, stand), stand, ab, knopf("Weiß ich nicht", () => { q.a = ""; weiter(); }), h("p", { className: "hinweis" }, "Ohne Uhr und ohne Tipp. " + mikroHinweis())));
+  if (kursNeu === q) { kursNeu = null; bogen.sage(); }
   if (matchMedia("(pointer: fine)").matches) feldchen.focus({ preventScroll: true }); else bogen.satz.focus({ preventScroll: true });
 }
 

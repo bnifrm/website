@@ -3,7 +3,7 @@
    Die KI läuft in Supabase (supabase/functions/fachgespraech), ihre Adresse steht in ki.json unter "gespraech".
 
    S.lauf ist das Gespräch, das gerade läuft, S.gespraeche sind alle beendeten:
-     id, fall, laenge ("echt" oder "kurz"), wer (drei Plätze in Studio.PRUEFER), am, phase, rest (Millisekunden auf der Uhr),
+     id, fall (eigener: der ganze Fall, wenn ihn die KI geschrieben hat), laenge ("echt" oder "kurz"), wer (drei Plätze in Studio.PRUEFER), am, phase, rest (Millisekunden auf der Uhr),
      notizen[], vorstellung, fragen[{ f Frage, e erwartet, t Tipp, p Platz 0 bis 2, b Bereich, a Antwort, weiss, tipp, ki, fertig }],
      ergebnis { antworten[], kriterien{}, stark[], eindruck, punkte, bereiche{} } oder null, solange die Bewertung fehlt */
 
@@ -50,10 +50,10 @@ async function fgSende(was, daten, zeit = 40000) {
     return d;
   } finally { if (ki) kiUnterwegs--; }
 }
-const fgFall = (G) => D.faelle.find((f) => f.id === G.fall);
+const fgFall = (G) => G.eigener || D.faelle.find((f) => f.id === G.fall);
 // Was die KI über das Gespräch wissen muss
 const fgDaten = (G) => ({
-  fall: G.fall, laenge: G.laenge, vorstellung: G.vorstellung,
+  ...(G.eigener ? { eigener: Object.fromEntries(["teil", "titel", "lage", "auftraege", "loesung"].map((k) => [k, G.eigener[k]])) } : { fall: G.fall }), laenge: G.laenge, vorstellung: G.vorstellung,
   verlauf: G.fragen.filter((q) => q.fertig).map(({ f, e, a, weiss, tipp }) => ({ f, e, a, weiss, tipp }))
 });
 
@@ -67,6 +67,7 @@ function seiteGespraech(ziel, id) {
   const G = id && S.gespraeche.find((x) => x.id === id);
   if (G) return fgErgebnis(ziel, G);
   if (fgZiehung) return fgAussuchen(ziel);
+  if (fgAutor) return fgSchreibtFall(ziel);
   const lauf = S.lauf;
   const bild = ausschuss(lauf ? lauf.wer : [0, 3, 6]);
   const tafel = (titel, text, ...mehr) => h("section", { className: "tafelbild" }, h("div", {}, h("h2", {}, titel), h("p", {}, text), mehr), bild);
@@ -100,6 +101,7 @@ function seiteGespraech(ziel, id) {
           [["MP", "beiden Wahlqualifikationen"], ["MM", "Marketing und Vertrieb"], ["PP", "Personalwirtschaft"]].map(([w, t]) => h("option", { value: w, selected: fgWahl.teile === w }, t)))),
         S.kiGespraech ? "" : h("label", { className: "haken einwilligung" }, ja, h("span", {}, "Meine Antworten dürfen zur Prüfung über Supabase an die KI von Anthropic (USA) geschickt werden. Ich schreibe keine echten Namen, Kundendaten oder Betriebsgeheimnisse hinein. ", h("a", { href: "/datenschutz.html" }, "Datenschutz"))),
         los, stand,
+        KG ? h("button", { type: "button", className: "textknopf", onclick: () => { if (kiErlaubt()) fgNeuerFall(); } }, "Neuen Fall von der KI schreiben lassen") : "",
         AB || S.gespraeche.length ? "" : h("p", { className: "hinweis" }, "Schon auf einem anderen Gerät geübt? ", h("a", { href: "#code" }, "Lerncode eingeben"))));
     male();
   }
@@ -108,16 +110,42 @@ function seiteGespraech(ziel, id) {
     kursLaeuft() ? h("a", { className: "zeile", href: "#kurs" }, h("h3", {}, "Dein Lernkurs"), h("p", {}, kursTitel())) : "", h("div", { className: "knoepfe" }, h("a", { className: "knopf", href: "#verlauf" }, "Alle Gespräche")));
   ziel.append(abschnitt("So läuft es ab",
     [["Vorbereiten", "Du löst den Fall allein. Deine Notizen sieht nur du."],
-     ["Vorstellen", "Du stellst den Prüfern Aufgabe und Lösung vor, höchstens 5 Minuten. Tippen reicht, diktieren geht über deine Tastatur."],
+     ["Vorstellen", "Du stellst den Prüfern Aufgabe und Lösung vor, höchstens 5 Minuten. Tippen reicht. " + mikroHinweis()],
      ["Nachfragen", "Die Prüfer haken bei dem nach, was du gesagt hast. Ob es richtig war, erfährst du erst am Ende."],
      ["Ergebnis", "Eine eigene KI prüft jede Frage und Antwort und vergibt Punkte, wie auf einem Bewertungsbogen der IHK. Daraus entsteht deine Übungsnote."],
      ["Lernkurs", "Aus den Themen, die Punkte gekostet haben, wird dein Kurs mit Erklärung, Übungen und Nachprüfung."]]
       .map(([t, p], i) => h("div", { className: "station schritt" }, h("div", { className: "zeit" }, `${i + 1}.`), h("div", {}, h("h3", {}, t), h("p", {}, p))))));
 }
 
+/* ---------- Neue Fälle ---------- */
+// Eine KI schreibt den Fall, eine zweite prüft ihn. Das läuft im Hintergrund weiter, auch wenn man inzwischen woanders übt.
+let fgAutor = null; // { fehler } solange geschrieben wird
+async function fgNeuerFall() {
+  const lauf = fgAutor = {}, seiten = fgWahl.teile === "MP" ? mische(["M", "P"]) : [...fgWahl.teile];
+  zeige(); nachOben();
+  try {
+    const { fall } = await fgSende("fall", { teil: seiten[0], schon: fgAlleFaelle(seiten[0]).map((f) => f.titel) }, 145000);
+    const id = "E" + Date.now().toString(36);
+    const neu = { ...fall, id, am: new Date().toISOString(), nachfragen: fall.nachfragen.map((n, i) => ({ ...n, id: `${id}.n${i + 1}` })) };
+    S.eigene = [...S.eigene, neu].slice(-12);
+    schreibe();
+    if (fgAutor !== lauf) return;
+    fgAutor = null;
+    fgZiehung = [neu, fgZiehe(seiten[1], neu)];
+  } catch (e) { console.warn(e); lauf.fehler = e.meldung || "Die Verbindung zur KI ist abgebrochen."; }
+  if (location.hash === "#gespraech" || !location.hash) { zeige(); nachOben(); }
+}
+function fgSchreibtFall(ziel) {
+  const zurueck = knopf("Zurück", () => { fgAutor = null; zeige(); nachOben(); });
+  if (fgAutor.fehler) return ziel.append(h("h2", { className: "gross" }, "Kein neuer Fall"), h("p", { className: "unterzeile", role: "status" }, fgAutor.fehler), h("div", { className: "knoepfe" }, knopf("Noch einmal versuchen", fgNeuerFall, "voll"), zurueck));
+  ziel.append(h("h2", { className: "gross" }, "Die KI schreibt einen neuen Fall"), h("p", { className: "unterzeile", role: "status" }, "Eine zweite KI prüft ihn danach. Das dauert ein bis zwei Minuten, du kannst solange weiterlernen."),
+    h("div", { className: "buehne" }, ausschuss([0, 3, 6], { heft: true, start: "beraet" })), h("div", { className: "knoepfe" }, h("a", { className: "knopf", href: "#kurs" }, "Solange üben"), zurueck));
+}
+
 // Neue Fälle kommen zuerst, dann die mit den wenigsten Punkten.
+const fgAlleFaelle = (teil) => [...D.faelle, ...S.eigene].filter((f) => (f.teil || f.id[0]) === teil);
 function fgZiehe(teil, nicht) {
-  const f = D.faelle.filter((x) => x.id[0] === teil && x !== nicht);
+  const f = fgAlleFaelle(teil).filter((x) => x !== nicht);
   const gewicht = f.map((x) => {
     const alte = S.gespraeche.filter((g) => g.fall === x.id);
     return alte.length ? (100 - (alte[alte.length - 1].ergebnis?.punkte ?? 60)) / 40 / alte.length + 0.2 : 6;
@@ -130,7 +158,7 @@ function fgAussuchen(ziel) {
   const L = FG_LAENGEN[fgWahl.laenge];
   ziel.append(h("h2", { className: "gross" }, "Wähle eine Aufgabe"),
     h("p", { className: "unterzeile" }, `Nimm die, zu der dir sofort drei Lösungsschritte und eine Rechtsregel einfallen. Danach laufen ${L.vorher} Minuten Vorbereitung.`),
-    fgZiehung.map((f) => h("article", { className: "aufgabe" }, h("h3", {}, f.titel), h("p", { className: "fakten" }, fallTeil(f)), fallKopf(f), knopf("Diese Aufgabe nehmen", () => fgBeginne(f), "voll"))),
+    fgZiehung.map((f) => h("article", { className: "aufgabe" }, h("h3", {}, f.titel), h("p", { className: "fakten" }, fallTeil(f) + (S.eigene.includes(f) ? ", von der KI geschrieben" : "")), fallKopf(f), knopf("Diese Aufgabe nehmen", () => fgBeginne(f), "voll"))),
     h("div", { className: "knoepfe" }, knopf("Zurück", () => { fgZiehung = null; zeige(); nachOben(); })));
 }
 
@@ -138,7 +166,7 @@ function fgBeginne(f) {
   const L = FG_LAENGEN[fgWahl.laenge];
   // Links sitzt immer jemand anderes als rechts: drei verschiedene aus den zehn Prüfern der Quizshow
   const wer = mische([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3);
-  S.lauf = { id: "g" + Date.now().toString(36), fall: f.id, laenge: fgWahl.laenge, wer, am: new Date().toISOString(), phase: "vorbereitung", rest: L.vorher * 6e4, notizen: ["", "", "", "", "", ""], vorstellung: "", fragen: [], ergebnis: null };
+  S.lauf = { id: "g" + Date.now().toString(36), fall: f.id, ...(f.teil ? { eigener: f } : {}), laenge: fgWahl.laenge, wer, am: new Date().toISOString(), phase: "vorbereitung", rest: L.vorher * 6e4, notizen: ["", "", "", "", "", ""], vorstellung: "", fragen: [], ergebnis: null };
   fgZiehung = null;
   fgAussetzer = 0;
   schreibe();
@@ -194,6 +222,8 @@ function fgFeld(objekt, k, { zeilen = 4, platz = "", name, max = FG_MAX.antwort,
   requestAnimationFrame(passe);
   return t;
 }
+// Beschriftung, Textfeld und, wo der Browser es kann, der Mikrofonknopf
+const fgEingabe = (text, feldchen, stand) => mitMikro(h("label", { className: "eingabe" }, text, feldchen), feldchen, stand);
 const fgNotizen = (G) => h("div", { className: "sechs" }, D.schritte.map(([t, hilfe], i) => h("label", {}, h("strong", {}, `${i + 1}. ${t}`), h("span", {}, hilfe), fgFeld(G.notizen, i, { zeilen: 3, platz: "Stichworte", name: t }))));
 const fgFallZumNachsehen = (G, mitNotizen) => {
   const f = fgFall(G);
@@ -225,13 +255,21 @@ function fgVorbereitung(ziel, G) {
 
 const FG_BEGRUESSUNG = "Guten Tag! Stellen Sie uns bitte Ihre Aufgabe und Ihre Lösung vor.";
 // Was ein Prüfer sagt, steht auf einem Prüfungsbogen. Die Spitze zeigt auf seinen Platz.
-function fgBogen(platz, wer, text) {
+function fgBogen(bild, platz, wer, text) {
   const satz = h("strong", { tabIndex: -1 });
-  const bogen = h("div", { className: `bogen platz-${platz}` }, h("p", {}, wer), satz);
+  const vorlesen = () => { bild.redet = true; liesVor(text, wer, () => { bild.redet = false; }); };
+  const laut = stimmen().length ? h("button", { type: "button", className: "laut", "aria-pressed": String(Boolean(S.vorlesen)), onclick: () => {
+    S.vorlesen = !S.vorlesen;
+    schreibe();
+    laut.setAttribute("aria-pressed", String(S.vorlesen));
+    if (S.vorlesen) vorlesen(); else stumm();
+  } }, "Vorlesen") : "";
+  const bogen = h("div", { className: `bogen platz-${platz}` }, h("p", {}, wer), laut, satz);
   bogen.satz = satz;
-  bogen.sage = (bild) => { // Wort für Wort, solange bewegt der Prüfer den Mund
+  bogen.sage = () => { // Wort für Wort, solange bewegt der Prüfer den Mund
     const worte = text.split(" ");
     satz.replaceChildren(h("span", { className: "nur-vorlesen" }, text), h("span", { "aria-hidden": "true" }, worte.map((w, i) => [i ? " " : "", h("span", { className: "wort", style: `animation-delay:${i * 55}ms` }, w)])));
+    if (S.vorlesen && laut) return vorlesen();
     bild.redet = true;
     setTimeout(() => { bild.redet = false; }, worte.length * 55 + 500);
   };
@@ -242,12 +280,14 @@ function fgBogen(platz, wer, text) {
 function fgVorstellung(ziel, G) {
   const L = FG_LAENGEN[G.laenge];
   const bild = ausschuss(G.wer, { heft: true, start: "hoert" });
-  const bogen = fgBogen(1, fgName(G, 1), FG_BEGRUESSUNG);
+  const bogen = fgBogen(bild, 1, fgName(G, 1), FG_BEGRUESSUNG);
   const fertig = knopf("Vorstellung beenden", () => {
     if (!G.vorstellung.trim() && !confirm("Du hast noch nichts vorgestellt. Das kostet viele Punkte. Trotzdem weiter?")) return;
+    weckeStimme();
     fgWeiter("fragen");
   }, "voll breit");
   const feldchen = fgFeld(G, "vorstellung", { zeilen: 8, platz: "In meiner Aufgabe geht es um …", name: "Deine Vorstellung", max: FG_MAX.vorstellung });
+  const stand = h("p", { className: "hinweis", role: "status" });
   const gibtNotizen = G.notizen.some((n) => n.trim());
   const uebernimm = knopf("Notizen einfügen", () => {
     const t = D.schritte.map(([titel], i) => (G.notizen[i].trim() ? `${titel}: ${G.notizen[i].trim()}` : "")).filter(Boolean).join("\n");
@@ -256,9 +296,9 @@ function fgVorstellung(ziel, G) {
   });
   ziel.append(fgLeiste("Deine Vorstellung", { hinweis: (r) => (r <= 0 ? "Komm bitte zum Schluss." : L.reden * 6e4 - r > L.vorstellung * 6e4 ? `Schon über ${L.vorstellung} Minuten, komm zum Fazit.` : `Höchstens ${L.vorstellung} Minuten, danach kommen die Fragen.`) }),
     bild, bogen,
-    h("div", { className: "antwortteil" }, h("label", { className: "eingabe" }, "Deine Vorstellung", feldchen), fertig,
-      gibtNotizen ? uebernimm : "", h("p", { className: "hinweis" }, "Sprich wie im echten Gespräch. Diktieren geht über deine Tastatur."), fgFallZumNachsehen(G, true)));
-  if (!G.begruesst) { G.begruesst = true; bild.zeige("fragt", 1); bogen.sage(bild); setTimeout(() => bild.zeige("hoert"), 2600); }
+    h("div", { className: "antwortteil" }, fgEingabe("Deine Vorstellung", feldchen, stand), stand, fertig,
+      gibtNotizen ? uebernimm : "", h("p", { className: "hinweis" }, "Sprich wie im echten Gespräch. " + mikroHinweis()), fgFallZumNachsehen(G, true)));
+  if (!G.begruesst) { G.begruesst = true; bild.zeige("fragt", 1); bogen.sage(); setTimeout(() => bild.zeige("hoert"), 2600); }
 }
 
 const fgName = (G, platz) => (window.Studio ? Studio.PRUEFER[G.wer[platz]].name : "Prüfungsausschuss");
@@ -308,10 +348,11 @@ function fgFragen(ziel, G) {
     return;
   }
 
-  const bogen = fgBogen(q.p, `${fgName(G, q.p)} ${nr === 1 ? "fragt" : "hakt nach"}`, fest(q.f));
+  const bogen = fgBogen(bild, q.p, `${fgName(G, q.p)} ${nr === 1 ? "fragt" : "hakt nach"}`, fest(q.f));
   bild.zeige("fragt", q.p);
   const sende = () => {
     if ((q.a || "").trim().length < 2) return;
+    weckeStimme();
     q.fertig = true;
     schreibe(); zeige(); scrollTo({ top: 0, behavior: "instant" });
   };
@@ -319,14 +360,15 @@ function fgFragen(ziel, G) {
   const feldchen = fgFeld(q, "a", { zeilen: 5, platz: "Aussage, Begründung, Beispiel", name: "Deine Antwort", tippt: () => { ab.disabled = (q.a || "").trim().length < 2; } });
   feldchen.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); sende(); } });
   ab.disabled = (q.a || "").trim().length < 2;
+  const stand = h("p", { className: "hinweis", role: "status" });
   const tippText = h("p", { className: "tipptext", role: "status" });
   const tipp = knopf("Tipp", () => { q.tipp = true; tippText.textContent = q.t; tipp.disabled = true; merke(); });
   tipp.disabled = !q.t;
   if (q.tipp) { tippText.textContent = q.t; tipp.disabled = true; }
-  const weiss = knopf("Weiß ich nicht", () => { q.weiss = true; q.a = ""; q.fertig = true; schreibe(); zeige(); scrollTo({ top: 0, behavior: "instant" }); });
-  ziel.append(bogen, h("div", { className: "antwortteil" }, h("label", { className: "eingabe" }, "Deine Antwort", feldchen), tippText, ab, h("div", { className: "zwei" }, tipp, weiss),
-    h("p", { className: "hinweis" }, "Diktieren geht über deine Tastatur. Ein Tipp und „Weiß ich nicht“ fließen in die Bewertung ein."), fgFallZumNachsehen(G)));
-  if (fgNeu === q) { fgNeu = null; bogen.sage(bild); }
+  const weiss = knopf("Weiß ich nicht", () => { weckeStimme(); q.weiss = true; q.a = ""; q.fertig = true; schreibe(); zeige(); scrollTo({ top: 0, behavior: "instant" }); });
+  ziel.append(bogen, h("div", { className: "antwortteil" }, fgEingabe("Deine Antwort", feldchen, stand), stand, tippText, ab, h("div", { className: "zwei" }, tipp, weiss),
+    h("p", { className: "hinweis" }, mikroHinweis() + " Ein Tipp und „Weiß ich nicht“ fließen in die Bewertung ein."), fgFallZumNachsehen(G)));
+  if (fgNeu === q) { fgNeu = null; bogen.sage(); }
   if (matchMedia("(pointer: fine)").matches) feldchen.focus({ preventScroll: true }); else bogen.satz.focus({ preventScroll: true });
 }
 let fgNeu = null; // gerade angekommene Frage, sie erscheint Wort für Wort
@@ -413,7 +455,7 @@ function fgErgebnis(ziel, G) {
         h("p", {}, x.richtig), h("p", {}, "Nachlesen: ", h("a", { href: "#lernen/" + x.kapitel }, `${x.kapitel} ${kapitel(x.kapitel)?.titel || ""}`)))))] : "",
     h("div", { className: "knoepfe" }, kursKnopf(G), h("a", { className: "knopf" + (fehler.length && !kursGemacht(G) ? "" : " voll"), href: "#gespraech" }, "Nächstes Gespräch")),
     e.antworten.length ? [h("h2", { className: "zwischen" }, "Frage für Frage"), h("div", { className: "blaetter" }, fgBlatt(G, 0), G.fragen.map((_, i) => fgBlatt(G, i + 1)))] : "",
-    f ? h("details", { className: "loesung gross-details" }, h("summary", {}, "Lösungsskizze zum Fall"), h("p", {}, f.loesung), h("p", {}, "Ein anderer Lösungsweg ist in Ordnung, wenn du ihn gut begründest.")) : "",
+    f ? h("details", { className: "loesung gross-details" }, h("summary", {}, "Lösungsskizze zum Fall"), h("p", {}, f.loesung), h("p", {}, (G.eigener ? "Fall und Lösung hat eine KI geschrieben. Schlag Paragrafen und Zahlen im Zweifel nach. " : "") + "Ein anderer Lösungsweg ist in Ordnung, wenn du ihn gut begründest.")) : "",
     h("p", { className: "hinweis" }, "Das ist eine Übungsnote von einer KI, keine Bewertung der IHK. Sie kann sich irren. Tempo, Stimme und Blickkontakt kann sie nicht beurteilen, und jede IHK gewichtet etwas anders."),
     fgZumSchluss(G));
 }

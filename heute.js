@@ -513,7 +513,7 @@ function schrittFrage(ziel, s, x, { fertig, weiter, weiterKnopf, ueberspringen }
   }, "voll");
   const vergleich = h("div", { className: "vergleich", tabIndex: -1, hidden: true }, muster(), h("p", { className: "tage" }, "Hattest du das Wichtigste dabei?"),
     h("div", { className: "knoepfe" }, knopf("Ja, sicher", () => { zaehle(true); weiter(); }, "voll"), knopf("Nochmal üben", () => { zaehle(false); weiter(); })));
-  const vorher = h("div", { className: "antwortteil" }, kann ? h("label", { className: "eingabe" }, "Deine Antwort", feldchen) : "", stand,
+  const vorher = h("div", { className: "antwortteil" }, kann ? fgEingabe("Deine Antwort", feldchen, stand) : "", stand,
     h("div", { className: "knoepfe" }, kann ? pruefe : "", knopf(kann ? "Selbst vergleichen" : "Antwort vergleichen", () => { vorher.querySelectorAll(".knoepfe, .hinweis").forEach((e) => e.remove()); vergleich.hidden = false; vergleich.focus({ preventScroll: true }); }, kann ? "" : "voll"), ueberspringen()),
     h("p", { className: "hinweis" }, kann ? "Du kannst auch laut antworten und dann selbst vergleichen." : "Antworte laut: Aussage, Begründung, Beispiel. Erst danach vergleichst du."));
   ziel.append(h("p", { className: "hinweis" }, herkunft), h("h2", { className: "frage eng" }, fest(x.frage)),

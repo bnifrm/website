@@ -5,7 +5,7 @@
 let D;                       // Inhalte
 let S;                       // Lernstand
 const SCHLUESSEL = "fachgespraech-v1";
-const LEER = () => ({ v: 2, zuletzt: 0, geleert: 0, weg: [], termin: "", text: {}, status: {}, kann: {}, quiz: {}, karten: {}, rechnen: [], haken: {}, noten: {}, wdh: {}, heute: null, tage: {}, dauer: 15, simTag: "", kiGespraech: null, lauf: null, gespraeche: [], kurs: null, kurse: [], kursfragen: [] });
+const LEER = () => ({ v: 2, zuletzt: 0, geleert: 0, weg: [], termin: "", text: {}, status: {}, kann: {}, quiz: {}, karten: {}, rechnen: [], haken: {}, noten: {}, wdh: {}, heute: null, tage: {}, dauer: 15, simTag: "", kiGespraech: null, vorlesen: false, mikroOk: false, lauf: null, gespraeche: [], eigene: [], kurs: null, kurse: [], kursfragen: [] });
 const $ = (id) => document.getElementById(id);
 
 /* ---------- Kleine Helfer ---------- */
@@ -157,7 +157,7 @@ const stat = {
 const fallKopf = (f) => [
   h("p", { className: "lage" }, f.lage),
   h("ol", { className: "auftraege" }, f.auftraege.map((a) => h("li", {}, a)))];
-const fallTeil = (f) => (f.id[0] === "M" ? "Marketing und Vertrieb" : "Personalwirtschaft");
+const fallTeil = (f) => ((f.teil || f.id[0]) === "M" ? "Marketing und Vertrieb" : "Personalwirtschaft");
 
 // schnitt: Punkte im Schnitt der letzten Gespräche mit den KI-Prüfern, dann rechnet er damit auch die Gesamtnote aus.
 function notenrechner(schnitt = null, menge = 0) {
@@ -614,6 +614,8 @@ function nachOben(genau = false) {
 function zeige() {
   const [seite, id] = wohin(), [bereich, titel, baue] = SEITEN[seite];
   const ziel = $("inhalt");
+  stumm();
+  mikroAus();
   bleibWach(fgAktiv());
   ziel.dataset.seite = seite;
   ziel.replaceChildren();

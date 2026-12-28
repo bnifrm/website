@@ -76,6 +76,7 @@ function vereine(a, b) {
   R.gespraeche = vereint("gespraeche", "id", (y, x) => reif(y) > reif(x)).sort(nachZeit);
   R.kurse = vereint("kurse", "am").sort(nachZeit);
   R.kursfragen = vereint("kursfragen", "id").slice(-40);
+  R.eigene = vereint("eigene", "id").sort(nachZeit).slice(-12);
   R.rechnen = [...alt.rechnen.filter((x) => !neu.rechnen.some((y) => y.f === x.f && y.a === x.a)), ...neu.rechnen].slice(-100);
   const offen = (k, gilt) => [neu[k], alt[k]].find((x) => x && !R.weg.includes(x.id) && gilt(x)) || null;
   R.lauf = offen("lauf", (x) => !R.gespraeche.some((G) => G.id === x.id));
