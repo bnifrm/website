@@ -63,7 +63,7 @@ function baueProtokoll(G, schriften) {
       doc.text(`${e.bereiche[b]} von ${max}`, L + B, y + 3.6, { align: "right" });
       doc.setFillColor(GRAU).rect(L, y + 5.6, B, 1.7, "F").setFillColor(SCHWARZ).rect(L, y + 5.6, B * e.bereiche[b] / max, 1.7, "F");
       y += 9;
-      Object.entries(FG_KRITERIEN).filter(([, k]) => k[0] === b).forEach(([k, [, wert, titel]]) => text(`${titel}, ${wert * e.kriterien[k].stufe / 4} von ${wert}: ${e.kriterien[k].grund}`, { g: 9.5, farbe: LEISE, nach: 0.4 }));
+      Object.entries(FG_KRITERIEN).filter(([, k]) => k[0] === b).forEach(([k, [, wert, titel]]) => text(`${titel}, ${fgWert(k, e.kriterien[k].stufe)} von ${wert}: ${e.kriterien[k].grund}`, { g: 9.5, farbe: LEISE, nach: 0.4 }));
       y += 2.6;
     });
     if (e.eindruck) { kapitelkopf("Das sagt der Ausschuss"); text(e.eindruck); }
