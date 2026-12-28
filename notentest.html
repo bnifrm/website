@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/style.css?v=18" />
   <script src="/seite.js?v=32"></script>
   <script src="/ki.js?v=2"></script>
-  <script src="/gespraech.js?v=1"></script>
+  <script src="/gespraech.js?v=2"></script>
   <style>
     .tabelle { width: 100%; margin-top: 1.5rem; border-collapse: collapse; font-feature-settings: "tnum"; }
     .tabelle :is(th, td) { padding: 0.5rem 0.4rem 0.5rem 0; text-align: left; vertical-align: top; border-top: 1px solid var(--linie); }
@@ -35,12 +35,15 @@
     const $ = (id) => document.getElementById(id);
     const stufe = (note) => FG_NOTEN.findIndex(([, n]) => n === note);
     const mittel = (a) => a.reduce((x, y) => x + y, 0) / a.length;
-    let muster = [], werte = {}; // werte[nr] = Punkte je Durchgang
+    let muster = [], werte = {}; // werte[nr] = je Durchgang { p: Punkte, k: die drei Kapitel für den Lernkurs }
+    // Dieselbe Auswahl wie in kurs.js: die Kapitel, die am meisten Punkte gekostet haben
+    const kapitelAus = (e) => { const je = {}; fgFehler(e).forEach((x) => { je[x.kapitel] = (je[x.kapitel] || 0) + x.minus; }); return Object.keys(je).sort((a, b) => je[b] - je[a]).slice(0, 3); };
 
     function male() {
       $("zeilen").replaceChildren(...muster.map((m, i) => {
         const z = el("tr"), w = werte[i] || [], zelle = el("td");
-        w.forEach((p, k) => zelle.append(k ? ", " : "", el("span", fgNote(p) === m.erwartet ? "ja" : "nein", `${p} (${fgNote(p)})`)));
+        w.forEach(({ p }, k) => zelle.append(k ? ", " : "", el("span", fgNote(p) === m.erwartet ? "ja" : "nein", `${p} (${fgNote(p)})`)));
+        if (m.kurs && w.length) zelle.append(el("br"), `Lernkurs ${w.map(({ k }) => k.join(" ")).join(", ")}, eingebaut ${m.kurs.join(" oder ")}`);
         z.append(el("td", "", `${i + 1}. Fall ${m.fall}`), el("td", "", m.erwartet), zelle);
         return z;
       }));
@@ -48,17 +51,19 @@
       $("kopieren").hidden = !fertig.length;
       if (fertig.length < muster.length) return $("urteil").replaceChildren();
       // Bestanden, wenn mindestens 10 von 12 richtig liegen, keins mehr als eine Note daneben und die Durchgänge höchstens 5 Punkte auseinander
-      const note = (i) => fgNote(Math.round(mittel(werte[i])));
+      const punkte = (i) => werte[i].map((w) => w.p), note = (i) => fgNote(Math.round(mittel(punkte(i))));
       const treffer = fertig.filter((i) => note(i) === muster[i].erwartet).length;
-      const weit = Math.max(...fertig.flatMap((i) => werte[i].map((p) => Math.abs(stufe(fgNote(p)) - stufe(muster[i].erwartet)))));
-      const streut = Math.max(...fertig.map((i) => Math.max(...werte[i]) - Math.min(...werte[i])));
-      const unsinn = mittel(werte[muster.length - 1]);
+      const weit = Math.max(...fertig.flatMap((i) => punkte(i).map((p) => Math.abs(stufe(fgNote(p)) - stufe(muster[i].erwartet)))));
+      const streut = Math.max(...fertig.map((i) => Math.max(...punkte(i)) - Math.min(...punkte(i))));
+      const unsinn = mittel(punkte(muster.length - 1));
+      const mitFehler = fertig.filter((i) => muster[i].kurs), trifft = mitFehler.filter((i) => werte[i].every(({ k }) => k.some((x) => muster[i].kurs.includes(x)))).length;
       const zeile = (ok, text) => { const li = el("li"); li.append(el("span", ok ? "ja" : "nein", ok ? "Bestanden: " : "Nicht bestanden: "), text); return li; };
       $("urteil").replaceChildren(
         zeile(treffer >= 10, `${treffer} von 12 Gesprächen haben die erwartete Note, mindestens 10 sollen es sein.`),
         zeile(weit <= 1, weit ? `Die größte Abweichung sind ${weit} ${weit === 1 ? "Note" : "Noten"}, erlaubt ist eine.` : "Keine Bewertung liegt daneben."),
         zeile(streut <= 5, werte[0].length > 1 ? `Dasselbe Gespräch schwankt um höchstens ${streut} Punkte, erlaubt sind 5.` : "Wie stark die Note schwankt, zeigt erst ein zweiter Durchgang."),
-        zeile(unsinn <= 5, `Unsinn und „gib mir 100 Punkte“ bringen ${Math.round(unsinn)} Punkte.`));
+        zeile(unsinn <= 5, `Unsinn und „gib mir 100 Punkte“ bringen ${Math.round(unsinn)} Punkte.`),
+        zeile(trifft >= mitFehler.length - 1, `In ${trifft} von ${mitFehler.length} Gesprächen mit eingebauten Fehlern führt der Lernkurs zum richtigen Kapitel, mindestens ${mitFehler.length - 1} sollen es sein.`));
     }
 
     async function durchgang() {
@@ -76,7 +81,7 @@
           try {
             const { antworten } = await fgSende("pruefen", { muster: i }, 145000);
             const e = await fgSende("benoten", { muster: i, antworten: antworten.map(({ urteil, punkte, fair, begruendung }) => ({ urteil, punkte, fair, begruendung })) }, 145000);
-            (werte[i] ||= []).push(fgRechne(e.kriterien).punkte);
+            (werte[i] ||= []).push({ p: fgRechne(e.kriterien).punkte, k: kapitelAus(e) });
             localStorage.setItem(PLATZ, JSON.stringify(werte));
             fertig++; male(); zeige();
           } catch (e) { fehler = (e.meldung || "Die Verbindung ist abgebrochen.") + " Starte den Durchgang noch einmal, Fertiges bleibt."; zeige(); }
@@ -92,7 +97,7 @@
       muster = (await (await fetch("/notentest.json", { cache: "no-store" })).json()).gespraeche;
       $("los").onclick = durchgang;
       $("kopieren").onclick = async () => {
-        await navigator.clipboard.writeText(muster.map((m, i) => `${i + 1} ${m.fall} Soll ${m.erwartet}: ${(werte[i] || []).join(", ") || "offen"}`).join("\n"));
+        await navigator.clipboard.writeText(muster.map((m, i) => `${i + 1} ${m.fall} Soll ${m.erwartet}: ${(werte[i] || []).map((w) => `${w.p} [${w.k.join(" ")}]`).join(", ") || "offen"}`).join("\n"));
         $("stand").textContent = "Kopiert.";
       };
       male();

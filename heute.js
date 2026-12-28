@@ -123,15 +123,17 @@ function alleFragen() {
   return [
     ...[["V", "Marketing und Vertrieb"], ["P", "Personalwirtschaft"]].flatMap(([g, teil]) => D.fragen[g].map((x) => ({ ...x, teil }))),
     ...D.faelle.flatMap((f) => f.nachfragen.map((x) => ({ ...x, fall: f }))),
-    ...D.kapitel.flatMap((k) => k.aufgaben.map((x) => ({ ...x, kap: k })))
+    ...D.kapitel.flatMap((k) => k.aufgaben.map((x) => ({ ...x, kap: k }))),
+    ...S.kursfragen.filter((x) => kapitel(x.k)).map((x) => ({ ...x, kap: kapitel(x.k), kurs: true })) // Fragen aus geschafften Lernkursen
   ];
 }
 // Erst die typischen Prüferfragen, dann Nachfragen, zuerst die aus schon geübten Fällen.
-// Aufgaben aus den Kapiteln kommen nur dazu, wenn dort „Nochmal üben“ gewählt ist.
+// Aufgaben aus den Kapiteln kommen nur dazu, wenn dort „Nochmal üben“ gewählt ist. Fragen aus dem Lernkurs kommen immer wieder.
 function fragenFolge() {
   const faelle = [...D.faelle].sort((a, b) => Boolean(S.wdh[b.id]) - Boolean(S.wdh[a.id]));
   const nachfragen = (teil) => faelle.filter((f) => f.id[0] === teil).flatMap((f) => f.nachfragen.map((n) => n.id));
   return [
+    ...S.kursfragen.filter((x) => kapitel(x.k)).map((x) => x.id),
     ...reissverschluss([D.fragen.V.map((x) => x.id), D.fragen.P.map((x) => x.id)]),
     ...reissverschluss([nachfragen("M"), nachfragen("P")]),
     ...D.kapitel.flatMap((k) => k.aufgaben).filter((a) => S.status[a.id] === "ueben").map((a) => a.id)
@@ -531,6 +533,7 @@ function schrittRechnen(ziel, s, typ, { fertig, weiterKnopf, ueberspringen }) {
 function schrittFrage(ziel, s, x, { fertig, weiter, ueberspringen }) {
   const herkunft = s.zu ? `Nachfrage zum Fall „${x.fall.titel}“`
     : x.fall ? `Nachfrage aus dem Fall „${x.fall.titel}“`
+    : x.kurs ? `Aus deinem Lernkurs, Kapitel ${x.k}`
     : x.kap ? `Aufgabe ${x.id} aus dem Lernstoff, die du noch einmal üben wolltest`
     : "Typische Prüferfrage. Nimm ein Beispiel aus deinem Betrieb oder aus einem Übungsfall.";
   const einschaetzen = (ok) => { S.status[x.id] = ok ? "sicher" : "ueben"; merkeWdh(x.id, ok, true); fertig(ok); weiter(); };

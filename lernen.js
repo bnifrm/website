@@ -4,7 +4,7 @@
 let D;                       // Inhalte
 let S;                       // Lernstand
 const SCHLUESSEL = "fachgespraech-v1";
-const LEER = () => ({ v: 1, name: "", termin: "", text: {}, status: {}, kann: {}, quiz: {}, karten: {}, rechnen: [], wertung: {}, haken: {}, noten: {}, pruefung: null, luecken: {}, laeufe: {}, wdh: {}, heute: null, tage: {}, dauer: 15, simTag: "", kiOk: false, kiGespraech: false, lauf: null, gespraeche: [] });
+const LEER = () => ({ v: 1, name: "", termin: "", text: {}, status: {}, kann: {}, quiz: {}, karten: {}, rechnen: [], wertung: {}, haken: {}, noten: {}, pruefung: null, luecken: {}, laeufe: {}, wdh: {}, heute: null, tage: {}, dauer: 15, simTag: "", kiOk: false, kiGespraech: false, lauf: null, gespraeche: [], kurs: null, kurse: [], kursfragen: [] });
 const $ = (id) => document.getElementById(id);
 
 /* ---------- Kleine Helfer ---------- */
@@ -636,9 +636,6 @@ const fallKopf = (f) => [
   h("ol", { className: "auftraege" }, f.auftraege.map((a) => h("li", {}, a)))];
 const fallTeil = (f) => (f.id[0] === "M" ? "Marketing und Vertrieb" : "Personalwirtschaft");
 
-// Was zusammengehört, bleibt in einer Zeile: 5.000 €, 12 %, z. B.
-const fest = (t) => t.replace(/ ([€%])/g, "\u00a0$1").replace(/\bz\. B\./g, "z.\u00a0B.");
-
 // Lücken: Punkte, die im Vortrag gefehlt haben, und Nachfragen mit "Nochmal üben".
 const offenePunkte = (f) => S.luecken[f.id] || [];
 const offeneFragen = (f) => f.nachfragen.filter((n) => S.status[n.id] === "ueben");
@@ -1117,7 +1114,7 @@ function seiteAuswertung(ziel) {
 }
 
 /* ---------- Navigation ---------- */
-const TABS = [["gespraech", "Fachgespräch", seiteGespraech], ["verlauf", "Verlauf", seiteVerlauf], ["uebersicht", "Übersicht", seiteUebersicht], ["heute", "Heute", seiteHeute], ["lernen", "Lernen", seiteLernen], ["quiz", "Quiz", seiteQuiz], ["karten", "Karten", seiteKarten], ["rechnen", "Rechnen", seiteRechnen], ["faelle", "Fälle", seiteFaelle], ["fragen", "Prüferfragen", seiteFragen], ["nachschlagen", "Nachschlagen", seiteNachschlagen], ["auswertung", "Auswertung und PDF", seiteAuswertung]];
+const TABS = [["gespraech", "Fachgespräch", seiteGespraech], ["kurs", "Mein Kurs", seiteKurs], ["verlauf", "Verlauf", seiteVerlauf], ["uebersicht", "Übersicht", seiteUebersicht], ["heute", "Heute", seiteHeute], ["lernen", "Lernen", seiteLernen], ["quiz", "Quiz", seiteQuiz], ["karten", "Karten", seiteKarten], ["rechnen", "Rechnen", seiteRechnen], ["faelle", "Fälle", seiteFaelle], ["fragen", "Prüferfragen", seiteFragen], ["nachschlagen", "Nachschlagen", seiteNachschlagen], ["auswertung", "Auswertung und PDF", seiteAuswertung]];
 
 let gezeigtAm = ""; // Lerntag, zu dem die Seite gerade gehört
 // Zum Anfang des Inhalts unter der Leiste mit den Bereichen, mit etwas Luft über der Überschrift.
@@ -1139,9 +1136,9 @@ function zeige() {
   const laeuft = (t[0] === "quiz" && runde) || (t[0] === "karten" && stapel) || (t[0] === "heute" && heuteLaeuft());
   gezeigtAm = bezugstag();
   ziel.classList.toggle("im-paket", t[0] === "heute" && heuteLaeuft());
-  if (t !== TABS[0] && !id && !laeuft) ziel.append(h("h2", { className: "gross" }, t[1]));
+  if (t !== TABS[0] && t[0] !== "kurs" && !id && !laeuft) ziel.append(h("h2", { className: "gross" }, t[1]));
   t[2](ziel, id);
-  document.body.classList.toggle("im-gespraech", fgAktiv());
+  document.body.classList.toggle("im-gespraech", fgAktiv() || kursImGespraech());
   document.querySelectorAll("#reiter a").forEach((a) => {
     if (a.dataset.tab === t[0]) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
@@ -1161,7 +1158,7 @@ async function starteTrainer() {
   try {
     const r = await fetch("/lernen-daten.json?v=" + VERSION);
     if (!r.ok) throw 0;
-    D = await r.json();
+    D = JSON.parse(await r.text(), festeTexte);
   } catch {
     $("inhalt").append(h("p", { className: "unterzeile" }, "Die Lerninhalte konnten nicht geladen werden. Prüfe die Verbindung und lade die Seite neu."));
     return;

@@ -231,6 +231,9 @@
      "e": "früher Bewertungen auswerten, Mitarbeiter früher einbinden",
      "a": "Ich würde früher auf die Bewertungen schauen."
     }
+   ],
+   "kurs": [
+    "B4"
    ]
   },
   {
@@ -265,6 +268,10 @@
      "e": "Kosten, Wirkung erst nach Monaten, Gleichbehandlung",
      "a": "Dass es Geld kostet und dann trotzdem Leute gehen."
     }
+   ],
+   "kurs": [
+    "C5",
+    "C6"
    ]
   },
   {
@@ -299,6 +306,9 @@
      "e": "vorher rechnen, Mitarbeiterin früh einbeziehen",
      "a": "Ich würde mich vorher besser informieren."
     }
+   ],
+   "kurs": [
+    "C1"
    ]
   },
   {
@@ -333,6 +343,9 @@
      "a": "",
      "weiss": true
     }
+   ],
+   "kurs": [
+    "B8"
    ]
   },
   {
@@ -367,6 +380,9 @@
      "e": "schon nach der zweiten Verspätung sprechen, klare Regeln, Attest ab dem ersten Tag anordnen",
      "a": "Weiß nicht."
     }
+   ],
+   "kurs": [
+    "C7"
    ]
   },
   {

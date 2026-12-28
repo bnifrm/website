@@ -33,11 +33,14 @@ const FG_LAENGEN = {
 const FG_MAX = { vorstellung: 6000, antwort: 2500, einspruch: 800 }; // Zeichen, wie in der Function
 
 /* ---------- KI ---------- */
+// Was zusammengehört, bleibt in einer Zeile: 5.000 €, 12 %, § 102, z. B.
+const fest = (t) => t.replace(/ ([€%])/g, "\u00a0$1").replace(/(§§?|Abs\.|Nr\.|Art\.) (?=\d)/g, "$1\u00a0").replace(/\bz\. B\./g, "z.\u00a0B.");
+const festeTexte = (_, x) => (typeof x === "string" ? fest(x) : x); // für JSON.parse
 let KG = null; // Adresse der Function, wenn eingeschaltet
 async function fgSende(was, daten, zeit = 40000) {
   if (!KG) throw Object.assign(new Error("KI aus"), { meldung: "Die KI-Prüfer sind gerade ausgeschaltet." });
   const r = await fetch(KG, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ was, ...daten }), signal: AbortSignal.timeout(zeit) });
-  const d = await r.json().catch(() => ({}));
+  const d = await r.text().then((t) => JSON.parse(t, festeTexte)).catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error("KI " + r.status), { meldung: d.fehler, art: d.art });
   return d;
 }
@@ -94,12 +97,14 @@ function seiteGespraech(ziel, id) {
     male();
   }
   const letztes = S.gespraeche[S.gespraeche.length - 1];
-  if (letztes) ziel.append(h("h2", { className: "zwischen" }, "Letztes Gespräch"), fgZeile(letztes), h("div", { className: "knoepfe" }, h("a", { className: "knopf", href: "#verlauf" }, "Alle Gespräche")));
+  if (letztes) ziel.append(h("h2", { className: "zwischen" }, "Letztes Gespräch"), fgZeile(letztes),
+    kursLaeuft() ? h("a", { className: "zeile", href: "#kurs" }, h("h3", {}, "Dein Lernkurs"), h("p", {}, kursTitel())) : "", h("div", { className: "knoepfe" }, h("a", { className: "knopf", href: "#verlauf" }, "Alle Gespräche")));
   ziel.append(abschnitt("So läuft es ab",
     [["Vorbereiten", "Du löst den Fall allein. Deine Notizen sieht nur du."],
      ["Vorstellen", "Du stellst den Prüfern Aufgabe und Lösung vor, höchstens 5 Minuten. Tippen reicht, diktieren geht über deine Tastatur."],
      ["Nachfragen", "Die Prüfer haken bei dem nach, was du gesagt hast. Ob es richtig war, erfährst du erst am Ende."],
-     ["Ergebnis", "Eine eigene KI prüft jede Frage und Antwort und vergibt Punkte, wie auf einem Bewertungsbogen der IHK. Daraus entsteht deine Übungsnote."]]
+     ["Ergebnis", "Eine eigene KI prüft jede Frage und Antwort und vergibt Punkte, wie auf einem Bewertungsbogen der IHK. Daraus entsteht deine Übungsnote."],
+     ["Lernkurs", "Aus den Themen, die Punkte gekostet haben, wird dein Kurs mit Erklärung, Übungen und Nachprüfung."]]
       .map(([t, p], i) => h("div", { className: "station schritt" }, h("div", { className: "zeit" }, `${i + 1}.`), h("div", {}, h("h3", {}, t), h("p", {}, p))))));
 }
 
@@ -156,10 +161,11 @@ const fgAktiv = () => Boolean(S?.lauf && location.hash === "#gespraech/lauf");
 const fgZeit = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 
 // Schwarze Leiste oben: links, wo man ist, rechts die Zeit
-function fgLeiste(titel, hinweis) {
-  const zeitText = h("span", { className: "rest", role: "timer" });
+function fgLeiste(titel, { hinweis, uhr = true, zurueck = "#gespraech" } = {}) {
+  const zeitText = h("span", { className: "rest", role: uhr ? "timer" : false });
   const text = h("span", { className: "leistentext" });
   fgAnzeige = () => {
+    if (!uhr) return;
     const r = S.lauf?.rest ?? 0;
     zeitText.textContent = r > 0 ? `noch ${fgZeit(r)}` : "Zeit um";
     leiste.classList.toggle("um", r <= 0);
@@ -167,7 +173,7 @@ function fgLeiste(titel, hinweis) {
     if (text.textContent !== t) text.textContent = t;
   };
   const leiste = h("div", { className: "leiste" }, h("b", {}, titel), zeitText,
-    h("button", { type: "button", className: "textknopf", onclick: () => { schreibe(); location.hash = "#gespraech"; } }, "Pause"), text);
+    h("button", { type: "button", className: "textknopf", onclick: () => { schreibe(); location.hash = zurueck; } }, "Pause"), text);
   fgAnzeige();
   return leiste;
 }
@@ -205,7 +211,7 @@ function fgWeiter(phase) {
 function fgVorbereitung(ziel, G) {
   const L = FG_LAENGEN[G.laenge], f = fgFall(G);
   const teil = (r) => 1 - r / (L.vorher * 6e4);
-  ziel.append(fgLeiste("Vorbereitung", (r) => (r <= 0 ? "Die Zeit ist um, jetzt geht es zu den Prüfern." : teil(r) < 0.15 ? "Lesen und das Kernproblem in einem Satz notieren" : teil(r) < 0.65 ? "Lösung in Stichworten, Rechnungen mit Ergebnis" : teil(r) < 0.85 ? "Vorstellung gliedern: Einstieg, Kernschritte, Fazit" : "Welche Nachfragen kommen wohl?")),
+  ziel.append(fgLeiste("Vorbereitung", { hinweis: (r) => (r <= 0 ? "Die Zeit ist um, jetzt geht es zu den Prüfern." : teil(r) < 0.15 ? "Lesen und das Kernproblem in einem Satz notieren" : teil(r) < 0.65 ? "Lösung in Stichworten, Rechnungen mit Ergebnis" : teil(r) < 0.85 ? "Vorstellung gliedern: Einstieg, Kernschritte, Fazit" : "Welche Nachfragen kommen wohl?") }),
     h("h2", { className: "gross" }, f.titel), fallKopf(f),
     h("h2", { className: "zwischen" }, "Deine Notizen"), h("p", { className: "hinweis" }, "Nur für dich, sie werden nicht bewertet. Gleich beim Vorstellen kannst du sie übernehmen."), fgNotizen(G),
     h("div", { className: "knoepfe" }, knopf("Ich bin bereit", () => { G.rest = L.reden * 6e4; fgWeiter("vorstellung"); }, "voll breit")));
@@ -242,7 +248,7 @@ function fgVorstellung(ziel, G) {
     feldchen.value = G.vorstellung = [G.vorstellung.trim(), t].filter(Boolean).join("\n").slice(0, FG_MAX.vorstellung);
     feldchen.passe(); merke(); uebernimm.remove(); feldchen.focus();
   });
-  ziel.append(fgLeiste("Deine Vorstellung", (r) => (r <= 0 ? "Komm bitte zum Schluss." : L.reden * 6e4 - r > L.vorstellung * 6e4 ? `Schon über ${L.vorstellung} Minuten, komm zum Fazit.` : `Höchstens ${L.vorstellung} Minuten, danach kommen die Fragen.`)),
+  ziel.append(fgLeiste("Deine Vorstellung", { hinweis: (r) => (r <= 0 ? "Komm bitte zum Schluss." : L.reden * 6e4 - r > L.vorstellung * 6e4 ? `Schon über ${L.vorstellung} Minuten, komm zum Fazit.` : `Höchstens ${L.vorstellung} Minuten, danach kommen die Fragen.`) }),
     bild, bogen,
     h("div", { className: "antwortteil" }, h("label", { className: "eingabe" }, "Deine Vorstellung", feldchen), fertig,
       gibtNotizen ? uebernimm : "", h("p", { className: "hinweis" }, "Sprich wie im echten Gespräch. Diktieren geht über deine Tastatur."), fgFallZumNachsehen(G, true)));
@@ -278,7 +284,7 @@ function fgFragen(ziel, G) {
   if (!q && (G.fragen.length >= L.fragen || G.rest <= 0)) return fgBeende(G);
   const nr = q ? G.fragen.indexOf(q) + 1 : G.fragen.length + 1;
   const bild = ausschuss(G.wer, { heft: true, start: q ? "fragt" : "denkt" });
-  const leiste = fgLeiste(`Frage ${nr} von ${L.fragen}`, (r) => (r <= 0 ? "Die Zeit ist um. Beantworte noch diese Frage." : r < 18e4 && nr < L.fragen ? "Endspurt, antworte auf den Punkt." : ""));
+  const leiste = fgLeiste(`Frage ${nr} von ${L.fragen}`, { hinweis: (r) => (r <= 0 ? "Die Zeit ist um. Beantworte noch diese Frage." : r < 18e4 && nr < L.fragen ? "Endspurt, antworte auf den Punkt." : "") });
   ziel.append(leiste, bild);
 
   if (!q) {
@@ -399,7 +405,7 @@ function fgErgebnis(ziel, G) {
     fehler.length ? [h("h2", { className: "zwischen" }, "Das hat Punkte gekostet"),
       h("div", { className: "kosten" }, fehler.slice(0, 3).map((x) => h("details", {}, h("summary", {}, h("b", {}, `−${x.minus}`), h("span", {}, x.fehlt || FG_KRITERIEN[x.k][2])),
         h("p", {}, x.richtig), h("p", {}, "Nachlesen: ", h("a", { href: "#lernen/" + x.kapitel }, `${x.kapitel} ${kapitel(x.kapitel)?.titel || ""}`)))))] : "",
-    h("div", { className: "knoepfe" }, h("a", { className: "knopf voll", href: "#gespraech" }, "Nächstes Gespräch"), h("a", { className: "knopf", href: "#verlauf" }, "Alle Gespräche")),
+    h("div", { className: "knoepfe" }, kursKnopf(G), h("a", { className: "knopf" + (fehler.length && !kursGemacht(G) ? "" : " voll"), href: "#gespraech" }, "Nächstes Gespräch")),
     e.antworten.length ? [h("h2", { className: "zwischen" }, "Frage für Frage"), h("div", { className: "blaetter" }, fgBlatt(G, 0), G.fragen.map((_, i) => fgBlatt(G, i + 1)))] : "",
     f ? h("details", { className: "loesung gross-details" }, h("summary", {}, "Lösungsskizze zum Fall"), h("p", {}, f.loesung), h("p", {}, "Ein anderer Lösungsweg ist in Ordnung, wenn du ihn gut begründest.")) : "",
     h("p", { className: "hinweis" }, "Das ist eine Übungsnote von einer KI, keine Bewertung der IHK. Sie kann sich irren. Tempo, Stimme und Blickkontakt kann sie nicht beurteilen, und jede IHK gewichtet etwas anders."),
