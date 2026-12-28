@@ -2,7 +2,7 @@
    Jedes Thema hat vier Schritte: Fehler erklärt, Wissen, Üben, offene Frage mit KI-Prüfung. Danach kommt die Nachprüfung.
    Wird in lernen.html vor lernen.js geladen und benutzt dessen Helfer und die aus gespraech.js und heute.js.
 
-   S.kurs ist der offene Kurs: { aus (Gespräch), am, runde, gefragt[], pruefung, themen[{ k Kapitel, minus, fehler[], erklaerung, merksatz,
+   S.kurs ist der offene Kurs: { id, aus (Gespräch), am, runde, gefragt[], pruefung, themen[{ k Kapitel, minus, fehler[], erklaerung, merksatz,
      frage, erwartet, schritt 0 bis 3, ueben[], versuche[], fertig, punkte }] }.
    S.kurse sind die geschafften Themen: { aus, am, themen[{ k, punkte }] }.
    S.kursfragen kommen in der täglichen Wiederholung wieder: { id, k, frage, loesung } */
@@ -31,7 +31,8 @@ const kursGemacht = (G) => S.kurse.some((k) => k.aus === G.id);
 const kursLaeuft = () => Boolean(S.kurs && !(S.kurs.pruefung?.ergebnisse && kursJeThema(S.kurs).every((x) => x.sitzt)));
 function kursStarte(G) {
   if (kursLaeuft() && !confirm("Du hast noch einen offenen Kurs. Der neue ersetzt ihn. Fortfahren?")) return;
-  S.kurs = { aus: G.id, am: G.am, runde: 1, gefragt: G.fragen.map((q) => q.f), pruefung: null, themen: kursThemen(G) };
+  if (S.kurs) merkeWeg(S.kurs.id);
+  S.kurs = { id: "k" + Date.now().toString(36), aus: G.id, am: G.am, runde: 1, gefragt: G.fragen.map((q) => q.f), pruefung: null, themen: kursThemen(G) };
   schreibe();
   location.hash = "#kurs";
 }
@@ -84,7 +85,7 @@ function seiteKurs(ziel, id) {
       h("span", {}, h("b", {}, kapitel(x.k).titel), h("span", {}, x.fertig ? `Geschafft mit ${x.punkte} Punkten` : "Etwa 10 Minuten"))))),
       offen.length ? h("div", { className: "thema zu" }, h("span", { className: "kasten", "aria-hidden": "true" }), h("span", {}, h("b", {}, "Nachprüfung"), h("span", {}, "Fünf neue Fragen, sobald alle Haken sitzen")))
         : h("section", { className: "dran" }, h("h3", {}, "Nachprüfung"), h("p", {}, K.pruefung?.ergebnisse ? "Was noch nicht sitzt, übst du in der nächsten Runde." : K.pruefung ? "Du hast schon angefangen." : `Fünf neue Fragen zu deinen Themen, ohne Zeitdruck. Ab ${KURS_SITZT} Punkten sitzt ein Thema.`), h("a", { className: "knopf", href: "#kurs/pruefung" }, K.pruefung?.ergebnisse ? "Ergebnis ansehen" : K.pruefung ? "Weitermachen" : "Nachprüfung starten"))),
-    h("button", { type: "button", className: "textknopf verwerfen", onclick: () => { if (confirm("Diesen Kurs löschen? Deine Gespräche bleiben erhalten.")) { S.kurs = null; schreibe(); zeige(); } } }, "Kurs verwerfen"));
+    h("button", { type: "button", className: "textknopf verwerfen", onclick: () => { if (confirm("Diesen Kurs löschen? Deine Gespräche bleiben erhalten.")) { merkeWeg(K.id); S.kurs = null; schreibe(); zeige(); } } }, "Kurs verwerfen"));
   heuteStart(ziel);
   kursBilanz(ziel);
 }

@@ -150,6 +150,16 @@ a.thema b { text-decoration: underline; text-decoration-thickness: 1px; text-und
 .bogen.ohne ~ div { max-width: 760px; }
 .bogen.ohne ~ .gesagt, .bogen.ohne + div > .gesagt { max-width: 760px; margin-top: 1rem; }
 
+/* Lerncode */
+.lerncode { margin: 0.75rem 0 !important; padding: 0.7rem 0.9rem 0.75rem; max-width: 34rem !important; color: #000 !important; background: var(--gelb); font: 800 clamp(1.5rem, 1rem + 2.9vw, 2.375rem)/1.15 var(--titel); letter-spacing: 0.02em; user-select: all; }
+.lerncode span { display: inline-block; white-space: nowrap; }
+#lerncode details p { margin-top: 1rem; }
+#lerncode details .knoepfe { margin-top: 0.6rem; }
+#lerncode .hinweis:empty { display: none; }
+.codeform { max-width: 34rem; margin-top: 1rem; }
+.codeform input { font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.codeform input::placeholder { font-weight: 400; }
+
 /* Verlauf */
 .entwicklung { max-width: 860px; margin-top: 0.75rem; }
 .kurve { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; cursor: default; }

@@ -23,10 +23,13 @@ function kiErlaubt() {
 
 // Prüft die Antwort auf eine gespeicherte Frage: { urteil, punkte, richtig, fehlt, tipp }
 async function kiFrage(id, antwort) {
-  const r = await fetch(KI, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ antworten: [{ id, antwort }] }), signal: AbortSignal.timeout(100000) });
-  const d = await r.text().then((t) => JSON.parse(t, festeTexte)).catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error("KI " + r.status), { meldung: d.fehler });
-  return d.ergebnisse[0];
+  kiUnterwegs++;
+  try {
+    const r = await fetch(KI, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ antworten: [{ id, antwort }] }), signal: AbortSignal.timeout(100000) });
+    const d = await r.text().then((t) => JSON.parse(t, festeTexte)).catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error("KI " + r.status), { meldung: d.fehler });
+    return d.ergebnisse[0];
+  } finally { kiUnterwegs--; }
 }
 
 function kiKarte(e) {

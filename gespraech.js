@@ -37,13 +37,18 @@ const FG_MAX = { vorstellung: 6000, antwort: 2500, einspruch: 800 }; // Zeichen,
 const fest = (t) => t.replace(/ ([€%])/g, "\u00a0$1").replace(/(§§?|Abs\.|Nr\.|Art\.) (?=\d)/g, "$1\u00a0").replace(/\bz\. B\./g, "z.\u00a0B.");
 const festeTexte = (_, x) => (typeof x === "string" ? fest(x) : x); // für JSON.parse
 let KG = null; // Adresse der Function, wenn eingeschaltet
+let kiUnterwegs = 0; // laufende Anfragen an die KI, siehe abUebernimm()
 async function fgSende(was, daten, zeit = 40000) {
   if (!KG) throw Object.assign(new Error("KI aus"), { meldung: "Die KI-Prüfer sind gerade ausgeschaltet." });
-  if (typeof S !== "undefined" && !S.kiGespraech) throw Object.assign(new Error("ohne Zustimmung"), { meldung: "Du hast noch nicht zugestimmt, dass die KI deine Antworten prüft." });
-  const r = await fetch(KG, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ was, ...daten }), signal: AbortSignal.timeout(zeit) });
-  const d = await r.text().then((t) => JSON.parse(t, festeTexte)).catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error("KI " + r.status), { meldung: d.fehler, art: d.art });
-  return d;
+  const ki = !was.startsWith("stand-"); // sonst geht es um den Lerncode, siehe abgleich.js
+  if (ki && typeof S !== "undefined" && !S.kiGespraech) throw Object.assign(new Error("ohne Zustimmung"), { meldung: "Du hast noch nicht zugestimmt, dass die KI deine Antworten prüft." });
+  if (ki) kiUnterwegs++;
+  try {
+    const r = await fetch(KG, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ was, ...daten }), signal: AbortSignal.timeout(zeit) });
+    const d = await r.text().then((t) => JSON.parse(t, festeTexte)).catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error("KI " + r.status), { meldung: d.fehler, art: d.art });
+    return d;
+  } finally { if (ki) kiUnterwegs--; }
 }
 const fgFall = (G) => D.faelle.find((f) => f.id === G.fall);
 // Was die KI über das Gespräch wissen muss
@@ -67,7 +72,7 @@ function seiteGespraech(ziel, id) {
   const tafel = (titel, text, ...mehr) => h("section", { className: "tafelbild" }, h("div", {}, h("h2", {}, titel), h("p", {}, text), mehr), bild);
   if (lauf) {
     ziel.append(tafel("Dein Gespräch läuft noch", `${fgFall(lauf).titel}, ${lauf.phase === "vorbereitung" ? "du bist in der Vorbereitung" : lauf.phase === "vorstellung" ? "du stellst gerade deine Lösung vor" : `Frage ${Math.max(1, lauf.fragen.length)} von ${FG_LAENGEN[lauf.laenge].fragen}`}.`,
-      h("div", { className: "knoepfe" }, h("a", { className: "knopf hell", href: "#gespraech/lauf" }, "Weitermachen"), knopf("Verwerfen", () => { if (confirm("Dieses Gespräch löschen? Deine Antworten gehen verloren.")) { S.lauf = null; schreibe(); zeige(); } }))));
+      h("div", { className: "knoepfe" }, h("a", { className: "knopf hell", href: "#gespraech/lauf" }, "Weitermachen"), knopf("Verwerfen", () => { if (confirm("Dieses Gespräch löschen? Deine Antworten gehen verloren.")) { merkeWeg(lauf.id); S.lauf = null; schreibe(); zeige(); } }))));
   } else {
     const stand = h("p", { className: "hinweis", role: "status" });
     const los = knopf("Aufgaben ziehen", () => {
@@ -94,7 +99,8 @@ function seiteGespraech(ziel, id) {
         h("label", { className: "eingabe" }, "Aufgaben aus", h("select", { onchange: (e) => { fgWahl.teile = e.target.value; } },
           [["MP", "beiden Wahlqualifikationen"], ["MM", "Marketing und Vertrieb"], ["PP", "Personalwirtschaft"]].map(([w, t]) => h("option", { value: w, selected: fgWahl.teile === w }, t)))),
         S.kiGespraech ? "" : h("label", { className: "haken einwilligung" }, ja, h("span", {}, "Meine Antworten dürfen zur Prüfung über Supabase an die KI von Anthropic (USA) geschickt werden. Ich schreibe keine echten Namen, Kundendaten oder Betriebsgeheimnisse hinein. ", h("a", { href: "/datenschutz.html" }, "Datenschutz"))),
-        los, stand));
+        los, stand,
+        AB || S.gespraeche.length ? "" : h("p", { className: "hinweis" }, "Schon auf einem anderen Gerät geübt? ", h("a", { href: "#code" }, "Lerncode eingeben"))));
     male();
   }
   const letztes = S.gespraeche[S.gespraeche.length - 1];
@@ -409,12 +415,19 @@ function fgErgebnis(ziel, G) {
     e.antworten.length ? [h("h2", { className: "zwischen" }, "Frage für Frage"), h("div", { className: "blaetter" }, fgBlatt(G, 0), G.fragen.map((_, i) => fgBlatt(G, i + 1)))] : "",
     f ? h("details", { className: "loesung gross-details" }, h("summary", {}, "Lösungsskizze zum Fall"), h("p", {}, f.loesung), h("p", {}, "Ein anderer Lösungsweg ist in Ordnung, wenn du ihn gut begründest.")) : "",
     h("p", { className: "hinweis" }, "Das ist eine Übungsnote von einer KI, keine Bewertung der IHK. Sie kann sich irren. Tempo, Stimme und Blickkontakt kann sie nicht beurteilen, und jede IHK gewichtet etwas anders."),
-    h("div", { className: "knoepfe" }, fgLoeschen(G)));
+    fgZumSchluss(G));
+}
+
+// Unter einem bewerteten Gespräch: Protokoll und Löschen
+function fgZumSchluss(G) {
+  const [pdf, stand] = protokollKnopf(G);
+  return [h("div", { className: "knoepfe" }, G.ergebnis.antworten.length ? pdf : "", fgLoeschen(G)), stand];
 }
 
 const fgLoeschen = (G) => knopf("Gespräch löschen", () => {
   if (!confirm("Dieses Gespräch samt Bewertung löschen?")) return;
-  S.gespraeche = S.gespraeche.filter((x) => x !== G);
+  S.gespraeche = S.gespraeche.filter((x) => x.id !== G.id);
+  merkeWeg(G.id);
   schreibe();
   location.hash = "#gespraech";
 }, "warnung");

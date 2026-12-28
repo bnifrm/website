@@ -1,11 +1,11 @@
 /* Prüfungstrainer Fachgespräch mit vier Bereichen: Fachgespräch, Mein Kurs, Verlauf und Stoff.
    Inhalte stehen in lernen-daten.json. Hier sind die Helfer, der Bereich „Stoff“, der Lernstand und die Navigation,
    der Rest steht in gespraech.js, kurs.js, heute.js und ki.js.
-   Alle Antworten bleiben im Browser (localStorage). Nur wer der KI-Prüfung zustimmt, schickt Antworten ab. */
+   Alle Antworten bleiben im Browser (localStorage). Nur wer der KI-Prüfung zustimmt oder einen Lerncode erstellt, schickt etwas ab. */
 let D;                       // Inhalte
 let S;                       // Lernstand
 const SCHLUESSEL = "fachgespraech-v1";
-const LEER = () => ({ v: 2, name: "", termin: "", text: {}, status: {}, kann: {}, quiz: {}, karten: {}, rechnen: [], haken: {}, noten: {}, wdh: {}, heute: null, tage: {}, dauer: 15, simTag: "", kiGespraech: false, lauf: null, gespraeche: [], kurs: null, kurse: [], kursfragen: [] });
+const LEER = () => ({ v: 2, zuletzt: 0, geleert: 0, weg: [], termin: "", text: {}, status: {}, kann: {}, quiz: {}, karten: {}, rechnen: [], haken: {}, noten: {}, wdh: {}, heute: null, tage: {}, dauer: 15, simTag: "", kiGespraech: null, lauf: null, gespraeche: [], kurs: null, kurse: [], kursfragen: [] });
 const $ = (id) => document.getElementById(id);
 
 /* ---------- Kleine Helfer ---------- */
@@ -40,15 +40,23 @@ let speicherGeht = true;
 function lade() {
   try {
     const roh = localStorage.getItem(SCHLUESSEL);
-    return roh ? { ...LEER(), v: 1, ...JSON.parse(roh) } : LEER();
+    return roh ? { ...LEER(), v: 1, zuletzt: 1, ...JSON.parse(roh) } : LEER();
   } catch {
     return LEER();
   }
 }
+let gespeichert = ""; // der Stand, wie er zuletzt gespeichert wurde
 function schreibe() {
   clearTimeout(speicherUhr);
+  if (JSON.stringify(S) === gespeichert) return;
+  S.zuletzt = Date.now();
+  speichere();
+  abGeaendert();
+}
+function speichere() {
+  gespeichert = JSON.stringify(S);
   try {
-    localStorage.setItem(SCHLUESSEL, JSON.stringify(S));
+    localStorage.setItem(SCHLUESSEL, gespeichert);
     speicherGeht = true;
   } catch {
     speicherGeht = false;
@@ -81,7 +89,7 @@ function zieheUm() {
     delete S.wdh[f.id];
   });
   S.gespraeche = [...alte.sort((a, b) => (a.am < b.am ? -1 : 1)), ...S.gespraeche];
-  ["pruefung", "luecken", "laeufe", "wertung", "kiOk"].forEach((k) => delete S[k]);
+  ["pruefung", "luecken", "laeufe", "wertung", "kiOk", "name"].forEach((k) => delete S[k]);
   S.v = 2;
   schreibe();
 }
@@ -543,13 +551,14 @@ function sichere(blob, name) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
-// Einen anderen Stand übernehmen: aus einer Datei oder einen leeren
-function uebernimm(neu) {
+// Einen anderen Stand übernehmen: aus einer Datei oder einen leeren. Ein leerer gilt nicht als Änderung, außer für den Lerncode.
+function uebernimm(neu, leeren) {
   S = neu;
   runde = stapel = fgZiehung = null;
   heuteOffen = false;
   zieheUm();
-  schreibe();
+  if (AB) S.geleert = Date.now(); // damit nicht zurückkommt, was auf dem Server noch steht
+  if (leeren && !AB) speichere(); else schreibe();
   zeige();
 }
 function lernstand() {
@@ -562,12 +571,12 @@ function lernstand() {
     } catch { status.textContent = "Diese Datei ist kein Lernstand aus diesem Trainer."; }
     datei.value = "";
   } });
-  return h("div", { className: "zeile" },
-    h("p", {}, "Dein Stand liegt nur in diesem Browser. Safari löscht ihn, wenn du die Seite länger nicht öffnest. Sichere ihn als Datei, auch um auf einem anderen Gerät weiterzumachen."),
+  return [codeBlock(), h("div", { className: "zeile" }, h("h3", {}, "Sicherungsdatei"),
+    h("p", {}, "Eine Kopie für dich. Ohne Lerncode liegt dein Stand nur in diesem Browser, und Safari löscht ihn, wenn du die Seite länger nicht öffnest."),
     h("div", { className: "knoepfe" }, knopf("Als Datei sichern", () => { sichere(new Blob([JSON.stringify(S)], { type: "application/json" }), `Lernstand-Fachgespraech-${heute()}.json`); status.textContent = "Der Lernstand wurde als Datei gespeichert."; }),
       knopf("Datei laden", () => datei.click()),
-      knopf("Alles löschen", () => { if (confirm("Wirklich alle Gespräche, Antworten und Ergebnisse löschen? Das lässt sich nicht rückgängig machen.")) uebernimm(LEER()); }, "warnung")), datei, status,
-    S.kiGespraech ? h("p", {}, "Du hast zugestimmt, dass die KI deine Antworten prüft. ", h("button", { type: "button", className: "textknopf im-satz", onclick: () => { S.kiGespraech = false; schreibe(); zeige(); } }, "Zustimmung zurückziehen")) : "");
+      knopf("Alles löschen", () => { if (confirm("Wirklich alle Gespräche, Antworten und Ergebnisse löschen?" + (AB ? " Das gilt für alle Geräte mit deinem Lerncode." : "") + " Das lässt sich nicht rückgängig machen.")) uebernimm(LEER(), true); }, "warnung")), datei, status,
+    S.kiGespraech ? h("p", {}, "Du hast zugestimmt, dass die KI deine Antworten prüft. ", h("button", { type: "button", className: "textknopf im-satz", onclick: () => { S.kiGespraech = false; schreibe(); zeige(); } }, "Zustimmung zurückziehen")) : "")];
 }
 
 /* ---------- Navigation ---------- */
@@ -582,6 +591,13 @@ const SEITEN = {
 const FRUEHER = { faelle: "gespraech", uebersicht: "verlauf", auswertung: "verlauf" };
 function wohin() {
   const [seite, id] = decodeURIComponent(location.hash.slice(1)).split("/");
+  // Link mit Lerncode: Der Code kommt ins Eingabefeld und verschwindet aus der Adresse.
+  if (seite === "code") {
+    if (!AB) codeOffen = codeLies(id || "");
+    history.replaceState(history.state, "", "#verlauf");
+    requestAnimationFrame(() => $("lerncode")?.scrollIntoView({ block: "center", behavior: "instant" }));
+    return ["verlauf"];
+  }
   const neu = FRUEHER[seite] || (seite === "heute" && !heuteDa() ? "kurs" : seite === "lernen" && !kapitel(id) ? "stoff" : "");
   if (neu) history.replaceState(history.state, "", "#" + neu);
   return neu ? [neu] : SEITEN[seite] ? [seite, id] : ["gespraech"];
@@ -623,6 +639,7 @@ function zeigeReiter() {
 
 async function starteTrainer() {
   S = lade();
+  gespeichert = JSON.stringify(S);
   await ladeKI();
   $("reiter").append(...TABS.map(([k, t]) => h("a", { href: "#" + k, "data-tab": k }, t)));
   try {
@@ -660,5 +677,6 @@ async function starteTrainer() {
     if (gezeigtAm !== bezugstag() && ["kurs", "heute"].includes($("inhalt").dataset.seite)) zeige();
   });
   zeige();
+  abStart();
   document.fonts?.ready.then(zeigeReiter); // mit der richtigen Schrift sind die Wörter anders breit
 }
