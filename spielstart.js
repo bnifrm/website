@@ -1,9 +1,11 @@
 /* Vorschaubilder auf spiele.html und der Startseite und der Flug ins Spiel.
    Beim Antippen wächst das Bild auf den ganzen Bildschirm, die Kamera fliegt hinein,
    und das Bild landet genau dort, wo das Spiel erscheint. Geladen wird das Spiel schon während des Flugs.
+   Das Studio der Quizshow kommt aus studio.js, diese Datei muss vorher geladen sein.
    Neues Spiel: Szene unten in SZENEN ergänzen und in spiele.html <span class="hub-bild" data-szene="..."> setzen. */
 const FLUG = 1700;     // Millisekunden bis zum Ziel
 const LANDUNG = 480;   // Millisekunden, bis das Bild auf dem Spielfeld liegt
+const BLENDE = 220;    // danach wird es ausgeblendet
 
 const SZENEN = (() => {
   const VOLL = Math.PI * 2;
@@ -23,16 +25,6 @@ const SZENEN = (() => {
     s.restore();
   }
   const oval = (s, x, y, rx, ry, farbe) => { s.fillStyle = farbe; s.beginPath(); s.ellipse(x, y, rx, ry, 0, 0, VOLL); s.fill(); };
-  const kasten = (s, x, y, b, h, r, farbe) => {
-    s.fillStyle = farbe;
-    s.beginPath();
-    s.moveTo(x + r, y);
-    s.arcTo(x + b, y, x + b, y + h, r);
-    s.arcTo(x + b, y + h, x, y + h, r);
-    s.arcTo(x, y + h, x, y, r);
-    s.arcTo(x, y, x + b, y, r);
-    s.fill();
-  };
   const strich = (s, farbe, dicke, ...p) => {
     s.strokeStyle = farbe;
     s.lineWidth = dicke;
@@ -42,110 +34,60 @@ const SZENEN = (() => {
     s.stroke();
   };
 
-  /* ---------- Quizshow: durch die Bögen bis an den ersten Tisch ---------- */
-  const BODEN = 112;
-  const TISCH = 900;
-  const BOEGEN = [[185, "#ffb3d9"], [275, "#ffc085"], [365, "#ffe45c"], [450, "#add6ff"]];
-  const HAAR = new Path2D("M-20 2C-26-35 26-35 20 2C18-8 12-13 0-12S-18-8-20 2Z");
-  const KOERPER = new Path2D("M-43 78C-44 42-33 34-13 28L13 28C33 34 44 42 43 78Z");
-  const HEMD = new Path2D("M-10 27L10 27L0 52Z");
-  const KRAGEN = new Path2D("M-10 26L-17 32L-3 56L0 50ZM10 26L17 32L3 56L0 50Z");
-  const bogen = (s, b, oben, unten) => { s.beginPath(); s.moveTo(-b, unten); s.lineTo(-b, oben + b); s.arc(0, oben + b, b, Math.PI, 0); s.lineTo(b, unten); };
+  /* ---------- Quizshow: durch die Tore bis ans erste Pult ---------- */
+  // Hinten steht dieselbe Bühne wie im Spiel, sie wird beim Flug nur immer größer. Davor stehen die Tore und das Publikum.
+  const TORE = [[0.26, 432, "nacht"], [0.48, 322, "papier"], [0.7, 238, "tafel"], [0.9, 176, "nacht"]]; // [Tiefe, halbe Breite, Farbe]
+  const AUGE = 150;    // Augenhöhe, auf diesen Punkt fliegt die Kamera zu
+  const BALKEN = 60;   // Höhe des Startknopfs unter der Bühne in Pixeln, wie in quizshow.js
 
-  // Frau Linde an Tisch 1, wie im Spiel. Der Boden liegt bei 240.
-  function tischEins(s) {
-    s.fillStyle = "#86efc5";
-    bogen(s, 74, 34, 240);
-    s.fill();
-    s.save();
-    s.translate(0, 108);
-    oval(s, 0, -30, 11, 10, "#9aa0c0");
-    [[KOERPER, "#5b3fd1"], [HEMD, "#ffffff"], [KRAGEN, "#4731a3"]].forEach(([pfad, farbe]) => { s.fillStyle = farbe; s.fill(pfad); });
-    kasten(s, -7, 10, 14, 22, 6, "#ccac8e");
-    [[-19, 2, 4, 5], [19, 2, 4, 5], [0, 0, 19, 21]].forEach((o) => oval(s, ...o, "#f3cda9"));
-    s.fillStyle = "#9aa0c0";
-    s.fill(HAAR);
-    [-7.5, 7.5].forEach((x) => {
-      oval(s, x, 0, 2.3, 3, NACHT);
-      strich(s, "#747890", 2, x - 3.6, -9, x + 3.6, -9);
-      s.strokeStyle = "#2b2f66"; s.lineWidth = 1.8;
-      s.beginPath(); s.arc(x, 0, 6.2, 0, VOLL); s.stroke();
-    });
-    strich(s, "#2b2f66", 1.8, -1.4, -0.5, 1.4, -0.5);
-    s.fillStyle = "#8c2f3f";
-    s.beginPath(); s.moveTo(-6, 8.5); s.quadraticCurveTo(0, 18, 6, 8.5); s.fill();
-    s.restore();
-    oval(s, 0, 243, 70, 8, "rgba(8, 9, 28, 0.5)");
-    s.fillStyle = "#3a45ff";
-    s.beginPath(); s.moveTo(-54, 178); s.lineTo(54, 178); s.lineTo(46, 244); s.lineTo(-46, 244); s.fill();
-    kasten(s, -61, 170, 122, 13, 6, "#6a74ff");
-    s.fillStyle = "#ffffff";
-    s.font = '800 46px "Fira Sans Condensed", system-ui, sans-serif';
-    s.textAlign = "center";
-    s.fillText("1", 0, 228);
-    [-26, 26].forEach((x) => oval(s, x, 169, 7, 5.5, "#f3cda9"));
+  function tor(s, halb, farbe) {
+    const F = Studio.farben(), dick = halb * 0.085, oben = -150 - (halb - 176) * 0.42, unten = 98 + (halb - 176) * 0.36;
+    const balken = (f, d) => {
+      s.fillStyle = f;
+      s.fillRect(-halb + d, oben + d, 2 * (halb - d), dick - 2 * d);
+      [-halb + d, halb - dick + d].forEach((x) => s.fillRect(x, oben + d, dick - 2 * d, unten - oben - 2 * d));
+    };
+    balken(F.rahmen, 0);
+    if (farbe !== "nacht") balken(farbe === "papier" ? "#ffffff" : F.tafel, dick * 0.11);
+    // Lampen im Rahmen
+    const g = dick * 0.38;
+    s.fillStyle = farbe === "papier" ? "#d8342b" : farbe === "tafel" ? F.kreide : "#ffdd00";
+    for (let i = 0; i <= 12; i++) s.fillRect(-halb + dick / 2 + i * (2 * halb - dick) / 12 - g / 2, oben + dick / 2 - g / 2, g, g);
+    for (let i = 1; i <= 5; i++) [-1, 1].forEach((seite) => s.fillRect(seite * (halb - dick / 2) - g / 2, oben + dick / 2 + i * (unten - oben) / 5.6 - g / 2, g, g));
   }
 
-  function quizshow(s, b, h, t) {
-    // Sanft los, sanft am Tisch ankommen
-    const kamera = 450 * (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t));
-    const hinten = BODEN * TIEFE / (TISCH + 160 - kamera);
-    const wand = s.createLinearGradient(0, -h / 2, 0, hinten);
-    wand.addColorStop(0, "#101231");
-    wand.addColorStop(1, "#2f3588");
-    s.fillStyle = wand;
-    s.fillRect(-b / 2, -h / 2, b, h);
+  // feld: { x, y, b, h } in Pixeln, t: 0 = Vorschaubild, 1 = am Pult, l: 0 bis 1 Landung auf der Bühne im Spiel
+  function quizshow(s, { x, y, b, h }, t, l) {
+    const S = Studio, uhr = performance.now() * (t ? 1 : 0), e = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t); // sanft los, sanft am Pult ankommen
+    const weit = Math.min(h / 380, b / 800), nah = Math.min(h / 300, b / 390), ende = Math.min((h - BALKEN) / 300, b / 390);
+    const g = misch(1 / (1 / weit + (1 / nah - 1 / weit) * e), ende, l); // Pixel je Bühneneinheit
+    const mx = misch(0, -60, Math.max(e, l)), my = misch(AUGE, 300 - (h / 2 - BALKEN) / ende, l); // was in der Bildmitte liegt
+    const breite = b / g, oben = my - h / 2 / g, unten = my + h / 2 / g, welt = { breite, oben, unten, kamera: mx };
+    s.save();
+    s.translate(x, y); s.scale(g, g); s.translate(0, -oben);
+    S.setze(s); S.licht(0);
+    S.wand(uhr, welt); S.boden(welt);
+    s.save();
+    s.translate(breite / 2 - mx, 0);
+    const lampen = Math.min(oben + 15, l ? misch(oben + 15, -18, l) : 999), spot = 1 - l;
+    S.strahl(-218, lampen, -120, 264, 72, spot); S.strahl(84, lampen, -6, 258, 96, 0.85);
+    if (l) for (let nr = 1; nr < 4; nr++) { s.save(); s.translate(nr * 360, 0); s.globalAlpha = l; S.stand(nr + 1, { blick: -1 }); s.restore(); } // die nächsten Tische, wenn sie im Spiel zu sehen sind
+    S.stand(1, { blick: l ? -1 : 0, stimmung: l ? "neutral" : "froh" });
+    S.lampe(-218, lampen, -120, 264, spot); S.lampe(84, lampen, -6, 258, 0.85);
+    s.restore();
+    if (l) { S.publikum(uhr, { breite, unten: 300 + (1 - l) * 70, kamera: mx }); s.fillStyle = S.farben().volk; s.fillRect(0, 300 + (1 - l) * 70, breite, 400); }
+    s.restore();
 
-    // Lichterwand
-    steht(s, TISCH + 160, kamera, () => {
-      const weit = b / 2 * (TISCH + 160 - kamera) / TIEFE;
-      for (let i = -Math.ceil(weit / 52); i <= weit / 52; i++) {
-        const hoch = Math.max(14, 80 + 54 * Math.sin(i * 1.7) + 26 * Math.sin(i * 0.6));
-        kasten(s, i * 52 - 8, -70 - hoch, 16, hoch * 2, 8, i % 5 ? "rgba(151, 162, 255, 0.13)" : "rgba(151, 162, 255, 0.28)");
-      }
+    // Tore und Publikum stehen vor der Bühne und rasen am Betrachter vorbei
+    const c = 1 - weit / g, c1 = 1 - weit / nah, vx = x + b / 2 - mx * g, vy = y + h / 2 + (AUGE - my) * g;
+    [...TORE].reverse().forEach(([tiefe, halb, farbe]) => {
+      const z = tiefe * c1 - c * (l ? 2 : 1);
+      if (z < 0.006) return;
+      const k = weit * tiefe * c1 / z;
+      s.save(); s.translate(vx, vy); s.scale(k, k); s.globalAlpha = Math.min(1, z / 0.02); tor(s, halb, farbe); s.restore();
     });
-    s.fillStyle = "#1a1e4a";
-    s.fillRect(-b / 2, hinten, b, h);
-    s.fillStyle = "#4650d8";
-    s.fillRect(-b / 2, hinten, b, 1.6);
-
-    // Laufweg zum Tisch
-    for (let z = 860; z > kamera + 30; z -= 34) steht(s, z, kamera, () => oval(s, 0, BODEN, 5, 1.6, "rgba(173, 214, 255, 0.6)"));
-
-    steht(s, TISCH, kamera, () => {
-      const licht = s.createLinearGradient(0, -420, 0, BODEN);
-      licht.addColorStop(0, "rgba(255, 255, 255, 0.4)");
-      licht.addColorStop(1, "rgba(255, 255, 255, 0.05)");
-      s.fillStyle = licht;
-      s.beginPath(); s.moveTo(-40, -900); s.lineTo(40, -900); s.lineTo(230, BODEN + 26); s.lineTo(-230, BODEN + 26); s.fill();
-      s.translate(0, BODEN - 240 * 1.5);
-      s.scale(1.5, 1.5);
-      tischEins(s);
-    });
-
-    // Bögen und Publikum, von hinten nach vorn
-    [...BOEGEN].reverse().forEach(([z, farbe]) => steht(s, z, kamera, () => {
-      s.lineWidth = 9;
-      s.strokeStyle = farbe;
-      bogen(s, 112, -136, BODEN);
-      s.stroke();
-      for (let i = 0; i <= 10; i++) {
-        const w = Math.PI * (1 + i / 10);
-        oval(s, Math.cos(w) * 112, -24 + Math.sin(w) * 112, 1.9, 1.9, "#ffffff");
-      }
-    }));
-    [[172, 57, 7], [140, 52, 0]].forEach(([z, y, versatz]) => steht(s, z, kamera, () => {
-      const k = TIEFE / (z - kamera);
-      const weit = b / 2 / k;
-      for (let i = -Math.ceil(weit / 19) - 1; i <= weit / 19 + 1; i++) {
-        const wer = Math.abs(Math.sin((i + z) * 12.9898) * 43758.5) % 1;
-        const x = i * 19 + versatz + wer * 5;
-        oval(s, x, y - wer * 4, 5.6, 6.3, "#090a1e");
-        oval(s, x, y + 11 - wer * 4, 9.5, 7.5, "#090a1e");
-      }
-      s.fillStyle = "#090a1e";
-      s.fillRect(-weit, y + 9, weit * 2, h);
-    }));
+    const z = 0.2 * c1 - c;
+    if (z > 0.006) { const k = 0.2 * c1 / z, u = Math.max(0.62, Math.min(1.25, h / 300)); s.save(); s.translate(vx, vy); s.scale(k, k); s.translate(x - vx, y - vy); s.scale(u, u); S.setze(s); S.publikum(uhr, { breite: b / u, unten: h / u + 1, kamera: 0 }); s.restore(); }
   }
 
   /* ---------- Snake: ins Maul und durch den Schlund aufs Spielfeld ---------- */
@@ -287,14 +229,8 @@ const SZENEN = (() => {
     if (apfel) steht(s, apfel.z, kamera, () => { s.translate(apfel.x, apfel.y); obst(s, apfel.r); });
   }
 
-  // sicht: wie viele Einheiten mindestens ins Bild passen, [breit, hoch]
-  // landung: Maßstab und Verschiebung am Ende, damit der Tisch genau auf dem Tisch im Spiel liegt.
-  // Die Werte 300, 390, 48 und 60 kommen aus der Bühne in quizshow.js.
-  const landung = (b, h) => {
-    const g = Math.min((h - 48) / 300, b / 390);
-    return { g, dx: 60 * g, dy: h / 2 - 48 - 60 * g - BODEN * TIEFE / 450 * g };
-  };
-  return { quizshow: { male: quizshow, sicht: [290, 300], landung }, snake: { male: snake, sicht: [205, 235] } };
+  // sicht: wie viele Einheiten mindestens ins Bild passen, [breit, hoch]. frei: Die Szene rechnet selbst mit Pixeln und landet selbst.
+  return { quizshow: { male: quizshow, frei: true }, snake: { male: snake, sicht: [205, 235] } };
 })();
 
 /* ---------- Zeichnen in einen Ausschnitt ---------- */
@@ -302,26 +238,20 @@ const flugDichte = () => Math.min(window.devicePixelRatio || 1, 2);
 
 // feld: { x, y, b, h } in CSS-Pixeln. t: 0 = Vorschaubild, 1 = am Ziel. l: Landung, 0 bis 1.
 function maleSzene(stift, name, feld, t, l = 0) {
-  const { male, sicht, landung } = SZENEN[name];
-  let g = Math.min(feld.b / sicht[0], feld.h / sicht[1]), dx = 0, dy = 0;
-  if (l && landung) {
-    const ende = landung(feld.b, feld.h);
-    g += (ende.g - g) * l;
-    dx = ende.dx * l;
-    dy = ende.dy * l;
-  }
-  const d = flugDichte();
+  const { male, sicht, frei } = SZENEN[name], d = flugDichte();
   stift.save();
   stift.setTransform(d, 0, 0, d, 0, 0);
   stift.beginPath();
   stift.rect(feld.x, feld.y, feld.b, feld.h);
   stift.clip();
-  stift.translate(feld.x + feld.b / 2, feld.y + feld.h / 2);
-  stift.scale(g, g);
   stift.lineCap = stift.lineJoin = "round";
-  // Mitte verschieben, aber weiter das ganze Feld füllen
-  stift.translate(dx / g, dy / g);
-  male(stift, (feld.b + 2 * Math.abs(dx)) / g, (feld.h + 2 * Math.abs(dy)) / g, t);
+  if (frei) male(stift, feld, t, l);
+  else {
+    const g = Math.min(feld.b / sicht[0], feld.h / sicht[1]);
+    stift.translate(feld.x + feld.b / 2, feld.y + feld.h / 2);
+    stift.scale(g, g);
+    male(stift, feld.b / g, feld.h / g, t);
+  }
   stift.restore();
 }
 
@@ -337,6 +267,7 @@ function baueVorschau(platz) {
     maleSzene(canvas.getContext("2d"), platz.dataset.szene, { x: 0, y: 0, b, h }, 0);
   };
   new ResizeObserver(zeichne).observe(platz);
+  Studio.nachts.addEventListener?.("change", zeichne); // hell oder dunkel umgestellt
   document.fonts?.load('800 46px "Fira Sans Condensed"').then(zeichne, () => {});
 }
 
@@ -403,8 +334,9 @@ function fliege(kachel) {
     stift.clearRect(0, 0, canvas.width, canvas.height);
     const feld = landet && ziel ? zwischen(alles, ziel, sanft(l)) : zwischen(von, alles, sanft(auf));
     maleSzene(stift, name, feld, t, sanft(l));
-    canvas.style.opacity = l > 0.55 ? String(1 - (l - 0.55) / 0.45) : "1";
-    if (l < 1) return requestAnimationFrame(bild);
+    const blende = landet ? Math.max(0, (jetzt - landet - LANDUNG) / BLENDE) : 0;
+    canvas.style.opacity = String(Math.max(0, 1 - blende));
+    if (blende < 1) return requestAnimationFrame(bild);
     canvas.remove();
     fliegt = false;
   }

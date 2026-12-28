@@ -5,6 +5,15 @@
     "beschreibung": "Aufbau und Weiterentwicklung von bueni.info, mit Patch Notes zu jeder Version.",
     "eintraege": [
       {
+        "datum": "2026-12-28",
+        "titel": "v1.2 – Neues Studio für die Quizshow",
+        "tag": "Update",
+        "notizen": "Das Studio sieht jetzt aus wie die Website: Die Wand ist ein riesiges Blatt Karopapier, hinter den Prüfern stehen Schultafeln.\nLevel, Haken, Kreuz und Countdown werden an der Wand Kästchen für Kästchen ausgemalt.\nKandidaten, Prüfer und Publikum bewegen sich flüssiger und reagieren auf deine Antworten.\nDie Uhr ist ein Lineal mit einem Strich je Sekunde, in der Hölle eine Zündschnur.\nIm dunklen Design wird aus der Wand eine Schultafel.",
+        "link": "https://bueni.info/spiele.html?spiel=quizshow",
+        "linktext": "Quizshow spielen",
+        "dateien": []
+      },
+      {
         "datum": "2026-12-27",
         "titel": "v1.1 – Neues Design",
         "tag": "Update",
