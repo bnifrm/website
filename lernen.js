@@ -183,7 +183,7 @@ function notenrechner(schnitt = null, menge = 0) {
     h("input", { type: "number", min: 0, max: 100, inputMode: "numeric", value: S.noten[id] || "", oninput: (e) => { S.noten[id] = e.target.value; rechne(); merke(); } }));
   rechne();
   return h("div", { className: "zeile" },
-    h("div", { className: "felder" }, ein("ap1", "AP1 (25 %)"), ein("kbp", "Kundenbeziehungsprozesse (30 %)"), ein("wiso", "WiSo (10 %)")), aus);
+    h("div", { className: "felder" }, ein("ap1", "AP1 (25 %)"), ein("kbp", "Kunden\u00adbeziehungs\u00adprozesse (30 %)"), ein("wiso", "WiSo (10 %)")), aus);
 }
 
 /* ---------- Stoff ---------- */
@@ -557,6 +557,7 @@ function uebernimm(neu, leeren) {
   runde = stapel = fgZiehung = null;
   heuteOffen = false;
   zieheUm();
+  fgRechneNach();
   if (AB) S.geleert = Date.now(); // damit nicht zurückkommt, was auf dem Server noch steht
   if (leeren && !AB) speichere(); else schreibe();
   zeige();
@@ -653,6 +654,7 @@ async function starteTrainer() {
     return;
   }
   zieheUm();
+  fgRechneNach();
   // Neue Seiten beginnen oben, „Zurück“ führt an die Stelle, an der man war. Jeder Eintrag im Verlauf bekommt dafür eine Nummer.
   const stellen = new Map();
   let eintrag = 0;

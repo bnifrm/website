@@ -41,7 +41,7 @@ function ausschuss(wer, { heft = false, start = "wartet" } = {}) {
 
   function male(t) {
     if (!breite || !window.Studio) return;
-    const dt = Math.min(80, t - letzte); letzte = t;
+    const dt = Math.max(0, Math.min(80, t - letzte)); letzte = t; // Der erste Schritt nach einem Seitenwechsel kann verspätet ankommen.
     const k = ruhig.matches || !seit ? 1 : 1 - Math.exp(-dt / 130);
     s.setTransform(bild.width / breite, 0, 0, bild.height / hoehe, 0, 0);
     s.clearRect(0, 0, breite, hoehe);
@@ -89,7 +89,8 @@ function ausschuss(wer, { heft = false, start = "wartet" } = {}) {
     if (!r.width) return;
     const fein = Math.min(2.5, devicePixelRatio || 1);
     breite = r.width; hoehe = r.height;
-    bild.parentElement?.style.setProperty("--platz", `${101 * Math.min(hoehe / 175, breite / 339)}px`); // für die Spitze am Prüfungsbogen bild.width = Math.round(breite * fein); bild.height = Math.round(hoehe * fein);
+    bild.parentElement?.style.setProperty("--platz", `${101 * Math.min(hoehe / 175, breite / 339)}px`); // für die Spitze am Prüfungsbogen
+    bild.width = Math.round(breite * fein); bild.height = Math.round(hoehe * fein);
     male(performance.now());
   }).observe(bild);
   new IntersectionObserver((e) => { sichtbar = e[e.length - 1].isIntersecting; los(); }).observe(bild);

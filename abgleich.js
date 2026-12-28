@@ -143,6 +143,7 @@ async function abUebernimm(fern, nr) {
   fern = { ...LEER(), ...fern };
   const eigenes = !AB.sauber;
   S = eigenes ? vereine(S, fern) : fern;
+  fgRechneNach();
   AB.nr = nr;
   speichere();
   AB.sauber = !eigenes;

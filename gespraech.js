@@ -9,6 +9,9 @@
 
 /* ---------- Bewertung: Bereiche und Kriterien mit ihren Punkten ---------- */
 // Die KI vergibt je Kriterium eine Stufe von 0 bis 4. Punkte und Note werden hier gerechnet.
+// So viel ist eine Stufe wert: 3 heißt überwiegend richtig, das ist bei der IHK ein „gut“ und keine 75 Prozent. Geeicht mit notentest.html.
+const FG_ANTEIL = [0, 0.5, 0.7, 0.86, 1];
+const fgWert = (k, stufe) => Math.round(FG_KRITERIEN[k][1] * FG_ANTEIL[stufe]);
 const FG_BEREICHE = { planung: ["Planung", 20], durchfuehrung: ["Durchführung und Begründung", 40], rahmen: ["Rahmenbedingungen", 20], kontrolle: ["Kontrolle und Reflexion", 20] };
 const FG_KRITERIEN = {
   aufgabe: ["planung", 8, "Aufgabe erfasst"], vorgehen: ["planung", 12, "Vorgehen geplant"],
@@ -20,11 +23,13 @@ const FG_NOTEN = [[92, "sehr gut"], [81, "gut"], [67, "befriedigend"], [50, "aus
 const fgNote = (p) => FG_NOTEN.find(([ab]) => p >= ab)[1];
 function fgRechne(kriterien) {
   const bereiche = Object.fromEntries(Object.keys(FG_BEREICHE).map((b) => [b, 0]));
-  Object.entries(FG_KRITERIEN).forEach(([k, [b, wert]]) => { bereiche[b] += wert * kriterien[k].stufe / 4; });
+  Object.entries(FG_KRITERIEN).forEach(([k, [b]]) => { bereiche[b] += fgWert(k, kriterien[k].stufe); });
   return { bereiche, punkte: Object.values(bereiche).reduce((a, b) => a + b, 0) };
 }
+// Punkte folgen immer aus den Stufen, auch bei Gesprächen, die mit einer älteren Umrechnung gespeichert sind.
+const fgRechneNach = () => S.gespraeche.forEach((G) => { if (G.ergebnis) Object.assign(G.ergebnis, fgRechne(G.ergebnis.kriterien)); });
 // Was Punkte gekostet hat, das Teuerste zuerst.
-const fgFehler = (e) => Object.entries(e.kriterien).map(([k, x]) => ({ k, ...x, minus: FG_KRITERIEN[k][1] * (4 - x.stufe) / 4 })).filter((x) => x.minus).sort((a, b) => b.minus - a.minus);
+const fgFehler = (e) => Object.entries(e.kriterien).map(([k, x]) => ({ k, ...x, minus: FG_KRITERIEN[k][1] - fgWert(k, x.stufe) })).filter((x) => x.minus).sort((a, b) => b.minus - a.minus);
 
 const FG_LAENGEN = {
   echt: { name: "Wie in echt", vorher: 20, reden: 20, fragen: 9, vorstellung: 5 },
@@ -138,7 +143,7 @@ async function fgNeuerFall() {
 function fgSchreibtFall(ziel) {
   const zurueck = knopf("Zurück", () => { fgAutor = null; zeige(); nachOben(); });
   if (fgAutor.fehler) return ziel.append(h("h2", { className: "gross" }, "Kein neuer Fall"), h("p", { className: "unterzeile", role: "status" }, fgAutor.fehler), h("div", { className: "knoepfe" }, knopf("Noch einmal versuchen", fgNeuerFall, "voll"), zurueck));
-  ziel.append(h("h2", { className: "gross" }, "Die KI schreibt einen neuen Fall"), h("p", { className: "unterzeile", role: "status" }, "Eine zweite KI prüft ihn danach. Das dauert ein bis zwei Minuten, du kannst solange weiterlernen."),
+  ziel.append(h("h2", { className: "gross" }, "Die KI schreibt einen neuen Fall"), h("p", { className: "unterzeile", role: "status" }, "Eine zweite KI prüft ihn danach. Das dauert meist unter einer Minute, du kannst solange weiterlernen."),
     h("div", { className: "buehne" }, ausschuss([0, 3, 6], { heft: true, start: "beraet" })), h("div", { className: "knoepfe" }, h("a", { className: "knopf", href: "#kurs" }, "Solange üben"), zurueck));
 }
 
@@ -433,7 +438,7 @@ function fgErgebnis(ziel, G) {
     const da = lauf && !lauf.fehler;
     const bild = ausschuss(G.wer, { heft: true, start: "beraet" });
     ziel.append(zurueck, h("h2", { className: "gross" }, da ? "Der Ausschuss berät sich" : "Bewertung fehlt noch"),
-      h("p", { className: "unterzeile", role: "status" }, da ? (lauf.schritt === 1 ? "Schritt 1 von 2: Jede Frage und jede Antwort wird geprüft." : "Schritt 2 von 2: Punkte und Note werden vergeben.") + " Das dauert zusammen meist ein bis zwei Minuten."
+      h("p", { className: "unterzeile", role: "status" }, da ? (lauf.schritt === 1 ? "Schritt 1 von 2: Jede Frage und jede Antwort wird geprüft." : "Schritt 2 von 2: Punkte und Note werden vergeben.") + " Das dauert zusammen meist unter einer Minute."
         : lauf?.fehler ? lauf.fehler + " Dein Gespräch ist gespeichert."
         : fgText(G) ? "Dein Gespräch ist gespeichert. Die Bewertung kannst du jetzt nachholen." : "Du hast keine Frage beantwortet, deshalb gibt es nichts zu bewerten."),
       da ? h("div", { className: "buehne" }, bild) : "",
@@ -447,14 +452,14 @@ function fgErgebnis(ziel, G) {
     h("div", { className: "note" }, h("b", {}, String(e.punkte)), h("div", {}, h("strong", {}, fgNote(e.punkte)), h("span", {}, "Übungsnote der KI"), naechste ? h("span", {}, `${naechste[0] - e.punkte} ${naechste[0] - e.punkte === 1 ? "Punkt" : "Punkte"} bis ${naechste[1]}`) : "")),
     h("div", { className: "bereiche" }, Object.entries(FG_BEREICHE).map(([b, [name, max]]) => h("details", { className: "bereich" },
       h("summary", {}, h("span", {}, name), h("b", {}, `${e.bereiche[b]} von ${max}`), balken(e.bereiche[b], max)),
-      h("ul", {}, Object.entries(FG_KRITERIEN).filter(([, k]) => k[0] === b).map(([k, [, wert, titel]]) => h("li", {}, h("b", {}, `${titel}, ${wert * e.kriterien[k].stufe / 4} von ${wert}`), h("span", {}, e.kriterien[k].grund))))))),
+      h("ul", {}, Object.entries(FG_KRITERIEN).filter(([, k]) => k[0] === b).map(([k, [, wert, titel]]) => h("li", {}, h("b", {}, `${titel}, ${fgWert(k, e.kriterien[k].stufe)} von ${wert}`), h("span", {}, e.kriterien[k].grund))))))),
     e.eindruck ? h("div", { className: "eindruck" }, h("h3", {}, "Das sagt der Ausschuss"), h("p", {}, e.eindruck)) : "",
     e.stark.length ? h("ul", { className: "starkes", "aria-label": "Das war stark" }, e.stark.map((s) => h("li", {}, h("span", {}, s.text, h("q", {}, s.zitat))))) : "",
     fehler.length ? [h("h2", { className: "zwischen" }, "Das hat Punkte gekostet"),
       h("div", { className: "kosten" }, fehler.slice(0, 3).map((x) => h("details", {}, h("summary", {}, h("b", {}, `−${x.minus}`), h("span", {}, x.fehlt || FG_KRITERIEN[x.k][2])),
         h("p", {}, x.richtig), h("p", {}, "Nachlesen: ", h("a", { href: "#lernen/" + x.kapitel }, `${x.kapitel} ${kapitel(x.kapitel)?.titel || ""}`)))))] : "",
     h("div", { className: "knoepfe" }, kursKnopf(G), h("a", { className: "knopf" + (fehler.length && !kursGemacht(G) ? "" : " voll"), href: "#gespraech" }, "Nächstes Gespräch")),
-    e.antworten.length ? [h("h2", { className: "zwischen" }, "Frage für Frage"), h("div", { className: "blaetter" }, fgBlatt(G, 0), G.fragen.map((_, i) => fgBlatt(G, i + 1)))] : "",
+    e.antworten.length ? [h("h2", { className: "zwischen" }, "Frage für Frage"), h("p", { className: "hinweis" }, "Die Punkte hier zeigen, wie gut jede Antwort war. Die Note entsteht aus den vier Bereichen oben."), h("div", { className: "blaetter" }, fgBlatt(G, 0), G.fragen.map((_, i) => fgBlatt(G, i + 1)))] : "",
     f ? h("details", { className: "loesung gross-details" }, h("summary", {}, "Lösungsskizze zum Fall"), h("p", {}, f.loesung), h("p", {}, (G.eigener ? "Fall und Lösung hat eine KI geschrieben. Schlag Paragrafen und Zahlen im Zweifel nach. " : "") + "Ein anderer Lösungsweg ist in Ordnung, wenn du ihn gut begründest.")) : "",
     h("p", { className: "hinweis" }, "Das ist eine Übungsnote von einer KI, keine Bewertung der IHK. Sie kann sich irren. Tempo, Stimme und Blickkontakt kann sie nicht beurteilen, und jede IHK gewichtet etwas anders."),
     fgZumSchluss(G));
