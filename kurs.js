@@ -1,4 +1,4 @@
-/* „Mein Kurs“: Aus den Fehlern eines Fachgesprächs entsteht ein Lernkurs mit höchstens drei Themen.
+/* Der Lernkurs: Aus den Fehlern eines Fachgesprächs entsteht ein Kurs mit höchstens drei Themen.
    Jedes Thema hat vier Schritte: Fehler erklärt, Wissen, Üben, offene Frage mit KI-Prüfung. Danach kommt die Nachprüfung.
    Wird in lernen.html vor lernen.js geladen und benutzt dessen Helfer und die aus gespraech.js und heute.js.
 
@@ -74,7 +74,7 @@ function seiteKurs(ziel, id) {
   if (K && id === "pruefung" && (K.pruefung || !kursOffen().length)) return kursPruefung(ziel);
   const t = K?.themen.find((x) => x.k === id);
   if (t) { kursFuelle(); return kursThema(ziel, t); }
-  if (!kursLaeuft()) return kursLeer(ziel);
+  if (!kursLaeuft()) { kursLeer(ziel); heuteStart(ziel); return kursBilanz(ziel); }
   kursFuelle();
   const offen = kursOffen(), dran = offen[0];
   ziel.append(h("h2", { className: "gross" }, K.pruefung?.ergebnisse ? "Nachprüfung ausgewertet" : kursTitel()),
@@ -85,6 +85,8 @@ function seiteKurs(ziel, id) {
       offen.length ? h("div", { className: "thema zu" }, h("span", { className: "kasten", "aria-hidden": "true" }), h("span", {}, h("b", {}, "Nachprüfung"), h("span", {}, "Fünf neue Fragen, sobald alle Haken sitzen")))
         : h("section", { className: "dran" }, h("h3", {}, "Nachprüfung"), h("p", {}, K.pruefung?.ergebnisse ? "Was noch nicht sitzt, übst du in der nächsten Runde." : K.pruefung ? "Du hast schon angefangen." : `Fünf neue Fragen zu deinen Themen, ohne Zeitdruck. Ab ${KURS_SITZT} Punkten sitzt ein Thema.`), h("a", { className: "knopf", href: "#kurs/pruefung" }, K.pruefung?.ergebnisse ? "Ergebnis ansehen" : K.pruefung ? "Weitermachen" : "Nachprüfung starten"))),
     h("button", { type: "button", className: "textknopf verwerfen", onclick: () => { if (confirm("Diesen Kurs löschen? Deine Gespräche bleiben erhalten.")) { S.kurs = null; schreibe(); zeige(); } } }, "Kurs verwerfen"));
+  heuteStart(ziel);
+  kursBilanz(ziel);
 }
 function kursTafel(t) {
   const u = t.ueben?.filter((x) => !x.w) || [];
@@ -99,6 +101,8 @@ function kursLeer(ziel) {
   ziel.append(h("h2", { className: "gross" }, "Mein Kurs"),
     h("p", { className: "unterzeile" }, "Aus den Fehlern in einem Fachgespräch entsteht hier dein Lernkurs: höchstens drei Themen mit Erklärung, Übungen und einer Nachprüfung."),
     h("div", { className: "knoepfe" }, kurs ? knopf(`Kurs aus dem Gespräch vom ${fgDatum(G.am)}`, () => kursStarte(G), "voll") : h("a", { className: "knopf voll", href: "#gespraech" }, "Fachgespräch führen")));
+}
+function kursBilanz(ziel) {
   if (S.kurse.length) ziel.append(abschnitt("Das hast du geschafft", h("div", { className: "kursliste" }, [...S.kurse].reverse().slice(0, 8).flatMap((k) => k.themen.map((t) => h("a", { className: "thema", href: "#lernen/" + t.k },
     h("span", { className: "kasten ja", "aria-hidden": "true" }), h("span", {}, h("b", {}, kapitel(t.k)?.titel || t.k), h("span", {}, `Nachprüfung mit ${t.punkte} Punkten, ${fgDatum(k.am)}`))))))));
 }
@@ -180,6 +184,7 @@ function kursFrage(ziel, t) {
   };
   const los = knopf("Antwort prüfen lassen", async () => {
     if (antwort.a.trim().length < 2) { stand.textContent = "Schreib zuerst eine Antwort."; feldchen.focus(); return; }
+    kiErlaubt();
     los.disabled = feldchen.disabled = true;
     stand.textContent = "Die KI prüft deine Antwort. Das dauert bis zu einer halben Minute.";
     try { werte(await fgSende("uebung", { kapitel: t.k, frage: t.frage, erwartet: t.erwartet, antwort: antwort.a.trim() }, 65000)); } catch (e) {
@@ -258,7 +263,7 @@ function kursWerte(ziel) {
     .then(() => { kursWertet = null; if (location.hash === "#kurs/pruefung") zeige(); });
   ziel.append(h("a", { className: "zurueck", href: "#kurs" }, "Zum Kurs"), h("h2", { className: "gross" }, kursFehler ? "Bewertung fehlt noch" : "Der Ausschuss berät sich"),
     h("p", { className: "unterzeile", role: "status" }, kursFehler ? kursFehler + " Deine Antworten sind gespeichert." : "Deine fünf Antworten werden geprüft. Das dauert bis zu einer halben Minute."),
-    kursFehler ? h("div", { className: "knoepfe" }, knopf("Noch einmal versuchen", () => { kursFehler = ""; zeige(); }, "voll"), knopf("Selbst vergleichen", () => { kursFehler = ""; P.eigen = []; schreibe(); zeige(); nachOben(); })) : h("div", { className: "buehne" }, ausschuss(P.wer, { heft: true, start: "beraet" })));
+    kursFehler ? h("div", { className: "knoepfe" }, knopf("Noch einmal versuchen", () => { kiErlaubt(); kursFehler = ""; zeige(); }, "voll"), knopf("Selbst vergleichen", () => { kursFehler = ""; P.eigen = []; schreibe(); zeige(); nachOben(); })) : h("div", { className: "buehne" }, ausschuss(P.wer, { heft: true, start: "beraet" })));
 }
 
 const KURS_OFFEN = { urteil: "offen", punkte: 0, begruendung: "Dazu hast du nichts gesagt.", besser: "" };
@@ -284,7 +289,7 @@ function kursErgebnis(ziel) {
   const K = S.kurs, P = K.pruefung, je = kursJeThema(K), offen = je.filter((x) => !x.sitzt);
   const gesamt = Math.round(P.ergebnisse.reduce((n, e) => n + e.punkte, 0) / P.ergebnisse.length);
   ziel.append(h("h2", { className: "gross" }, offen.length ? (offen.length === je.length ? "Das sitzt noch nicht" : "Fast geschafft") : "Der Kurs sitzt"),
-    h("p", { className: "unterzeile" }, `${gesamt} Punkte im Schnitt, ${fgNote(gesamt)}. ` + (offen.length ? "Was noch nicht sitzt, bleibt im Kurs und kommt mit neuer Erklärung und neuen Fragen wieder." : "Damit es so bleibt, kommen die Fragen nach 1, 3, 7, 14 und 30 Tagen unter „Heute“ wieder.")),
+    h("p", { className: "unterzeile" }, `${gesamt} Punkte im Schnitt, ${fgNote(gesamt)}. ` + (offen.length ? "Was noch nicht sitzt, bleibt im Kurs und kommt mit neuer Erklärung und neuen Fragen wieder." : "Damit es so bleibt, kommen die Fragen nach 1, 3, 7, 14 und 30 Tagen unter „Heute lernen“ wieder.")),
     h("div", { className: "kursliste" }, je.map(({ t, punkte, sitzt }) => h("div", { className: "thema" }, h("span", { className: "kasten " + (sitzt ? "ja" : "nein"), "aria-hidden": "true" }), h("span", {}, h("b", {}, kapitel(t.k).titel), h("span", {}, `${punkte} Punkte, ${sitzt ? "sitzt" : "noch einmal üben"}`))))),
     h("div", { className: "knoepfe" }, offen.length ? knopf("Weiter üben", () => kursNeueRunde(K, je), "voll") : h("a", { className: "knopf voll", href: "#gespraech" }, "Nächstes Gespräch"), h("a", { className: "knopf", href: "#verlauf" }, "Zum Verlauf")),
     h("h2", { className: "zwischen" }, "Frage für Frage"),
@@ -300,7 +305,7 @@ function kursVerbuche(K, ergebnisse) {
   sitzt.forEach(({ t }) => kursWiederhole(K, t));
   schreibe();
 }
-// Zwei Fragen je Thema kommen ab morgen unter „Heute“ wieder, danach in wachsenden Abständen: die aus dem Kurs und die schwerste aus der Nachprüfung.
+// Zwei Fragen je Thema kommen ab morgen unter „Heute lernen“ wieder, danach in wachsenden Abständen: die aus dem Kurs und die schwerste aus der Nachprüfung.
 function kursWiederhole(K, t) {
   const tag = bezugstag(), P = K.pruefung;
   const schwerste = P.fragen.map((q, i) => ({ k: q.k, frage: q.f, loesung: q.e, punkte: P.ergebnisse[i].punkte })).filter((q) => q.k === t.k).sort((a, b) => a.punkte - b.punkte)[0];

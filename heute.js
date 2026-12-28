@@ -1,4 +1,4 @@
-/* „Heute lernen“: stellt jeden Tag ein Paket aus Karten, Quiz, Rechnen, Prüferfragen und Kurzfällen zusammen.
+/* „Heute lernen“ im Bereich „Mein Kurs“: stellt jeden Tag ein Paket aus Karten, Quiz, Rechnen und offenen Fragen zusammen.
    Wird in lernen.html vor lernen.js geladen und benutzt dessen Helfer und Daten (h, knopf, D, S ...).
 
    Jedes Ergebnis steht in S.wdh: Stufe (s), Tag der letzten Übung (r), nächster Termin (d), Anzahl (n) und Fehltage (f).
@@ -6,22 +6,21 @@
 const ABSTAND = [1, 3, 7, 14, 30]; // Tage bis zur nächsten Wiederholung, nach Stufe
 const NEU_MINDESTENS = 1 / 3; // Anteil neuer Aufgaben in einem Paket, solange es noch welche gibt
 const NEU_HOECHSTENS = 0.7;
-const SEKUNDEN = { karte: 25, quiz: 40, rechnen: 90, frage: 100, fall: 240 }; // geschätzte Dauer je Schritt
+const SEKUNDEN = { karte: 25, quiz: 40, rechnen: 90, frage: 100 }; // geschätzte Dauer je Schritt
 
-// Was in ein Paket kommt: [Karten, Quiz, Rechnen, Fragen, Kurzfälle] für 10, 15 oder 30 Minuten.
+// Was in ein Paket kommt: [Karten, Quiz, Rechnen, offene Fragen] für 10, 15 oder 30 Minuten.
 // Welche Zeile gilt, hängt von den Tagen bis zur Prüfung ab, siehe phaseVon().
 const PAKETE = {
-  aufbau: { 10: [6, 4, 1, 1, 0], 15: [9, 6, 1, 2, 0], 30: [15, 11, 2, 3, 1] },
-  falltag: { 10: [4, 2, 0, 1, 1], 15: [7, 4, 1, 1, 1], 30: [15, 11, 2, 3, 1] }, // jeder dritte Lerntag im Aufbau
-  festigen: { 10: [4, 2, 0, 1, 1], 15: [5, 4, 1, 2, 1], 30: [12, 8, 1, 4, 2] },
-  endspurt: { 10: [4, 1, 0, 2, 1], 15: [4, 3, 1, 3, 1], 30: [9, 6, 1, 6, 2] },
-  ruhe: { 10: [9, 2, 0, 2, 0], 15: [12, 4, 1, 2, 0], 30: [19, 8, 1, 4, 1] },
-  pruefung: { 10: [8, 0, 0, 0, 1], 15: [8, 0, 0, 0, 1], 30: [8, 0, 0, 0, 1] }
+  aufbau: { 10: [6, 4, 1, 1], 15: [9, 6, 1, 2], 30: [15, 12, 2, 5] },
+  festigen: { 10: [5, 3, 0, 3], 15: [6, 4, 1, 4], 30: [12, 8, 1, 9] },
+  endspurt: { 10: [4, 1, 0, 4], 15: [4, 3, 1, 5], 30: [9, 6, 1, 11] },
+  ruhe: { 10: [9, 2, 0, 2], 15: [12, 4, 1, 2], 30: [19, 9, 1, 6] },
+  pruefung: { 10: [8, 0, 0, 1], 15: [8, 0, 0, 1], 30: [8, 0, 0, 1] }
 };
 const PHASENTEXT = {
-  aufbau: "Erst die Grundlagen: viele Karten und Quizfragen, ab und zu ein Kurzfall.",
-  festigen: "Jetzt wird es mündlicher: In jedem Paket steckt mindestens ein Kurzfall.",
-  endspurt: "Endspurt: noch mehr Prüferfragen, dazu mindestens ein Kurzfall pro Paket.",
+  aufbau: "Erst die Grundlagen: viele Karten und Quizfragen, dazu offene Fragen.",
+  festigen: "Jetzt mehr offene Fragen. Führ dazu alle paar Tage ein Fachgespräch.",
+  endspurt: "Endspurt: Jetzt kommen vor allem offene Fragen. Führ dazu jeden zweiten Tag ein Fachgespräch.",
   ruhe: "Jetzt nur noch wiederholen, nichts Neues mehr.",
   pruefung: "Heute ist deine Prüfung, viel Erfolg! Das hier ist nur zum Aufwärmen, mit dem, was du schon kannst."
 };
@@ -61,11 +60,9 @@ function merkeWdh(id, ok, selbst = false) {
     // Früher geübt als nötig: Nach der halben Zeit zählt es voll, sonst bleibt die Stufe und der Abstand beginnt neu.
     else s = tageZwischen(w.r, t) * 2 >= ABSTAND[w.s] ? Math.min(w.s + 1, ABSTAND.length - 1) : w.s;
   }
-  const tage = s === 0 && istFall(id) ? 2 : ABSTAND[s]; // denselben Kurzfall nicht zwei Tage hintereinander
   const heuteSchonFalsch = w && w.s === 0 && w.r === t;
-  S.wdh[id] = { s, r: t, d: plusTage(t, tage), n: (w?.n || 0) + 1, f: (w?.f || 0) + (ok || heuteSchonFalsch ? 0 : 1) };
+  S.wdh[id] = { s, r: t, d: plusTage(t, ABSTAND[s]), n: (w?.n || 0) + 1, f: (w?.f || 0) + (ok || heuteSchonFalsch ? 0 : 1) };
 }
-const istFall = (id) => /^[MP]\d+$/.test(id);
 
 // Vor der Prüfung soll alles noch einmal drankommen: spätestens nach der Hälfte der Zeit, die bis dahin bleibt.
 function faelligAm(w) {
@@ -89,7 +86,6 @@ function ergaenzeWdh() {
   alleFragen().forEach((x) => { if (S.status[x.id]) neu(x.id, S.status[x.id] === "sicher"); });
   const gerechnet = Object.fromEntries(S.rechnen.map((r) => [r.t, r.ok])); // das letzte Ergebnis je Aufgabentyp zählt
   rechenTypen().forEach((id) => { const titel = RECHNEN[id.slice(2)][0]; if (titel in gerechnet) neu(id, gerechnet[titel]); });
-  D.faelle.forEach((f) => { if (S.laeufe[f.id]) neu(f.id, offenePunkte(f).length <= 2); });
 }
 
 /* ---------- Inhalte in Lernreihenfolge ---------- */
@@ -124,16 +120,17 @@ function alleFragen() {
     ...[["V", "Marketing und Vertrieb"], ["P", "Personalwirtschaft"]].flatMap(([g, teil]) => D.fragen[g].map((x) => ({ ...x, teil }))),
     ...D.faelle.flatMap((f) => f.nachfragen.map((x) => ({ ...x, fall: f }))),
     ...D.kapitel.flatMap((k) => k.aufgaben.map((x) => ({ ...x, kap: k }))),
-    ...S.kursfragen.filter((x) => kapitel(x.k)).map((x) => ({ ...x, kap: kapitel(x.k), kurs: true })) // Fragen aus geschafften Lernkursen
+    ...S.kursfragen.map((x) => ({ ...x, kap: kapitel(x.k), fall: D.faelle.find((f) => f.id === x.fall), kurs: true })).filter((x) => x.kap || x.fall)
   ];
 }
 // Erst die typischen Prüferfragen, dann Nachfragen, zuerst die aus schon geübten Fällen.
 // Aufgaben aus den Kapiteln kommen nur dazu, wenn dort „Nochmal üben“ gewählt ist. Fragen aus dem Lernkurs kommen immer wieder.
 function fragenFolge() {
-  const faelle = [...D.faelle].sort((a, b) => Boolean(S.wdh[b.id]) - Boolean(S.wdh[a.id]));
+  const geuebt = (f) => S.gespraeche.some((G) => G.fall === f.id);
+  const faelle = [...D.faelle].sort((a, b) => geuebt(b) - geuebt(a));
   const nachfragen = (teil) => faelle.filter((f) => f.id[0] === teil).flatMap((f) => f.nachfragen.map((n) => n.id));
   return [
-    ...S.kursfragen.filter((x) => kapitel(x.k)).map((x) => x.id),
+    ...S.kursfragen.map((x) => x.id),
     ...reissverschluss([D.fragen.V.map((x) => x.id), D.fragen.P.map((x) => x.id)]),
     ...reissverschluss([nachfragen("M"), nachfragen("P")]),
     ...D.kapitel.flatMap((k) => k.aufgaben).filter((a) => S.status[a.id] === "ueben").map((a) => a.id)
@@ -164,48 +161,20 @@ function waehle(ids, menge, art, rest) {
   return [...alt, ...frisch, ...spaeter].slice(0, menge);
 }
 
-// Kurzfälle: aus jeder Wahlqualifikation gleich viele, neue Fälle und Wiederholungen im Wechsel.
-function waehleFaelle(menge, art, ohne) {
-  if (menge <= 0) return [];
-  const t = bezugstag();
-  const ausTeil = (teil) => D.faelle.filter((f) => f.id[0] === teil);
-  const uebungen = (teil) => ausTeil(teil).reduce((n, f) => n + (S.wdh[f.id]?.n || 0), 0);
-  const einer = (teil) => {
-    const frei = mische(ausTeil(teil).filter((f) => !ohne.has(f.id) && S.pruefung?.id !== f.id));
-    const bekannt = frei.filter((f) => S.wdh[f.id]).sort((a, b) => nachTag(S.wdh[a.id].r, S.wdh[b.id].r)); // am längsten her zuerst
-    if (art === "sicher") return bekannt.sort((a, b) => S.wdh[b.id].s - S.wdh[a.id].s)[0];
-    if (art === "bekannt") return bekannt.sort((a, b) => S.wdh[a.id].s - S.wdh[b.id].s)[0];
-    const neu = frei.filter((f) => !S.wdh[f.id]);
-    const dran = bekannt.filter((f) => faelligAm(S.wdh[f.id]) <= t);
-    const geuebt = ausTeil(teil).filter((f) => S.wdh[f.id]).length;
-    if (dran.length && uebungen(teil) - geuebt < geuebt) return dran[0];
-    return neu[0] || dran[0] || bekannt[0];
-  };
-  return mische(["M", "P"]).sort((a, b) => uebungen(a) - uebungen(b)).map(einer).filter(Boolean).slice(0, menge);
-}
-
 function bauePaket(schon = []) {
   ergaenzeWdh();
   const ohne = new Set(schon);
   const rest = tageBisPruefung();
   const phase = phaseVon(rest);
   const art = phase === "ruhe" ? "bekannt" : phase === "pruefung" ? "sicher" : "";
-  const heutige = bezugstag();
-  const pakete = Object.keys(S.tage).filter((t) => t !== heutige && S.tage[t].n).length + (S.tage[heutige]?.f || 0);
-  const [nk, nq, nr, nf, nx] = PAKETE[phase === "aufbau" && pakete % 3 === 2 ? "falltag" : phase][S.dauer] || PAKETE[phase][15];
+  const [nk, nq, nr, nf] = PAKETE[phase][S.dauer] || PAKETE[phase][15];
   const nimm = (ids, menge) => waehle(ids.filter((id) => !ohne.has(id)), menge, art, rest);
-
-  const faelle = waehleFaelle(nx, art, ohne);
-  // Zu jedem Kurzfall gehört gleich eine Nachfrage des Ausschusses, wenn das Paket Fragen vorsieht.
-  const dazu = faelle.slice(0, nf).map((f) => nimm(f.nachfragen.map((n) => n.id), 1)[0]);
-  dazu.forEach((id) => ohne.add(id));
-  const schritt = (a, id, mehr) => ({ a, id, ...(S.wdh[id] ? {} : { neu: true }), ...mehr });
+  const schritt = (a) => (id) => ({ a, id, ...(S.wdh[id] ? {} : { neu: true }) });
   return [
-    ...mische(nimm(kartenFolge(), nk)).map((id) => schritt("karte", id)),
-    ...mische(nimm(quizFolge(), nq)).map((id) => schritt("quiz", id)),
-    ...nimm(rechenFolge(), nr).map((id) => schritt("rechnen", id)),
-    ...nimm(fragenFolge(), nf - dazu.filter(Boolean).length).map((id) => schritt("frage", id)),
-    ...faelle.flatMap((f, i) => [schritt("fall", f.id), ...(dazu[i] ? [schritt("frage", dazu[i], { zu: f.id })] : [])])
+    ...mische(nimm(kartenFolge(), nk)).map(schritt("karte")),
+    ...mische(nimm(quizFolge(), nq)).map(schritt("quiz")),
+    ...nimm(rechenFolge(), nr).map(schritt("rechnen")),
+    ...nimm(fragenFolge(), nf).map(schritt("frage"))
   ];
 }
 
@@ -215,10 +184,7 @@ function reichtDieZeit(dauer) {
   const platz = [0, 0];
   for (let rest = tageBisPruefung(); rest > 2; rest--) {
     const phase = phaseVon(rest);
-    [0, 1].forEach((i) => {
-      const menge = phase === "aufbau" ? (2 * PAKETE.aufbau[dauer][i] + PAKETE.falltag[dauer][i]) / 3 : PAKETE[phase][dauer][i];
-      platz[i] += menge * NEU_HOECHSTENS;
-    });
+    [0, 1].forEach((i) => { platz[i] += PAKETE[phase][dauer][i] * NEU_HOECHSTENS; });
   }
   return platz.every((p, i) => p >= neu[i] * 0.95);
 }
@@ -231,13 +197,12 @@ function zeitHinweis() {
 /* ---------- Stand des Pakets ---------- */
 let heuteOffen = false; // true: Man ist gerade in einem Paket, sonst zeigt der Bereich die Startseite des Tages.
 const offen = (s) => s.e === undefined; // e: true richtig, false falsch, "x" übersprungen
-const blockVon = (s) => (s.w ? "nach" : s.zu ? "fall" : s.a);
+const blockVon = (s) => (s.w ? "nach" : s.a);
 
 // Inhalt zu einem Schritt. undefined, wenn es ihn nach einer Änderung der Inhalte nicht mehr gibt.
 function inhaltVon(s) {
   if (s.a === "karte") return D.karten.find((c) => c.id === s.id);
   if (s.a === "quiz") return D.quiz.find((q) => q.id === s.id);
-  if (s.a === "fall") return D.faelle.find((f) => f.id === s.id);
   if (s.a === "rechnen") return RECHNEN[s.id.slice(2)];
   if (s.a === "frage") return alleFragen().find((x) => x.id === s.id);
   return undefined;
@@ -251,6 +216,8 @@ function aktuellesPaket() {
   P.plan = P.plan.filter(inhaltVon);
   return P.plan.length ? P : null;
 }
+// Gibt es auf der Seite „Heute“ gerade etwas zu sehen, eine Aufgabe oder das Ergebnis?
+const heuteDa = () => { const P = aktuellesPaket(); return Boolean(P && (heuteOffen || !P.plan.some(offen))); };
 const heuteLaeuft = () => Boolean(heuteOffen && aktuellesPaket()?.plan.some(offen));
 
 function beginnePaket(plan, vorher) {
@@ -309,7 +276,7 @@ function merkeSimulation() {
   (S.tage[t] ||= { n: 0, r: 0, f: 0 }).sim = 1;
   S.simTag = t;
 }
-function simulatorEmpfohlen() {
+function gespraechEmpfohlen() {
   const rest = tageBisPruefung();
   return rest !== null && rest >= 2 && rest <= 21 && !(S.simTag && tageZwischen(S.simTag, lerntag()) < 3);
 }
@@ -317,7 +284,7 @@ function simulatorEmpfohlen() {
 /* ---------- Anzeige: Bausteine ---------- */
 const NAMEN = {
   karte: ["Karteikarte", "Karteikarten"], quiz: ["Quizfrage", "Quizfragen"], rechnen: ["Rechenaufgabe", "Rechenaufgaben"],
-  frage: ["Prüferfrage", "Prüferfragen"], fall: ["Kurzfall mit Nachfrage", "Kurzfälle mit Nachfragen"], nach: ["Wiederholung", "Wiederholungen"]
+  frage: ["offene Frage", "offene Fragen"], nach: ["Wiederholung", "Wiederholungen"]
 };
 const anzahl = (n, [einzahl, mehrzahl]) => `${n}\u00a0${n === 1 ? einzahl : mehrzahl}`; // Zahl und Wort bleiben in einer Zeile
 
@@ -325,10 +292,8 @@ const anzahl = (n, [einzahl, mehrzahl]) => `${n}\u00a0${n === 1 ? einzahl : mehr
 function bloecke(plan) {
   return Object.keys(NAMEN).map((b) => [b, plan.filter((s) => blockVon(s) === b)]).filter(([, l]) => l.length);
 }
-const namenVon = (b, liste) => (b === "fall" && !liste.some((s) => s.zu) ? ["Kurzfall", "Kurzfälle"] : NAMEN[b]);
-const zaehlbar = (b, liste) => (b === "fall" ? liste.filter((s) => s.a === "fall").length || 1 : liste.length);
 function aufzaehlung(plan) {
-  const teile = bloecke(plan).map(([b, l]) => anzahl(zaehlbar(b, l), namenVon(b, l)));
+  const teile = bloecke(plan).map(([b, l]) => anzahl(l.length, NAMEN[b]));
   return teile.length > 1 ? teile.slice(0, -1).join(", ") + " und " + teile[teile.length - 1] : teile[0] || "";
 }
 
@@ -352,33 +317,23 @@ function terminZeile(danach) {
     text);
 }
 
-// Die Tafel mit dem Paket. Sie steht auf der Übersicht und, ausführlicher, im Bereich „Heute“.
-function paketKarte(ausfuehrlich) {
+// Die Tafel mit dem Paket. Auf der Seite mit dem Ergebnis fehlt der Verweis dorthin.
+function paketKarte(amEnde) {
   const P = aktuellesPaket();
-  const karte = (titel, ...inhalt) => h("section", { className: "paket" }, h("div", {}, h(ausfuehrlich ? "h3" : "h2", {}, titel), inhalt), h("div", { className: "paket-woche" }, woche(), h("p", {}, serienText())));
+  const karte = (titel, ...inhalt) => h("section", { className: "paket" }, h("div", {}, h("h3", {}, titel), inhalt), h("div", { className: "paket-woche" }, woche(), h("p", {}, serienText())));
   if (P) {
     const rest = P.plan.filter(offen);
-    if (!rest.length) return karte(P.nr > 1 ? `Paket ${P.nr} geschafft` : "Für heute geschafft", h("p", {}, ergebnisText(P)), ausfuehrlich ? "" : h("a", { className: "knopf", href: "#heute" }, "Ergebnis ansehen"));
-    return karte(ausfuehrlich ? "Dein Paket läuft" : "Heute lernen",
-      h("p", {}, `Noch ${rest.length} von ${P.plan.length} Schritten, ${minutenText(rest)}.`), balken(P.plan.length - rest.length, P.plan.length), knopf("Weitermachen", oeffnePaket));
+    if (!rest.length) return karte(P.nr > 1 ? `Paket ${P.nr} geschafft` : "Für heute geschafft", h("p", {}, ergebnisText(P)), amEnde ? "" : h("a", { className: "knopf", href: "#heute" }, "Ergebnis ansehen"));
+    return karte("Dein Paket läuft", h("p", {}, `Noch ${rest.length} von ${P.plan.length} Schritten, ${minutenText(rest)}.`), balken(P.plan.length - rest.length, P.plan.length), knopf("Weitermachen", oeffnePaket));
   }
   const plan = bauePaket();
   const phase = phaseVon(tageBisPruefung());
   if (!plan.length) return karte("Heute ist deine Prüfung", h("p", {}, "Viel Erfolg! Du musst heute nichts mehr lernen."), h("a", { className: "knopf", href: "#nachschlagen" }, "Tipps fürs Gespräch"));
-  const los = knopf("Los geht’s", () => beginnePaket(plan));
-  if (!ausfuehrlich) return phase === "pruefung"
-    ? karte("Heute ist deine Prüfung", h("p", {}, `Viel Erfolg! Zum Aufwärmen: ${aufzaehlung(plan)}, ${minutenText(plan)}.`), los)
-    : karte("Heute lernen", h("p", {}, `${aufzaehlung(plan)}, ${minutenText(plan)}.`), los);
+  const neu = plan.filter((s) => s.neu).length;
   return karte((phase === "pruefung" ? "Aufwärmen, " : "Dein Paket, ") + minutenText(plan),
-    S.termin && tageBisPruefung() >= 0 ? h("p", {}, phase === "ruhe" && plan.some((s) => s.neu) ? "Zum Wiederholen ist noch nicht genug da, deshalb ist auch Neues dabei." : PHASENTEXT[phase]) : "",
-    h("ul", { className: "paket-teile" }, bloecke(plan).map(([b, l]) => {
-      const n = zaehlbar(b, l);
-      const neu = l.filter((s) => s.neu).length;
-      const dazu = b === "fall" ? l.filter((s) => s.a === "fall").map((s) => inhaltVon(s).titel).join(", ")
-        : b === "rechnen" ? l.map((s) => inhaltVon(s)[0]).join(", ")
-        : neu === l.length ? (n === 1 ? "neu" : "alle neu") : neu ? `${neu} neu, ${l.length - neu} zur Wiederholung` : "zur Wiederholung";
-      return h("li", {}, h("b", {}, String(n)), h("span", {}, namenVon(b, l)[n === 1 ? 0 : 1], h("small", {}, dazu)));
-    })), los);
+    h("p", {}, `${aufzaehlung(plan)}, ${neu === plan.length ? "alles neu" : neu ? `davon ${neu} neu` : "alles zur Wiederholung"}.`),
+    S.termin && tageBisPruefung() >= 0 ? h("p", {}, phase === "ruhe" && neu ? "Zum Wiederholen ist noch nicht genug da, deshalb ist auch Neues dabei." : PHASENTEXT[phase]) : "",
+    knopf("Los geht’s", () => beginnePaket(plan)));
 }
 
 function ergebnisText(P) {
@@ -391,27 +346,21 @@ function ergebnisText(P) {
   return satz + (weg ? ` ${weg} übersprungen.` : "");
 }
 
-/* ---------- Bereich „Heute“ ---------- */
+/* ---------- Seiten ---------- */
+// #heute: eine Aufgabe nach der anderen, am Ende das Ergebnis. Ist kein Paket offen, führt die Adresse zu „Mein Kurs“.
 function seiteHeute(ziel) {
-  const P = aktuellesPaket();
-  const s = P?.plan.find(offen);
-  if (P && s && heuteOffen) return heuteSchritt(ziel, P, s);
+  const P = aktuellesPaket(), s = P.plan.find(offen);
+  if (s) return heuteSchritt(ziel, P, s);
   heuteOffen = false;
-  if (P && !s) return heuteEnde(ziel, P);
-  heuteStart(ziel, P);
+  heuteEnde(ziel, P);
 }
 
-function heuteStart(ziel, P) {
+// Steht unter „Mein Kurs“: das Paket für heute, die Dauer und der Prüfungstermin
+function heuteStart(ziel) {
+  const P = aktuellesPaket();
   const karte = h("div");
-  const themen = h("div");
   const hinweis = h("p", { className: "hinweis", role: "status" });
-  const male = () => {
-    karte.replaceChildren(paketKarte(true));
-    hinweis.textContent = P ? "" : zeitHinweis();
-    const rest = tageBisPruefung();
-    themen.replaceChildren(...(simulatorEmpfohlen() ? [h("a", { className: "zeile", href: "#gespraech" }, h("h3", {}, "Heute mehr Zeit?"),
-      h("p", {}, `Noch ${rest} Tage: Führ alle paar Tage ein ganzes Fachgespräch mit den KI-Prüfern. Das dauert etwa 45 Minuten.`))] : []));
-  };
+  const male = () => { karte.replaceChildren(paketKarte()); hinweis.textContent = P ? "" : zeitHinweis(); };
   const dauer = h("div", { className: "wahlreihe dauer", role: "group", "aria-label": "Wie viel Zeit hast du heute?" });
   [10, 15, 30].forEach((m) => dauer.append(h("button", { type: "button", className: "wahl", "aria-pressed": String(S.dauer === m), onclick: () => {
     S.dauer = m;
@@ -419,17 +368,15 @@ function heuteStart(ziel, P) {
     merke();
     male();
   } }, `${m} Min.`)));
-  ziel.append(karte,
+  ziel.append(h("h2", { className: "zwischen" }, "Heute lernen"), karte,
     P ? "" : h("div", { className: "dauerzeile" }, h("p", {}, "Wie viel Zeit hast du heute?"), dauer, hinweis),
-    themen,
-    abschnitt("Prüfungstermin", terminZeile(P ? null : male), h("p", { className: "hinweis" }, "Mit Termin passt sich das Paket an: erst Grundlagen, dann mehr Fälle und Prüferfragen, in den letzten zwei Tagen nur noch Wiederholung.")),
-    h("details", { className: "loesung gross-details" }, h("summary", {}, "So funktioniert es"), h("ul", { className: "punkte" },
+    abschnitt("Prüfungstermin", terminZeile(P ? null : male), h("p", { className: "hinweis" }, "Mit Termin passt sich das Paket an: erst Grundlagen, dann mehr offene Fragen, in den letzten zwei Tagen nur noch Wiederholung.")),
+    h("details", { className: "loesung gross-details" }, h("summary", {}, "So funktioniert „Heute lernen“"), h("ul", { className: "punkte" },
       ["Fälliges und deine Lücken kommen zuerst, dazu etwas Neues, Marketing und Personal im Wechsel.",
         "Was du kannst, kommt in immer größeren Abständen wieder: nach 3, 7, 14 und 30 Tagen, vor der Prüfung auch früher.",
         "Falsche Karten und Quizfragen wiederholst du am Ende des Pakets und in den nächsten Tagen.",
-        "Was du unter Quiz, Karten, Rechnen, Fälle und Prüferfragen übst, zählt mit.",
-        "Ein Lerntag geht bis 4 Uhr nachts."].map((t) => h("li", {}, t))),
-      h("p", { className: "hinweis" }, "Dein Lernstand liegt nur in diesem Browser. Als Datei sichern kannst du ihn unter ", h("a", { href: "#auswertung" }, "Auswertung und PDF"), ".")));
+        "Was du im Lernkurs und unter „Stoff“ übst, zählt mit. Fragen aus deinen Lernkursen kommen hier wieder.",
+        "Ein Lerntag geht bis 4 Uhr nachts."].map((t) => h("li", {}, t)))));
   male();
 }
 
@@ -439,12 +386,12 @@ function heuteEnde(ziel, P) {
   const naechstes = D.kapitel.find((k) => !S.kann[k.id]);
   const weiter = bauePaket([...(P.schon || []), ...P.plan.map((s) => s.id)]);
   const zeile = (href, titel, text) => h("a", { className: "zeile", href }, h("h3", {}, titel), h("p", {}, text));
-  ziel.append(paketKarte(true),
+  ziel.append(h("a", { className: "zurueck", href: "#kurs" }, "Mein Kurs"), paketKarte(true),
     rest === 1 ? h("p", { className: "warnhinweis" }, "Morgen ist die Prüfung. Leg alles bereit und geh früh schlafen. Die Checkliste „Am Vorabend“ findest du unter ", h("a", { href: "#nachschlagen" }, "Nachschlagen"), ".") : "",
     falsch.length ? h("section", { className: "abschnitt" }, h("h2", {}, "Das übst du bald noch einmal"),
       h("div", {}, h("div", { className: "zeile" }, h("ul", { className: "punkte" }, falsch.map((s) => h("li", {}, ...nachlesen(s))))))) : "",
     abschnitt("Noch Zeit?",
-      simulatorEmpfohlen() ? zeile("#gespraech", "Fachgespräch simulieren", "Ein ganzer Durchlauf mit den KI-Prüfern dauert etwa 45 Minuten, ein kurzer 15.") : "",
+      gespraechEmpfohlen() ? zeile("#gespraech", "Fachgespräch führen", "Ein ganzer Durchlauf mit den KI-Prüfern dauert etwa 45 Minuten, ein kurzer 15.") : "",
       naechstes && !(rest !== null && rest >= 0 && rest <= 2) ? zeile("#lernen/" + naechstes.id, `${naechstes.id} ${naechstes.titel}`, "Dein nächstes Kapitel im Lernstoff") : "",
       weiter.length > 2 ? h("div", { className: "knoepfe" }, knopf("Noch ein Paket, " + minutenText(weiter), () => beginnePaket(weiter, P))) : h("p", { className: "hinweis" }, "Mehr gibt es für heute nicht. Morgen geht es weiter.")));
 }
@@ -457,8 +404,7 @@ function nachlesen(s) {
   if (s.a === "karte") return [x.v, " ", zuKapitel(x.k), oft];
   if (s.a === "quiz") return [fest(x.f), " ", zuKapitel(x.k), oft];
   if (s.a === "rechnen") return ["Rechnen: " + x[0], " ", h("a", { href: "#rechnen", onclick: () => { rechenTyp = s.id.slice(2); rechnung = null; } }, "Üben"), oft];
-  if (s.a === "fall") return ["Kurzfall: " + x.titel, " ", h("a", { href: "#faelle/luecken" }, "Meine Lücken"), oft];
-  return [fest(x.frage), " ", x.kap ? zuKapitel(x.kap.id) : x.fall ? h("a", { href: "#faelle/" + x.fall.id }, `Fall ${x.fall.id}`) : h("a", { href: "#fragen" }, "Prüferfragen"), oft];
+  return [fest(x.frage), " ", x.kap ? zuKapitel(x.kap.id) : x.fall ? `Fall „${x.fall.titel}“` : h("a", { href: "#fragen" }, "Prüferfragen"), oft];
 }
 
 /* ---------- Ein Schritt nach dem anderen ---------- */
@@ -478,19 +424,19 @@ function wegLeiste(P) {
 function heuteSchritt(ziel, P, s) {
   const x = inhaltVon(s);
   const block = blockVon(s);
-  const gleiche = P.plan.filter((y) => blockVon(y) === block && (s.w || y.a === s.a));
-  const name = s.w ? "Noch einmal" : s.zu ? "Nachfrage" : s.a === "fall" ? "Kurzfall" : NAMEN[s.a][0];
-  const thema = s.a === "karte" ? kapitel(x.k)?.titel || x.k : s.a === "quiz" ? `${x.k} ${kapitel(x.k).titel}` : s.a === "rechnen" ? x[0] : s.a === "fall" ? fallTeil(x) : x.fall ? fallTeil(x.fall) : x.teil || x.kap.titel;
+  const gleiche = P.plan.filter((y) => blockVon(y) === block);
+  const name = s.w ? "Noch einmal" : s.a === "frage" ? "Frage" : NAMEN[s.a][0];
+  const thema = s.a === "karte" ? kapitel(x.k)?.titel || x.k : s.a === "quiz" ? `${x.k} ${kapitel(x.k).titel}` : s.a === "rechnen" ? x[0] : x.fall ? fallTeil(x.fall) : x.teil || x.kap.titel;
   const leiste = wegLeiste(P);
   const weiter = () => { zeige(); nachOben(heuteLaeuft()); fokusiere(); };
   const fertig = (e) => { schrittFertig(s, e); leiste.male(); };
   const weiterKnopf = () => knopf(P.plan.some(offen) ? "Weiter" : "Fertig", weiter, "voll");
-  const ueberspringen = () => h("button", { type: "button", className: "textknopf", onclick: () => { if (zeit?.art === "auf") stoppeZeit(); fertig("x"); weiter(); } }, "Überspringen");
+  const ueberspringen = () => h("button", { type: "button", className: "textknopf", onclick: () => { fertig("x"); weiter(); } }, "Überspringen");
   ziel.append(
     h("div", { className: "quizkopf paketkopf" }, h("span", {}, gleiche.length > 1 ? `${name} ${gleiche.indexOf(s) + 1} von ${gleiche.length}` : name), h("span", {}, thema),
-      h("button", { type: "button", className: "textknopf", onclick: () => { heuteOffen = false; if (zeit?.art === "auf") stoppeZeit(); weiter(); } }, "Pause")),
+      h("button", { type: "button", className: "textknopf", onclick: () => { heuteOffen = false; location.hash = "#kurs"; } }, "Pause")),
     leiste);
-  ({ karte: schrittKarte, quiz: schrittQuiz, rechnen: schrittRechnen, frage: schrittFrage, fall: schrittFall })[s.a](ziel, s, x, { fertig, weiter, weiterKnopf, ueberspringen });
+  ({ karte: schrittKarte, quiz: schrittQuiz, rechnen: schrittRechnen, frage: schrittFrage })[s.a](ziel, s, x, { fertig, weiter, weiterKnopf, ueberspringen });
 }
 
 // Für Tastatur und Vorlesen: Der neue Schritt ist gleich angewählt, man muss nicht oben auf der Seite neu anfangen.
@@ -530,52 +476,46 @@ function schrittRechnen(ziel, s, typ, { fertig, weiterKnopf, ueberspringen }) {
     h("p", { className: "hinweis" }, "Rechne mit dem Taschenrechner. Die Formeln findest du unter ", h("a", { href: "#nachschlagen" }, "Nachschlagen"), "."), weg);
 }
 
-function schrittFrage(ziel, s, x, { fertig, weiter, ueberspringen }) {
-  const herkunft = s.zu ? `Nachfrage zum Fall „${x.fall.titel}“`
-    : x.fall ? `Nachfrage aus dem Fall „${x.fall.titel}“`
+// Offene Fragen: schreiben oder diktieren und von der KI prüfen lassen, oder laut antworten und selbst vergleichen.
+function schrittFrage(ziel, s, x, { fertig, weiter, weiterKnopf, ueberspringen }) {
+  const herkunft = x.fall ? `Nachfrage aus dem Fall „${x.fall.titel}“`
     : x.kurs ? `Aus deinem Lernkurs, Kapitel ${x.k}`
     : x.kap ? `Aufgabe ${x.id} aus dem Lernstoff, die du noch einmal üben wolltest`
     : "Typische Prüferfrage. Nimm ein Beispiel aus deinem Betrieb oder aus einem Übungsfall.";
-  const einschaetzen = (ok) => { S.status[x.id] = ok ? "sicher" : "ueben"; merkeWdh(x.id, ok, true); fertig(ok); weiter(); };
-  const loesung = h("div", { className: "vergleich", tabIndex: -1, hidden: true },
-    h("h3", {}, "So könnte die Antwort lauten"), h("p", {}, x.loesung),
-    hat(x.id) ? h("details", {}, h("summary", {}, "Deine Antwort von früher"), h("p", {}, S.text[x.id])) : "",
-    h("p", { className: "tage" }, "Hattest du das Wichtigste dabei?"),
-    h("div", { className: "knoepfe" }, knopf("Ja, sicher", () => einschaetzen(true), "voll"), knopf("Nochmal üben", () => einschaetzen(false))));
-  const vorher = h("div", {}, h("p", { className: "hinweis" }, "Antworte laut: Aussage, Begründung, Beispiel. Erst danach vergleichst du."),
-    h("div", { className: "knoepfe" }, knopf("Antwort vergleichen", () => { vorher.remove(); loesung.hidden = false; loesung.focus({ preventScroll: true }); }, "voll"), ueberspringen()));
+  const zaehle = (ok) => {
+    S.status[x.id] = ok ? "sicher" : "ueben";
+    merkeWdh(x.id, ok, true);
+    if ((s.text || "").trim()) S.text[x.id] = s.text.trim();
+    delete s.text;
+    fertig(ok);
+  };
+  const muster = () => [h("h3", {}, "So könnte die Antwort lauten"), h("p", {}, x.loesung), hat(x.id) ? h("details", {}, h("summary", {}, "Deine Antwort von früher"), h("p", {}, S.text[x.id])) : ""];
+  const kann = x.kurs ? KG : KI;
+  const stand = h("p", { className: "hinweis", role: "status" });
+  const feldchen = kann ? fgFeld(s, "text", { zeilen: 4, platz: "Aussage, Begründung, Beispiel", name: "Deine Antwort" }) : "";
+  const pruefe = knopf("Von der KI prüfen lassen", async () => {
+    const antwort = (s.text || "").trim();
+    if (antwort.length < 2) { stand.textContent = "Schreib zuerst eine Antwort oder vergleich sie selbst."; feldchen.focus(); return; }
+    if (!kiErlaubt()) return;
+    pruefe.disabled = feldchen.disabled = true;
+    stand.textContent = "Die KI prüft deine Antwort. Das dauert bis zu einer halben Minute.";
+    try {
+      const e = x.kurs ? await fgSende("uebung", { kapitel: x.k || "A2", frage: x.fall ? `${x.fall.lage} ${x.frage}` : x.frage, erwartet: x.loesung, antwort }, 65000) : await kiFrage(x.id, antwort);
+      if (!offen(s)) return;
+      const da = vorher.isConnected, loesung = h("details", {}, h("summary", {}, "Musterlösung"), h("p", { className: "gesagt" }, x.loesung));
+      zaehle(e.punkte >= KURS_SITZT);
+      if (da) { vorher.replaceWith(h("p", { className: "gesagt" }, antwort), x.kurs ? kursUrteil(e) : kiKarte(e), loesung, h("div", { className: "knoepfe" }, weiterKnopf())); }
+    } catch (e) {
+      console.warn(e);
+      stand.textContent = (e.meldung || "Die KI ist gerade nicht erreichbar.") + " Vergleich deine Antwort solange selbst.";
+      pruefe.disabled = feldchen.disabled = false;
+    }
+  }, "voll");
+  const vergleich = h("div", { className: "vergleich", tabIndex: -1, hidden: true }, muster(), h("p", { className: "tage" }, "Hattest du das Wichtigste dabei?"),
+    h("div", { className: "knoepfe" }, knopf("Ja, sicher", () => { zaehle(true); weiter(); }, "voll"), knopf("Nochmal üben", () => { zaehle(false); weiter(); })));
+  const vorher = h("div", { className: "antwortteil" }, kann ? h("label", { className: "eingabe" }, "Deine Antwort", feldchen) : "", stand,
+    h("div", { className: "knoepfe" }, kann ? pruefe : "", knopf(kann ? "Selbst vergleichen" : "Antwort vergleichen", () => { vorher.querySelectorAll(".knoepfe, .hinweis").forEach((e) => e.remove()); vergleich.hidden = false; vergleich.focus({ preventScroll: true }); }, kann ? "" : "voll"), ueberspringen()),
+    h("p", { className: "hinweis" }, kann ? "Du kannst auch laut antworten und dann selbst vergleichen." : "Antworte laut: Aussage, Begründung, Beispiel. Erst danach vergleichst du."));
   ziel.append(h("p", { className: "hinweis" }, herkunft), h("h2", { className: "frage eng" }, fest(x.frage)),
-    x.fall && !s.zu ? h("details", { className: "worum" }, h("summary", {}, "Worum geht es in dem Fall?"), h("p", {}, x.fall.lage)) : "", vorher, loesung);
-}
-
-function schrittFall(ziel, s, f, { fertig, weiter, ueberspringen }) {
-  const stoppuhrAus = () => { if (zeit?.art === "auf") stoppeZeit(); };
-  ziel.append(h("h2", { className: "gross" }, f.titel));
-  if (!s.auf) {
-    ziel.append(fallKopf(f),
-      h("p", { className: "hinweis" }, "Überleg kurz und trag deine Lösung dann laut vor, 2 bis 3 Minuten. Danach hakst du ab, was du genannt hast."),
-      h("details", { className: "worum" }, h("summary", {}, "Spickzettel: das Lösungsschema"), h("ol", { className: "auftraege" }, D.schritte.map(([t]) => h("li", {}, t)))),
-      h("div", { className: "knoepfe" }, knopf("Checkliste zeigen", () => { stoppuhrAus(); s.auf = {}; schreibe(); weiter(); }, "voll"),
-        knopf("Stoppuhr starten", () => starteZeit("auf", 3, "Vortrag läuft, Ziel sind 2 bis 3 Minuten")), ueberspringen()));
-    return;
-  }
-  const vorher = offenePunkte(f);
-  const stand = h("p", { className: "tage", role: "status" });
-  const zaehle = () => { stand.textContent = `${f.punkte.filter((_, i) => s.auf[i]).length} von ${f.punkte.length} Punkten genannt`; };
-  zaehle();
-  ziel.append(h("p", { className: "unterzeile" }, "Hak ehrlich ab. Was gefehlt hat, merkt sich der Trainer unter „Meine Lücken“."),
-    h("fieldset", {}, h("legend", {}, "Das habe ich genannt"),
-      f.punkte.map((p, i) => h("label", { className: "haken" },
-        h("input", { type: "checkbox", checked: Boolean(s.auf[i]), onchange: (e) => { s.auf[i] = e.target.checked; zaehle(); merke(); } }),
-        h("span", {}, fest(p), vorher.includes(i) ? [" ", h("span", { className: "nochoffen" }, "fehlte letztes Mal")] : ""))), stand),
-    h("details", { className: "loesung gross-details" }, h("summary", {}, "Lösungsskizze zum Fall"), h("p", {}, f.loesung), h("p", {}, "Ein anderer Lösungsweg ist in Ordnung, wenn du ihn gut begründest.")),
-    h("div", { className: "knoepfe" }, knopf("Weiter", () => {
-      const fehlt = f.punkte.map((_, i) => i).filter((i) => !s.auf[i]);
-      if (fehlt.length === f.punkte.length && !confirm("Du hast keinen Punkt abgehakt. Dann gelten alle als Lücke. Trotzdem weiter?")) return;
-      S.luecken[f.id] = fehlt;
-      merkeWdh(f.id, fehlt.length <= 2);
-      delete s.auf;
-      fertig(fehlt.length <= 2);
-      weiter();
-    }, "voll")));
+    x.fall ? h("details", { className: "worum" }, h("summary", {}, "Worum geht es in dem Fall?"), h("p", {}, x.fall.lage)) : "", vorher, vergleich);
 }

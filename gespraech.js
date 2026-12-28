@@ -39,6 +39,7 @@ const festeTexte = (_, x) => (typeof x === "string" ? fest(x) : x); // für JSON
 let KG = null; // Adresse der Function, wenn eingeschaltet
 async function fgSende(was, daten, zeit = 40000) {
   if (!KG) throw Object.assign(new Error("KI aus"), { meldung: "Die KI-Prüfer sind gerade ausgeschaltet." });
+  if (typeof S !== "undefined" && !S.kiGespraech) throw Object.assign(new Error("ohne Zustimmung"), { meldung: "Du hast noch nicht zugestimmt, dass die KI deine Antworten prüft." });
   const r = await fetch(KG, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ was, ...daten }), signal: AbortSignal.timeout(zeit) });
   const d = await r.text().then((t) => JSON.parse(t, festeTexte)).catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error("KI " + r.status), { meldung: d.fehler, art: d.art });
@@ -134,7 +135,6 @@ function fgBeginne(f) {
   S.lauf = { id: "g" + Date.now().toString(36), fall: f.id, laenge: fgWahl.laenge, wer, am: new Date().toISOString(), phase: "vorbereitung", rest: L.vorher * 6e4, notizen: ["", "", "", "", "", ""], vorstellung: "", fragen: [], ergebnis: null };
   fgZiehung = null;
   fgAussetzer = 0;
-  stoppeZeit(); // falls noch ein Timer aus den Übungen läuft
   schreibe();
   location.hash = "#gespraech/lauf";
 }
@@ -374,7 +374,7 @@ const FG_URTEIL = { stark: "Stark", richtig: "Richtig", teilweise: "Teilweise ri
 const fgDatum = (iso, lang) => new Date(iso).toLocaleDateString("de-DE", lang ? { day: "numeric", month: "long", year: "numeric" } : { day: "numeric", month: "long" });
 function fgZeile(G) {
   const f = fgFall(G), e = G.ergebnis;
-  return h("a", { className: "zeile gespraechszeile", href: "#gespraech/" + G.id }, h("div", {}, h("h3", {}, f?.titel || "Fall"), h("p", {}, `${fgDatum(G.am)}, ${G.laenge === "echt" ? "wie in echt" : "kurz"}`)),
+  return h("a", { className: "zeile gespraechszeile", href: "#gespraech/" + G.id }, h("div", {}, h("h3", {}, f?.titel || "Fall"), h("p", {}, `${fgDatum(G.am)}, ${G.frueher ? "frühere Übung" : G.laenge === "echt" ? "wie in echt" : "kurz"}`)),
     e ? h("div", { className: "endstand" }, h("strong", {}, String(e.punkte)), h("span", {}, fgNote(e.punkte))) : h("span", { className: "nochoffen" }, "Bewertung fehlt"));
 }
 
@@ -389,7 +389,7 @@ function fgErgebnis(ziel, G) {
         : lauf?.fehler ? lauf.fehler + " Dein Gespräch ist gespeichert."
         : fgText(G) ? "Dein Gespräch ist gespeichert. Die Bewertung kannst du jetzt nachholen." : "Du hast keine Frage beantwortet, deshalb gibt es nichts zu bewerten."),
       da ? h("div", { className: "buehne" }, bild) : "",
-      h("div", { className: "knoepfe" }, da ? "" : fgText(G) ? knopf("Jetzt bewerten lassen", () => { fgBewerte(G); zeige(); }, "voll") : "", da ? "" : fgLoeschen(G)),
+      h("div", { className: "knoepfe" }, da ? "" : fgText(G) ? knopf("Jetzt bewerten lassen", () => { if (kiErlaubt()) { fgBewerte(G); zeige(); } }, "voll") : "", da ? "" : fgLoeschen(G)),
       G.fragen.length ? [h("h2", { className: "zwischen" }, "Dein Gespräch"), fgProtokoll(G)] : "");
     return;
   }
@@ -483,7 +483,7 @@ function fgEinspruchKnopf(G, nr) {
 function seiteVerlauf(ziel) {
   const alle = S.gespraeche, fertig = alle.filter((G) => G.ergebnis);
   if (!alle.length) {
-    ziel.append(h("p", { className: "unterzeile" }, "Hier stehen nach dem ersten Gespräch deine Punkte, deine Entwicklung und alle Antworten zum Nachlesen."),
+    ziel.append(h("p", { className: "unterzeile" }, "Nach dem ersten Gespräch stehen hier deine Punkte, deine Entwicklung und alle Antworten zum Nachlesen."),
       h("div", { className: "knoepfe" }, h("a", { className: "knopf voll", href: "#gespraech" }, "Erstes Gespräch führen")));
   } else {
     if (fertig.length > 1) ziel.append(fgKurve(fertig.slice(-20), Math.min(860, ziel.clientWidth || 640)));
@@ -495,7 +495,8 @@ function seiteVerlauf(ziel) {
     ziel.append(abschnitt("Alle Gespräche", [...alle].reverse().map(fgZeile)));
   }
   const echte = fertig.slice(-3);
-  ziel.append(abschnitt("Gesamtnote", notenrechner(echte.length ? Math.round(echte.reduce((n, G) => n + G.ergebnis.punkte, 0) / echte.length) : null, echte.length)));
+  ziel.append(abschnitt("Gesamtnote", notenrechner(echte.length ? Math.round(echte.reduce((n, G) => n + G.ergebnis.punkte, 0) / echte.length) : null, echte.length)),
+    abschnitt("Dein Lernstand", lernstand()));
 }
 
 // Punkte je Gespräch als Linie, die Notengrenzen als feine Linien dahinter

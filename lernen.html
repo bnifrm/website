@@ -9,28 +9,23 @@
   <link rel="preload" href="/schrift.woff2?v=10" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/schrift-titel.woff2?v=10" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/style.css?v=18" />
-  <link rel="stylesheet" href="/lernen.css?v=14" />
-  <link rel="stylesheet" href="/gespraech.css?v=2" />
+  <link rel="stylesheet" href="/lernen.css?v=15" />
+  <link rel="stylesheet" href="/gespraech.css?v=3" />
   <script src="/seite.js?v=32"></script>
-  <script src="/heute.js?v=4"></script>
-  <script src="/ki.js?v=2"></script>
+  <script src="/heute.js?v=5"></script>
+  <script src="/ki.js?v=3"></script>
   <script src="/ausschuss.js?v=1"></script>
-  <script src="/gespraech.js?v=2"></script>
-  <script src="/kurs.js?v=1"></script>
-  <script src="/lernen.js?v=15"></script>
+  <script src="/gespraech.js?v=3"></script>
+  <script src="/kurs.js?v=2"></script>
+  <script src="/lernen.js?v=16"></script>
 </head>
 <body>
   <main class="lernen">
     <h1>Fachgespräch trainieren</h1>
     <nav id="reiter" class="reiter" aria-label="Bereiche des Trainers"></nav>
-    <p id="speicher" class="warnhinweis" role="alert" hidden>Dieser Browser speichert gerade nichts, zum Beispiel im privaten Modus. Erstelle dein PDF, bevor du die Seite schließt.</p>
+    <p id="speicher" class="warnhinweis" role="alert" hidden>Dieser Browser speichert gerade nichts, zum Beispiel im privaten Modus. Gespräche und Antworten sind weg, sobald du die Seite schließt.</p>
     <div id="inhalt"></div>
   </main>
-  <div id="zeit" class="uhr" hidden>
-    <span id="zeit-wert" class="uhr-wert" role="timer"></span>
-    <span id="zeit-text"></span>
-    <button id="zeit-stopp" class="textknopf" type="button">Stopp</button>
-  </div>
 
   <script>
     starte(() => zeigeAbschnitt("lernen", document.querySelector("main"), starteTrainer));
