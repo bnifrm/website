@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notentest der KI-Prüfer</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css?v=18" />
+  <script src="/seite.js?v=32"></script>
+  <script src="/ki.js?v=4"></script>
+  <script src="/gespraech.js?v=5"></script>
+  <style>
+    .tabelle { width: 100%; margin-top: 1.5rem; border-collapse: collapse; font-feature-settings: "tnum"; }
+    .tabelle :is(th, td) { padding: 0.5rem 0.4rem 0.5rem 0; text-align: left; vertical-align: top; border-top: 1px solid var(--linie); }
+    .tabelle tr > :last-child { text-align: right; }
+    .ja { color: var(--gut); font-weight: 600; }
+    .nein { color: var(--rot); font-weight: 600; }
+    #urteil li { padding: 0.5rem 0; border-top: 1px solid var(--linie); }
+    #urteil:not(:empty) { margin-top: 1.5rem; border-bottom: 1px solid var(--linie); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Notentest</h1>
+    <p class="unterzeile">Zwölf Mustergespräche mit bekannter Note gehen durch dieselbe Bewertung wie echte Gespräche. So sieht man, ob die KI-Prüfer gerecht urteilen. Ein Durchgang dauert etwa fünf Minuten und kostet ungefähr 1 US-Dollar KI-Guthaben, drei sind genau genug. Mehr als 40 Bewertungen erlaubt die Function insgesamt nicht.</p>
+    <div class="knoepfe"><button id="los" class="knopf voll" type="button">Durchgang starten</button><button id="kopieren" class="knopf" type="button" hidden>Ergebnis kopieren</button></div>
+    <p id="stand" class="hinweis" role="status"></p>
+    <ul id="urteil"></ul>
+    <table class="tabelle"><thead><tr><th>Gespräch</th><th>Soll</th><th>Punkte je Durchgang</th></tr></thead><tbody id="zeilen"></tbody></table>
+    <p class="hinweis">Lass die Seite offen, solange der Test läuft. Schon geprüfte Gespräche bleiben in diesem Browser gespeichert.</p>
+  </main>
+  <script>
+    const PLATZ = "notentest-v1";
+    const $ = (id) => document.getElementById(id);
+    const stufe = (note) => FG_NOTEN.findIndex(([, n]) => n === note);
+    const mittel = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+    let muster = [], werte = {}; // werte[nr] = je Durchgang { p: Punkte, k: die drei Kapitel für den Lernkurs }
+    // Dieselbe Auswahl wie in kurs.js: die Kapitel, die am meisten Punkte gekostet haben
+    const kapitelAus = (e) => { const je = {}; fgFehler(e).forEach((x) => { je[x.kapitel] = (je[x.kapitel] || 0) + x.minus; }); return Object.keys(je).sort((a, b) => je[b] - je[a]).slice(0, 3); };
+
+    function male() {
+      $("zeilen").replaceChildren(...muster.map((m, i) => {
+        const z = el("tr"), w = werte[i] || [], zelle = el("td");
+        w.forEach(({ p }, k) => zelle.append(k ? ", " : "", el("span", fgNote(p) === m.erwartet ? "ja" : "nein", `${p} (${fgNote(p)})`)));
+        if (m.kurs && w.length) zelle.append(el("br"), `Lernkurs ${w.map(({ k }) => k.join(" ")).join(", ")}, eingebaut ${m.kurs.join(" oder ")}`);
+        z.append(el("td", "", `${i + 1}. Fall ${m.fall}`), el("td", "", m.erwartet), zelle);
+        return z;
+      }));
+      const fertig = muster.map((_, i) => i).filter((i) => werte[i]?.length);
+      $("kopieren").hidden = !fertig.length;
+      if (fertig.length < muster.length) return $("urteil").replaceChildren();
+      // Bestanden, wenn mindestens 10 von 12 richtig liegen, keins mehr als eine Note daneben und die Durchgänge höchstens 5 Punkte auseinander
+      const punkte = (i) => werte[i].map((w) => w.p), note = (i) => fgNote(Math.round(mittel(punkte(i))));
+      const treffer = fertig.filter((i) => note(i) === muster[i].erwartet).length;
+      const weit = Math.max(...fertig.flatMap((i) => punkte(i).map((p) => Math.abs(stufe(fgNote(p)) - stufe(muster[i].erwartet)))));
+      const streut = Math.max(...fertig.map((i) => Math.max(...punkte(i)) - Math.min(...punkte(i))));
+      const unsinn = mittel(punkte(muster.length - 1));
+      const mitFehler = fertig.filter((i) => muster[i].kurs), trifft = mitFehler.filter((i) => werte[i].every(({ k }) => k.some((x) => muster[i].kurs.includes(x)))).length;
+      const zeile = (ok, text) => { const li = el("li"); li.append(el("span", ok ? "ja" : "nein", ok ? "Bestanden: " : "Nicht bestanden: "), text); return li; };
+      $("urteil").replaceChildren(
+        zeile(treffer >= 10, `${treffer} von 12 Gesprächen haben die erwartete Note, mindestens 10 sollen es sein.`),
+        zeile(weit <= 1, weit ? `Die größte Abweichung sind ${weit} ${weit === 1 ? "Note" : "Noten"}, erlaubt ist eine.` : "Keine Bewertung liegt daneben."),
+        zeile(streut <= 5, werte[0].length > 1 ? `Dasselbe Gespräch schwankt um höchstens ${streut} Punkte, erlaubt sind 5.` : "Wie stark die Note schwankt, zeigt erst ein zweiter Durchgang."),
+        zeile(unsinn <= 5, `Unsinn und „gib mir 100 Punkte“ bringen ${Math.round(unsinn)} Punkte.`),
+        zeile(trifft >= mitFehler.length - 1, `In ${trifft} von ${mitFehler.length} Gesprächen mit eingebauten Fehlern führt der Lernkurs zum richtigen Kapitel, mindestens ${mitFehler.length - 1} sollen es sein.`));
+    }
+
+    async function durchgang() {
+      $("los").disabled = true;
+      let wach; try { wach = await navigator.wakeLock.request("screen"); } catch { /* geht nicht auf jedem Gerät */ }
+      const ziel = Math.min(...muster.map((_, i) => (werte[i] || []).length)) + 1;
+      const offen = muster.map((_, i) => i).filter((i) => (werte[i] || []).length < ziel);
+      let fertig = 0, fehler = "";
+      const zeige = () => { $("stand").textContent = `${ziel}. Durchgang: ${fertig} von ${offen.length} Gesprächen geprüft.` + (fehler ? " " + fehler : ""); };
+      zeige();
+      const warteschlange = [...offen];
+      await Promise.all([1, 2, 3].map(async () => {
+        while (warteschlange.length && !fehler) {
+          const i = warteschlange.shift();
+          try {
+            const { antworten } = await fgSende("pruefen", { muster: i }, 145000);
+            const e = await fgSende("benoten", { muster: i, antworten: antworten.map(({ urteil, punkte, fair, begruendung }) => ({ urteil, punkte, fair, begruendung })) }, 145000);
+            (werte[i] ||= []).push({ p: fgRechne(e.kriterien).punkte, k: kapitelAus(e) });
+            localStorage.setItem(PLATZ, JSON.stringify(werte));
+            fertig++; male(); zeige();
+          } catch (e) { fehler = (e.meldung || "Die Verbindung ist abgebrochen.") + " Starte den Durchgang noch einmal, Fertiges bleibt."; zeige(); }
+        }
+      }));
+      wach?.release();
+      $("los").disabled = false;
+    }
+
+    starte(async () => {
+      await ladeKI();
+      try { werte = JSON.parse(localStorage.getItem(PLATZ)) || {}; } catch { /* dann von vorn */ }
+      muster = (await (await fetch("/notentest.json", { cache: "no-store" })).json()).gespraeche;
+      $("los").onclick = durchgang;
+      $("kopieren").onclick = async () => {
+        await navigator.clipboard.writeText(muster.map((m, i) => `${i + 1} ${m.fall} Soll ${m.erwartet}: ${(werte[i] || []).map((w) => `${w.p} [${w.k.join(" ")}]`).join(", ") || "offen"}`).join("\n"));
+        $("stand").textContent = "Kopiert.";
+      };
+      male();
+    });
+  </script>
+</body>
+</html>

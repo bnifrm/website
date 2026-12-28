@@ -1,9 +1,11 @@
-/* Prüfungstrainer Fachgespräch. Inhalte stehen in lernen-daten.json.
-   Alle Antworten bleiben im Browser (localStorage). Nur wer die KI-Prüfung (ki.js) startet, schickt Antworten ab. */
+/* Prüfungstrainer Fachgespräch mit vier Bereichen: Fachgespräch, Mein Kurs, Verlauf und Stoff.
+   Inhalte stehen in lernen-daten.json. Hier sind die Helfer, der Bereich „Stoff“, der Lernstand und die Navigation,
+   der Rest steht in gespraech.js, kurs.js, heute.js und ki.js.
+   Alle Antworten bleiben im Browser (localStorage). Nur wer der KI-Prüfung zustimmt oder einen Lerncode erstellt, schickt etwas ab. */
 let D;                       // Inhalte
 let S;                       // Lernstand
 const SCHLUESSEL = "fachgespraech-v1";
-const LEER = () => ({ v: 1, name: "", termin: "", text: {}, status: {}, kann: {}, quiz: {}, karten: {}, rechnen: [], wertung: {}, haken: {}, noten: {}, pruefung: null, luecken: {}, laeufe: {}, wdh: {}, heute: null, tage: {}, dauer: 15, simTag: "", kiOk: false });
+const LEER = () => ({ v: 2, zuletzt: 0, geleert: 0, weg: [], termin: "", text: {}, status: {}, kann: {}, quiz: {}, karten: {}, rechnen: [], haken: {}, noten: {}, wdh: {}, heute: null, tage: {}, dauer: 15, simTag: "", kiGespraech: null, vorlesen: false, mikroOk: false, lauf: null, gespraeche: [], eigene: [], kurs: null, kurse: [], kursfragen: [] });
 const $ = (id) => document.getElementById(id);
 
 /* ---------- Kleine Helfer ---------- */
@@ -30,7 +32,6 @@ const mische = (a) => {
 const zahl = (n, st = 2) => n.toLocaleString("de-DE", { minimumFractionDigits: Number.isInteger(n) ? 0 : st, maximumFractionDigits: st });
 const euro = (n) => n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 const hat = (id) => Boolean((S.text[id] || "").trim());
-const teilVon = (k) => D.teile.find((t) => t.id === k[0]);
 const kapitel = (id) => D.kapitel.find((k) => k.id === id);
 
 /* ---------- Speichern ---------- */
@@ -39,15 +40,23 @@ let speicherGeht = true;
 function lade() {
   try {
     const roh = localStorage.getItem(SCHLUESSEL);
-    return roh ? { ...LEER(), ...JSON.parse(roh) } : LEER();
+    return roh ? { ...LEER(), v: 1, zuletzt: 1, ...JSON.parse(roh) } : LEER();
   } catch {
     return LEER();
   }
 }
+let gespeichert = ""; // der Stand, wie er zuletzt gespeichert wurde
 function schreibe() {
   clearTimeout(speicherUhr);
+  if (JSON.stringify(S) === gespeichert) return;
+  S.zuletzt = Date.now();
+  speichere();
+  abGeaendert();
+}
+function speichere() {
+  gespeichert = JSON.stringify(S);
   try {
-    localStorage.setItem(SCHLUESSEL, JSON.stringify(S));
+    localStorage.setItem(SCHLUESSEL, gespeichert);
     speicherGeht = true;
   } catch {
     speicherGeht = false;
@@ -57,6 +66,32 @@ function schreibe() {
 function merke() {
   clearTimeout(speicherUhr);
   speicherUhr = setTimeout(schreibe, 300);
+}
+
+// Bis v1.1 hatte der Trainer eigene Seiten für Fälle mit Checklisten zum Abhaken. Was dort steht, zieht einmal um:
+// Texte zu einem Fall werden ein Gespräch, das die KI nachträglich bewerten kann. Aus fehlenden Punkten wird eine Frage für die Wiederholung.
+function zieheUm() {
+  if (S.v > 1) return;
+  const { luecken = {}, laeufe = {} } = S, alte = [];
+  D.faelle.forEach((f) => {
+    const T = (id) => (S.text[id] || "").trim(), tag = S.wdh[f.id]?.r || S.simTag || "2026-12-25";
+    const notizen = D.schritte.map((_, i) => T(`${f.id}.s${i + 1}`));
+    const fragen = f.nachfragen.filter((n) => T(n.id)).map((n, i) => ({ f: n.frage, e: n.loesung, t: "", p: [2, 1, 0][i % 3], b: "", id: n.id, a: T(n.id).slice(0, FG_MAX.antwort), fertig: true }));
+    const vorstellung = [...D.schritte.map(([titel], i) => notizen[i] && `${titel}: ${notizen[i]}`), T(f.id + ".v")].filter(Boolean).join("\n").slice(0, FG_MAX.vorstellung);
+    if (vorstellung || fragen.length) alte.push({ id: "alt" + f.id, fall: f.id, laenge: "echt", wer: [0, 3, 6], am: tag + "T12:00:00.000Z", notizen: notizen.map(() => ""), vorstellung, fragen, frueher: true, ergebnis: null });
+    const fehlt = (luecken[f.id] || []).map((i) => f.punkte[i]).filter(Boolean);
+    if (fehlt.length) {
+      const id = "kf.alt." + f.id;
+      S.kursfragen.push({ id, fall: f.id, frage: `Beim letzten Üben ${fehlt.length === 1 ? "hat dir hier ein Punkt" : `haben dir hier ${fehlt.length} Punkte`} gefehlt. Was gehört noch in die Lösung, und warum?`, loesung: fehlt.join("; ") + "." });
+      S.wdh[id] = { s: 0, r: tag, d: tag, n: laeufe[f.id] || 1, f: 1 };
+    }
+    Object.keys(S.text).filter((k) => k.startsWith(f.id + ".")).forEach((k) => delete S.text[k]);
+    delete S.wdh[f.id];
+  });
+  S.gespraeche = [...alte.sort((a, b) => (a.am < b.am ? -1 : 1)), ...S.gespraeche];
+  ["pruefung", "luecken", "laeufe", "wertung", "kiOk", "name"].forEach((k) => delete S[k]);
+  S.v = 2;
+  schreibe();
 }
 
 /* ---------- Bausteine ---------- */
@@ -77,27 +112,24 @@ function feld(id, zeilen = 4, platzhalter = "Deine Antwort", bezeichnung = "Dein
 
 function einschaetzung(id) {
   const gruppe = h("div", { className: "wahlreihe", role: "group", "aria-label": "Selbsteinschätzung" });
-  [["sicher", "Sicher"], ["ueben", "Nochmal üben"]].forEach(([wert, text]) => {
-    const b = h("button", { type: "button", className: "wahl", "aria-pressed": String(S.status[id] === wert) }, text);
-    b.onclick = () => {
-      S.status[id] = S.status[id] === wert ? undefined : wert;
-      if (S.status[id]) merkeWdh(id, wert === "sicher", true); else delete S.wdh[id];
-      [...gruppe.children].forEach((c, i) => c.setAttribute("aria-pressed", String(S.status[id] === ["sicher", "ueben"][i])));
-      merke();
-    };
-    gruppe.append(b);
-  });
+  gruppe.male = () => [...gruppe.children].forEach((c, i) => c.setAttribute("aria-pressed", String(S.status[id] === ["sicher", "ueben"][i])));
+  [["sicher", "Sicher"], ["ueben", "Nochmal üben"]].forEach(([wert, text]) => gruppe.append(h("button", { type: "button", className: "wahl", onclick: () => {
+    S.status[id] = S.status[id] === wert ? undefined : wert;
+    if (S.status[id]) merkeWdh(id, wert === "sicher", true); else delete S.wdh[id];
+    gruppe.male();
+    merke();
+  } }, text)));
+  gruppe.male();
   return gruppe;
 }
 
 function aufgabe(a, nr, zeilen = 4) {
+  const wahl = einschaetzung(a.id);
   return h("article", { className: "aufgabe", id: "a-" + a.id },
     h("h3", {}, h("span", { className: "nr" }, nr), " ", a.frage),
     feld(a.id, zeilen, "Deine Antwort", "Antwort zu: " + a.frage),
     h("details", { className: "loesung" }, h("summary", {}, "Lösung vergleichen"), h("p", {}, a.loesung)),
-    // Nachfragen zu einem Fall prüft der Knopf für den ganzen Fall.
-    a.id.includes(".n") ? "" : kiPruefung(a.id, () => [{ id: a.id, antwort: S.text[a.id] || "" }]),
-    einschaetzung(a.id));
+    kiPruefung(a.id, wahl.male), wahl);
 }
 
 const balken = (wert, von) => h("span", { className: "balken", "aria-hidden": "true" }, h("span", { style: `width:${von ? Math.round((wert / von) * 100) : 0}%` }));
@@ -116,45 +148,19 @@ const stat = {
     return [q.filter((x) => S.quiz[x.id]?.r).length, q.length];
   },
   karten: () => [D.karten.filter((c) => (S.karten[c.id] || 0) > 0).length, D.karten.length],
-  faelle: () => [D.faelle.filter((f) => D.schritte.some((_, i) => hat(`${f.id}.s${i + 1}`))).length, D.faelle.length],
   fragen: () => {
     const f = [...D.fragen.V, ...D.fragen.P];
     return [f.filter((x) => hat(x.id)).length, f.length];
   }
 };
 
-/* ---------- Übersicht ---------- */
-function seiteUebersicht(ziel) {
-  const paket = h("div", {}, paketKarte(false));
-  const naechstes = D.kapitel.find((k) => !S.kann[k.id]) || D.kapitel[0];
-  const zeile = (name, tab, [a, b], einheit) => h("a", { className: "standzeile", href: "#" + tab }, h("h3", {}, name), h("span", {}, `${a} von ${b} ${einheit}`), balken(a, b));
+const fallKopf = (f) => [
+  h("p", { className: "lage" }, f.lage),
+  h("ol", { className: "auftraege" }, f.auftraege.map((a) => h("li", {}, a)))];
+const fallTeil = (f) => ((f.teil || f.id[0]) === "M" ? "Marketing und Vertrieb" : "Personalwirtschaft");
 
-  ziel.append(
-    paket,
-    h("p", { className: "einstieg" }, "Trainiere für das Fachgespräch der Kaufleute für Büromanagement in den Wahlqualifikationen Marketing und Vertrieb sowie Personalwirtschaft. Am Ende bekommst du alle Fragen und deine Antworten als PDF, das eine KI prüfen kann."),
-    h("div", { className: "knoepfe" },
-      h("a", { className: "knopf", href: "#lernen/" + naechstes.id }, `Kapitel ${naechstes.id} lesen`),
-      h("a", { className: "knopf", href: "#faelle" }, "Fachgespräch simulieren")),
-    abschnitt("Dein Stand",
-      zeile("Aufgaben", "lernen", stat.aufgaben(), "beantwortet"),
-      zeile("Quiz", "quiz", stat.quiz(), "richtig"),
-      zeile("Karteikarten", "karten", stat.karten(), "gewusst"),
-      zeile("Fallaufgaben", "faelle", stat.faelle(), "bearbeitet"),
-      zeile("Prüferfragen", "fragen", stat.fragen(), "beantwortet"),
-      h("a", { className: "standzeile", href: "#rechnen" }, h("h3", {}, "Rechnen"), h("span", {}, S.rechnen.length ? `${S.rechnen.filter((r) => r.ok).length} von ${S.rechnen.length} richtig` : "Noch nichts gerechnet"))),
-    abschnitt("Prüfungstermin", terminZeile(() => paket.replaceChildren(paketKarte(false)))),
-    abschnitt("So läuft es ab",
-      [["5 Min.", "Einführung", "Du bekommst zwei praxisbezogene Aufgaben und wählst eine."],
-       ["20 Min.", "Vorbereitung", "Du löst den Fall allein. Deine Notizen werden nicht bewertet."],
-       ["20 Min.", "Fachgespräch", "Du stellst deine Lösung vor, höchstens ca. 5 Minuten. Danach fragt der Ausschuss."]]
-        .map(([z, t, p]) => h("div", { className: "station" }, h("div", { className: "zeit" }, z), h("div", {}, h("h3", {}, t), h("p", {}, p))))),
-    abschnitt("Notenrechner", notenrechner()),
-    h("p", { className: "hinweis" }, `Rechtsstand und Zahlen: ${D.stand}. Prüfe Ablauf und Hilfsmittel in deiner Einladung und aktuelle Werte kurz vor der Prüfung. Alle Angaben ohne Gewähr.`));
-}
-
-const note = (p) => (p >= 92 ? "sehr gut" : p >= 81 ? "gut" : p >= 67 ? "befriedigend" : p >= 50 ? "ausreichend" : p >= 30 ? "mangelhaft" : "ungenügend");
-
-function notenrechner() {
+// schnitt: Punkte im Schnitt der letzten Gespräche mit den KI-Prüfern, dann rechnet er damit auch die Gesamtnote aus.
+function notenrechner(schnitt = null, menge = 0) {
   const aus = h("div", { className: "ergebnis", role: "status" });
   const rechne = () => {
     const [a, k, w] = ["ap1", "kbp", "wiso"].map((x) => parseInt(S.noten[x], 10));
@@ -169,7 +175,9 @@ function notenrechner() {
     };
     const erstes = (pr) => { for (let f = 0; f <= 100; f++) if (pr(f)) return f; return null; };
     const zeilen = [["Bestehen", erstes(bestanden)], ...[["Note befriedigend", 67], ["Note gut", 81], ["Note sehr gut", 92]].map(([t, g]) => [t, erstes((f) => bestanden(f) && Math.round((basis + f * 35) / 100) >= g)])];
-    aus.replaceChildren(h("dl", { className: "paare" }, zeilen.map(([t, f]) => [h("dt", {}, t), h("dd", {}, f === null ? "nicht mehr erreichbar" : `ab ${f} Punkten im Fachgespräch`)])));
+    const gesamt = schnitt === null ? 0 : Math.round((basis + schnitt * 35) / 100);
+    aus.replaceChildren(schnitt === null ? "" : h("p", { className: "tage" }, `${menge > 1 ? `Mit dem Schnitt deiner letzten ${menge} Gespräche` : "Mit deinem letzten Gespräch"} (${schnitt} Punkte) kämst du auf ${gesamt} Punkte, ${fgNote(gesamt)}.`),
+      h("dl", { className: "paare" }, zeilen.map(([t, f]) => [h("dt", {}, t), h("dd", {}, f === null ? "nicht mehr erreichbar" : `ab ${f} Punkten im Fachgespräch`)])));
   };
   const ein = (id, text) => h("label", { className: "eingabe" }, text,
     h("input", { type: "number", min: 0, max: 100, inputMode: "numeric", value: S.noten[id] || "", oninput: (e) => { S.noten[id] = e.target.value; rechne(); merke(); } }));
@@ -178,20 +186,29 @@ function notenrechner() {
     h("div", { className: "felder" }, ein("ap1", "AP1 (25 %)"), ein("kbp", "Kundenbeziehungsprozesse (30 %)"), ein("wiso", "WiSo (10 %)")), aus);
 }
 
-/* ---------- Lernen ---------- */
-function seiteLernen(ziel, id) {
-  const k = kapitel(id);
-  if (!k) {
-    ziel.append(h("p", { className: "unterzeile" }, "Lies den Lernstoff, klapp ihn ein und beantworte die Aufgaben schriftlich. Vergleiche erst danach mit der Lösung. Lerne beide Wahlqualifikationen gleich gründlich."));
-    D.teile.forEach((t) => ziel.append(abschnitt(t.titel, D.kapitel.filter((x) => x.id[0] === t.id).map((x) => {
+/* ---------- Stoff ---------- */
+function seiteStoff(ziel) {
+  const zeile = (name, seite, [a, b], einheit) => h("a", { className: "standzeile", href: "#" + seite }, h("h3", {}, name), h("span", {}, `${a} von ${b} ${einheit}`), balken(a, b));
+  ziel.append(h("p", { className: "unterzeile" }, "Die KI-Prüfer fragen nur, was sich mit diesem Stoff lösen lässt. Lerne beide Wahlqualifikationen gleich gründlich."),
+    abschnitt("Üben",
+      zeile("Quiz", "quiz", stat.quiz(), "richtig"),
+      zeile("Karteikarten", "karten", stat.karten(), "gewusst"),
+      zeile("Prüferfragen", "fragen", stat.fragen(), "beantwortet"),
+      h("a", { className: "standzeile", href: "#rechnen" }, h("h3", {}, "Rechnen"), h("span", {}, S.rechnen.length ? `${S.rechnen.filter((r) => r.ok).length} von ${S.rechnen.length} richtig` : "Noch nichts gerechnet")),
+      h("a", { className: "standzeile", href: "#nachschlagen" }, h("h3", {}, "Nachschlagen"), h("span", {}, "Zahlen, Formeln, Fristen"))),
+    D.teile.map((t) => abschnitt(t.titel, D.kapitel.filter((x) => x.id[0] === t.id).map((x) => {
       const [a, b] = stat.aufgaben(x);
       const [q, r] = stat.quiz(x);
       return h("a", { className: "zeile stand", href: "#lernen/" + x.id },
         h("h3", {}, `${x.id} ${x.titel}`),
         h("p", {}, `${a} von ${b} Aufgaben, ${q} von ${r} Quizfragen richtig${S.kann[x.id] ? ", sitzt" : ""}`), balken(a + q, b + r));
-    }))));
-    return;
-  }
+    }))),
+    h("p", { className: "hinweis" }, `Rechtsstand und Zahlen: ${D.stand}. Prüfe Ablauf und Hilfsmittel in deiner Einladung und aktuelle Werte kurz vor der Prüfung. Alle Angaben ohne Gewähr.`));
+}
+
+function seiteKapitel(ziel, id) {
+  const k = kapitel(id);
+  if (!k) return seiteStoff(ziel);
   const i = D.kapitel.indexOf(k);
   const nach = D.kapitel[i + 1];
   const haken = h("input", { type: "checkbox", checked: Boolean(S.kann[k.id]), onchange: (e) => { S.kann[k.id] = e.target.checked; merke(); } });
@@ -424,7 +441,7 @@ const RECHNEN = {
   minijob: ["Minijob-Stunden 2027", () => { const l = r2(14.6 + zz(0, 16) * 0.25), s = Math.floor(633 / l + 1e-9); return { f: `Eine Aushilfe verdient ${euro(l)} pro Stunde. Wie viele volle Stunden darf sie 2027 im Monat höchstens arbeiten, damit es ein Minijob bleibt?`, a: s, e: "Stunden", l: `633 ÷ ${zahl(l)} = ${zahl(633 / l)}, also höchstens ${s} Stunden (${euro(r2(s * l))})` }; }],
   netto: ["Nettoentgelt", () => { const b = zz(24, 44) * 100, st = r2(b * (0.075 + (b - 2400) / 30000)), k = r2(st * 0.09), sv = r2(b * 0.2115), n = r2(b - st - k - sv); return { f: `Brutto ${zahl(b)} €, Lohnsteuer laut Tabelle ${euro(st)}, Kirchensteuer 9 %, kein Soli. Arbeitnehmeranteil zur Sozialversicherung insgesamt 21,15 %. Wie hoch ist das Netto?`, a: n, e: "€", t: 0.03, l: `Kirchensteuer ${euro(k)}, Sozialversicherung ${euro(sv)}. ${euro(b)} − ${euro(st)} − ${euro(k)} − ${euro(sv)} = ${euro(n)}` }; }],
   kosten: ["Arbeitgeberkosten", () => { const b = zz(24, 44) * 100, sv = r2(b * 0.2115), u = r2(b * 0.02), g = r2(b + sv + u); return { f: `Brutto ${zahl(b)} €, Arbeitgeberanteil zur Sozialversicherung 21,15 %, Umlagen und Berufsgenossenschaft zusammen 2 %. Was kostet der Mitarbeiter den Arbeitgeber im Monat?`, a: g, e: "€", t: 0.03, l: `${euro(b)} + ${euro(sv)} + ${euro(u)} = ${euro(g)}` }; }],
-  note: ["Gesamtergebnis der Prüfung", () => { const [a, k, w, f] = [zz(55, 95), zz(50, 92), zz(50, 95), zz(50, 95)], s = a * 25 + k * 30 + w * 10 + f * 35, g = Math.round(s / 100); return { f: `AP1 ${a} Punkte, Kundenbeziehungsprozesse ${k}, WiSo ${w}, Fachgespräch ${f}. Wie viele Punkte hat das Gesamtergebnis (gerundet)?`, a: g, e: "Punkte", l: `(${a} × 25 + ${k} × 30 + ${w} × 10 + ${f} × 35) ÷ 100 = ${zahl(s / 100)} → ${g} Punkte, Note ${note(g)}` }; }]
+  note: ["Gesamtergebnis der Prüfung", () => { const [a, k, w, f] = [zz(55, 95), zz(50, 92), zz(50, 95), zz(50, 95)], s = a * 25 + k * 30 + w * 10 + f * 35, g = Math.round(s / 100); return { f: `AP1 ${a} Punkte, Kundenbeziehungsprozesse ${k}, WiSo ${w}, Fachgespräch ${f}. Wie viele Punkte hat das Gesamtergebnis (gerundet)?`, a: g, e: "Punkte", l: `(${a} × 25 + ${k} × 30 + ${w} × 10 + ${f} × 35) ÷ 100 = ${zahl(s / 100)} → ${g} Punkte, Note ${fgNote(g)}` }; }]
 };
 const liesZahl = (t) => {
   let s = t.replace(/[€%\s]|[a-zäöü]+\.?$/gi, "");
@@ -473,399 +490,6 @@ function seiteRechnen(ziel) {
     h("p", { className: "hinweis" }, "Formeln findest du unter ", h("a", { href: "#nachschlagen" }, "Nachschlagen"), "."));
 }
 
-/* ---------- Zeitmesser ---------- */
-let zeit = null; // { art: "ab" | "auf" | "gespraech", start, dauer }
-let zeitUhr;
-function ton() {
-  try {
-    const c = new (window.AudioContext || window.webkitAudioContext)();
-    const o = c.createOscillator();
-    const g = c.createGain();
-    o.frequency.value = 660;
-    g.gain.value = 0.15;
-    o.connect(g).connect(c.destination);
-    o.start();
-    o.stop(c.currentTime + 0.5);
-  } catch { /* ohne Ton geht es auch */ }
-}
-function starteZeit(art, minuten, text) {
-  zeit = { art, start: Date.now(), dauer: minuten * 60, text };
-  clearInterval(zeitUhr);
-  zeitUhr = setInterval(zeigeZeit, 500);
-  zeigeZeit();
-}
-function stoppeZeit() {
-  clearInterval(zeitUhr);
-  zeit = null;
-  $("zeit").hidden = true;
-}
-function gespraechText(m, rest) {
-  if (rest <= 0) return "Die 20 Minuten sind um.";
-  if (S.pruefung?.phase === 2) return m < 4 ? "Vortrag läuft, Ziel sind 3 bis 4 Minuten" : m < 5 ? "Komm zum Fazit." : "Über 5 Minuten, leite zu den Fragen über.";
-  return rest < 180 ? "Endspurt, antworte auf den Punkt." : "Nachfragen des Ausschusses";
-}
-function zeigeZeit() {
-  if (!zeit) return;
-  const s = Math.floor((Date.now() - zeit.start) / 1000);
-  const rest = zeit.dauer - s;
-  if (rest <= 0 && !zeit.um) { zeit.um = true; ton(); }
-  const n = zeit.art === "auf" ? s : Math.max(0, rest);
-  const m = s / 60;
-  const phase = zeit.art === "auf" ? (rest < 0 ? "Über der Zeit, komm zum Fazit." : zeit.text)
-    : zeit.art === "gespraech" ? gespraechText(m, rest)
-    : rest <= 0 ? "Die Zeit ist um." : m < 3 ? "Lesen, Arbeitsaufträge markieren, Kernproblem notieren" : m < 13 ? "Lösung nach dem Schema skizzieren" : m < 17 ? "Vortrag gliedern: Einstieg, Kernschritte, Fazit" : "Wahrscheinliche Nachfragen notieren, durchatmen";
-  $("zeit").hidden = false;
-  $("zeit").classList.toggle("um", rest <= 0);
-  $("zeit-wert").textContent = `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
-  if ($("zeit-text").textContent !== phase) $("zeit-text").textContent = phase;
-}
-
-/* ---------- Aufnahme im Simulator ---------- */
-// Aufnahmen liegen nur im Arbeitsspeicher dieses Tabs. Sie werden nicht gespeichert und nicht übertragen.
-let mikro = null;      // { strom, rekorder, fertig }
-let aufnahmen = {};    // "vortrag" oder Frage-ID -> [{ blob, url }]
-const kannAufnehmen = () => Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
-
-function verwerfeAufnahmen() {
-  Object.values(aufnahmen).flat().forEach((a) => URL.revokeObjectURL(a.url));
-  aufnahmen = {};
-}
-async function mikroAn() {
-  const strom = await navigator.mediaDevices.getUserMedia({ audio: true });
-  const m = { strom };
-  strom.getTracks()[0].onended = () => { if (mikro === m) { mikro = null; maleAufnahme(); } }; // z. B. bei einem Anruf
-  return m;
-}
-const mikroFrei = (m) => m.strom.getTracks().forEach((t) => t.stop());
-
-// Jeder Vortrag und jede Antwort wird ein eigenes Stück, damit man sie später einzeln anhören kann.
-function stueckAn(id) {
-  if (!mikro) return;
-  try {
-    const r = new MediaRecorder(mikro.strom);
-    const teile = [];
-    const ziel = aufnahmen;
-    mikro.rekorder = r;
-    mikro.fertig = new Promise((ja) => {
-      r.ondataavailable = (e) => { if (e.data.size) teile.push(e.data); };
-      r.onstop = () => {
-        const blob = new Blob(teile, { type: r.mimeType || teile[0]?.type || "" });
-        if (blob.size) (ziel[id] ||= []).push({ blob, url: URL.createObjectURL(blob) });
-        ja();
-      };
-    });
-    r.start();
-  } catch {
-    mikroFrei(mikro);
-    mikro = null;
-  }
-}
-function stueckAus(m = mikro) {
-  if (m?.rekorder?.state === "recording") m.rekorder.stop();
-  return m?.fertig || Promise.resolve();
-}
-async function mikroAus() {
-  const m = mikro;
-  if (!m) return;
-  mikro = null;
-  await stueckAus(m);
-  mikroFrei(m);
-}
-
-let maleAufnahme = () => {};
-// Zeigt während des Gesprächs, ob das Mikrofon an ist, und schaltet es um.
-function aufnahmeZeile(id) {
-  if (!kannAufnehmen()) return "";
-  const text = h("span", { role: "status" });
-  const schalter = h("button", { type: "button", className: "textknopf" });
-  const zeile = h("p", { className: "aufnahme" }, text, schalter);
-  maleAufnahme = (meldung) => {
-    zeile.classList.toggle("an", Boolean(mikro));
-    text.textContent = meldung || (mikro ? "Aufnahme läuft" : "Keine Aufnahme");
-    schalter.textContent = mikro ? "Aufnahme beenden" : "Aufnahme starten";
-  };
-  schalter.onclick = async () => {
-    if (mikro) { await mikroAus(); maleAufnahme(); return; }
-    schalter.disabled = true;
-    try {
-      const m = await mikroAn();
-      if (zeile.isConnected) { mikro = m; stueckAn(id); } else mikroFrei(m);
-      maleAufnahme();
-    } catch { maleAufnahme("Kein Zugriff auf das Mikrofon"); }
-    schalter.disabled = false;
-  };
-  maleAufnahme();
-  return zeile;
-}
-
-function abspieler(id, name) {
-  return (aufnahmen[id] || []).map(({ blob, url }, i) => {
-    const ton = h("audio", { controls: true, preload: "metadata", src: url, "aria-label": "Aufnahme: " + name });
-    // Chrome kennt die Länge frischer Aufnahmen erst, wenn man einmal ans Ende springt.
-    ton.addEventListener("loadedmetadata", () => {
-      if (ton.duration !== Infinity) return;
-      ton.addEventListener("timeupdate", () => { ton.currentTime = 0; }, { once: true });
-      ton.currentTime = 1e7;
-    }, { once: true });
-    const endung = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
-    return h("div", { className: "abspieler" }, ton,
-      h("button", { type: "button", className: "textknopf", onclick: () => sichere(blob, `Aufnahme-${id.replace(".", "-")}${i ? "-" + (i + 1) : ""}-${heute()}.${endung}`) }, "Speichern"));
-  });
-}
-
-// Hält den Bildschirm während der Prüfung an, sonst bricht das Handy die Aufnahme ab.
-let wach = null;
-async function bleibWach(an) {
-  try {
-    if (an && !wach) {
-      wach = await navigator.wakeLock.request("screen");
-      wach.addEventListener("release", () => { wach = null; });
-    } else if (!an && wach) await wach.release();
-  } catch { /* geht nicht auf jedem Gerät */ }
-}
-const inPruefung = () => Boolean(S.pruefung && S.pruefung.phase < 4 && location.hash === "#faelle/" + S.pruefung.id);
-
-/* ---------- Fallaufgaben ---------- */
-let ziehung = null;
-const fallKopf = (f) => [
-  h("p", { className: "lage" }, f.lage),
-  h("ol", { className: "auftraege" }, f.auftraege.map((a) => h("li", {}, a)))];
-const fallTeil = (f) => (f.id[0] === "M" ? "Marketing und Vertrieb" : "Personalwirtschaft");
-
-// Was zusammengehört, bleibt in einer Zeile: 5.000 €, 12 %, z. B.
-const fest = (t) => t.replace(/ ([€%])/g, "\u00a0$1").replace(/\bz\. B\./g, "z.\u00a0B.");
-
-// Lücken: Punkte, die im Vortrag gefehlt haben, und Nachfragen mit "Nochmal üben".
-const offenePunkte = (f) => S.luecken[f.id] || [];
-const offeneFragen = (f) => f.nachfragen.filter((n) => S.status[n.id] === "ueben");
-const anzahlLuecken = (f) => offenePunkte(f).length + offeneFragen(f).length;
-
-// Fälle mit Lücken und noch nicht geübte Fälle kommen öfter dran.
-function zieheFall(teil, nicht) {
-  const f = D.faelle.filter((x) => x.id[0] === teil && x !== nicht);
-  const gewicht = f.map((x) => (S.laeufe[x.id] ? 1 + anzahlLuecken(x) : 6));
-  let wurf = Math.random() * gewicht.reduce((a, b) => a + b, 0);
-  return f.find((_, i) => (wurf -= gewicht[i]) < 0) || f[0];
-}
-
-function beginnePruefung(f) {
-  const altText = Object.keys(S.text).some((k) => k.startsWith(f.id + ".") && hat(k));
-  if (altText && !confirm("Zu diesem Fall gibt es schon Antworten. Für die neue Runde werden sie gelöscht. Fortfahren?")) return;
-  Object.keys(S.text).filter((k) => k.startsWith(f.id + ".")).forEach((k) => delete S.text[k]);
-  delete S.wertung[f.id];
-  verwerfeAufnahmen();
-  const fragen = mische(f.nachfragen).sort((a, b) => (S.status[b.id] === "ueben") - (S.status[a.id] === "ueben"));
-  S.pruefung = { id: f.id, phase: 1, n: 0, start: Date.now(), fragen: fragen.map((n) => n.id), genannt: {} };
-  ziehung = null;
-  schreibe();
-  starteZeit("ab", 20);
-  location.hash = "#faelle/" + f.id;
-}
-
-function seiteFaelle(ziel, id) {
-  if (id === "luecken") return seiteLuecken(ziel);
-  const f = D.faelle.find((x) => x.id === id);
-  if (f) return S.pruefung?.id === id ? fallPruefung(ziel, f) : fallUeben(ziel, f);
-  const modus = h("select", {}, h("option", { value: "MP" }, "Eine aus jeder Wahlqualifikation"), h("option", { value: "MM" }, "Beide aus Marketing und Vertrieb"), h("option", { value: "PP" }, "Beide aus Personalwirtschaft"));
-  ziel.append(h("p", { className: "unterzeile" }, "Alle Fälle spielen in der fiktiven Muster Nutzfahrzeuge GmbH: Handel mit Lkw und Transportern, eigene Werkstatt, 85 Mitarbeitende, Betriebsrat vorhanden."));
-  if (S.pruefung) ziel.append(h("p", { className: "hinweis" }, "Du hast ein Fachgespräch begonnen. ", h("a", { href: "#faelle/" + S.pruefung.id }, "Weitermachen")));
-  if (ziehung) {
-    ziel.append(h("h2", { className: "zwischen" }, "Wähle eine Aufgabe"),
-      h("p", { className: "hinweis" }, "Nimm die, zu der dir sofort drei Lösungsschritte, eine Rechtsgrundlage und ein Beispiel einfallen. Mit der Wahl startet die Vorbereitungszeit."),
-      ziehung.map((x) => h("article", { className: "aufgabe" }, h("h3", {}, x.titel), h("p", { className: "fakten" }, fallTeil(x)), fallKopf(x),
-        knopf("Diese Aufgabe nehmen", () => beginnePruefung(x), "voll"))),
-      h("div", { className: "knoepfe" }, knopf("Abbrechen", () => { ziehung = null; zeige(); })));
-    return;
-  }
-  const luecken = D.faelle.reduce((n, x) => n + anzahlLuecken(x), 0);
-  ziel.append(
-    abschnitt("Fachgespräch-Simulator", h("div", { className: "zeile" },
-      h("p", {}, "Wie in echt: zwei Aufgaben zur Wahl, 20 Minuten Vorbereitung, dann 20 Minuten Gespräch mit Vortrag und Nachfragen. Auf Wunsch nimmt die Seite dich auf, damit du dich danach anhören und bewerten kannst."),
-      h("label", { className: "eingabe" }, "Welche Aufgaben willst du bekommen?", modus),
-      h("div", { className: "knoepfe" }, knopf("Aufgaben ziehen", () => {
-        if (S.pruefung && !confirm("Du hast noch ein Fachgespräch offen. Willst du es beenden und neu ziehen?")) return;
-        S.pruefung = null;
-        stoppeZeit();
-        schreibe();
-        const [a, b] = modus.value;
-        const eins = zieheFall(a);
-        ziehung = [eins, zieheFall(b, eins)];
-        zeige();
-        scrollTo(0, 0);
-      }, "voll"))),
-      luecken || Object.keys(S.laeufe).length ? h("a", { className: "zeile", href: "#faelle/luecken" }, h("h3", {}, "Meine Lücken"),
-        h("p", {}, luecken ? `${luecken} ${luecken === 1 ? "offener Punkt" : "offene Punkte"}. Diese Fälle kommen beim Ziehen öfter dran.` : "Gerade ist nichts offen.")) : ""),
-    ["M", "P"].map((t) => abschnitt(t === "M" ? "Marketing und Vertrieb" : "Personalwirtschaft", D.faelle.filter((x) => x.id[0] === t).map((x) => {
-      const n = D.schritte.filter((_, i) => hat(`${x.id}.s${i + 1}`)).length;
-      return h("a", { className: "zeile stand", href: "#faelle/" + x.id }, h("h3", {}, `${x.id} ${x.titel}`), h("p", {}, n ? `${n} von 6 Schritten bearbeitet` : x.lage), n ? balken(n, 6) : "");
-    }))));
-}
-
-function seiteLuecken(ziel) {
-  const faelle = D.faelle.filter(anzahlLuecken).sort((a, b) => anzahlLuecken(b) - anzahlLuecken(a));
-  const sitzt = (tun) => h("button", { type: "button", className: "wahl", onclick: () => { tun(); schreibe(); const y = scrollY; zeige(); scrollTo(0, y); } }, "Sitzt jetzt");
-  ziel.append(
-    h("a", { className: "zurueck", href: "#faelle" }, "Alle Fälle"),
-    h("h2", { className: "gross" }, "Meine Lücken"),
-    h("p", { className: "unterzeile" }, faelle.length ? "Das hat dir in deinen letzten Runden gefehlt. Erklär jeden Punkt laut und hak ihn ab, wenn er sitzt." : "Gerade ist nichts offen. Nach der nächsten Runde stehen hier die Punkte, die dir gefehlt haben."),
-    faelle.map((f) => h("section", { className: "abschnitt" },
-      h("h2", {}, h("a", { href: "#faelle/" + f.id }, `${f.id} ${f.titel}`)),
-      h("div", {},
-        offenePunkte(f).map((i) => h("div", { className: "zeile luecke" }, h("div", {}, h("h3", {}, fest(f.punkte[i]))),
-          sitzt(() => { S.luecken[f.id] = offenePunkte(f).filter((x) => x !== i); }))),
-        offeneFragen(f).map((n) => h("div", { className: "zeile luecke" }, h("div", {}, h("h3", {}, fest(n.frage)),
-          h("details", { className: "loesung" }, h("summary", {}, "Lösung ansehen"), h("p", {}, n.loesung))),
-          sitzt(() => { S.status[n.id] = "sicher"; merkeWdh(n.id, true, true); })))))),
-    h("div", { className: "knoepfe" }, h("a", { className: "knopf voll", href: "#faelle" }, "Nächste Runde"), h("a", { className: "knopf", href: "#auswertung" }, "PDF für die KI-Korrektur")));
-}
-
-const sechsFelder = (f) => h("div", { className: "sechs" }, D.schritte.map(([t, hilfe], i) => h("label", {}, h("strong", {}, `${i + 1}. ${t}`), h("span", {}, hilfe), feld(`${f.id}.s${i + 1}`, 4, "Stichworte", t))));
-
-function bewertung(f) {
-  const w = (S.wertung[f.id] ||= {});
-  return h("div", { className: "zuordnung" }, D.kriterien.map((k, i) => h("div", {}, h("span", {}, k),
-    h("select", { "aria-label": k, onchange: (e) => { w[i] = e.target.value; merke(); } },
-      h("option", { value: "" }, "Bewerten"), ["1 sehr gut", "2 gut", "3 mittel", "4 schwach", "5 sehr schwach"].map((t) => h("option", { value: t[0], selected: w[i] === t[0] }, t))))));
-}
-
-function fallUeben(ziel, f) {
-  ziel.append(
-    h("a", { className: "zurueck", href: "#faelle" }, "Alle Fälle"),
-    h("h2", { className: "gross" }, `${f.id} ${f.titel}`), h("p", { className: "unterzeile" }, fallTeil(f)), fallKopf(f),
-    h("div", { className: "knoepfe" }, knopf("20-Minuten-Timer starten", () => starteZeit("ab", 20))),
-    h("h2", { className: "zwischen" }, "Deine Lösung"), sechsFelder(f),
-    h("h2", { className: "zwischen" }, "Dein Vortrag"),
-    h("p", { className: "hinweis" }, "Halte den Vortrag laut, 3 bis 4 Minuten. Hier kannst du ihn einsprechen oder in Stichworten festhalten."),
-    feld(f.id + ".v", 5, "Dein Vortrag", "Vortrag"),
-    h("div", { className: "knoepfe" }, knopf("Stoppuhr für den Vortrag", () => starteZeit("auf", 5, "Vortrag läuft, Ziel sind 3 bis 4 Minuten"))),
-    h("h2", { className: "zwischen" }, "Nachfragen des Ausschusses"), f.nachfragen.map((n, i) => aufgabe(n, String(i + 1), 3)),
-    h("details", { className: "loesung gross-details" }, h("summary", {}, "Lösungsskizze zum Fall"), h("p", {}, f.loesung)),
-    kiFall(f),
-    h("h2", { className: "zwischen" }, "Bewerte dich selbst"), h("p", { className: "hinweis" }, "Noch besser: Lass jemanden zuhören und bewerten."), bewertung(f));
-}
-
-// Das Fachgespräch in vier Phasen: Vorbereitung, Vortrag, Nachfragen, Auswertung.
-function fallPruefung(ziel, f) {
-  const P = S.pruefung;
-  P.fragen ||= f.nachfragen.map((n) => n.id);
-  P.genannt ||= {};
-  const zu = (phase) => { P.phase = phase; schreibe(); zeige(); scrollTo(0, 0); };
-  const beende = async () => { stoppeZeit(); await mikroAus(); zu(4); };
-  const schritt = ["", "Vorbereitung", "Vortrag", "Nachfragen", "Auswertung"][P.phase];
-  const weiterZaehlen = (art, seit) => {
-    if (zeit || !seit || P.stopp || Date.now() - seit >= 20 * 6e4) return;
-    starteZeit(art, 20);
-    zeit.start = seit;
-    zeigeZeit();
-  };
-  ziel.append(h("div", { className: "quizkopf" }, h("span", {}, `Schritt ${P.phase} von 4: ${schritt}`),
-    h("button", { type: "button", className: "textknopf", onclick: async () => {
-      if (!confirm("Fachgespräch beenden? Deine Texte bleiben erhalten, Aufnahmen werden gelöscht.")) return;
-      stoppeZeit();
-      await mikroAus();
-      verwerfeAufnahmen();
-      S.pruefung = null;
-      schreibe();
-      zeige();
-    } }, "Beenden")),
-    h("h2", { className: "gross" }, f.titel));
-
-  if (P.phase === 1) {
-    weiterZaehlen("ab", P.start);
-    ziel.append(fallKopf(f), h("h2", { className: "zwischen" }, "Deine Notizen"), sechsFelder(f),
-      h("div", { className: "knoepfe" }, knopf("Vorbereitung beenden", () => { stoppeZeit(); zu(2); }, "voll")));
-  } else if (P.phase === 2 && !P.gespraech) {
-    const meldung = h("p", { className: "hinweis", role: "status" });
-    const wunsch = h("input", { type: "checkbox", checked: kannAufnehmen(), disabled: !kannAufnehmen() });
-    const los = knopf("Gespräch beginnen", async () => {
-      los.disabled = true;
-      if (wunsch.checked) {
-        meldung.textContent = "Erlaube den Zugriff auf das Mikrofon.";
-        let m = null;
-        try { m = await mikroAn(); } catch { /* dann ohne Aufnahme */ }
-        if (!los.isConnected) { if (m) mikroFrei(m); return; }
-        if (!m) {
-          wunsch.checked = false;
-          los.disabled = false;
-          meldung.textContent = "Kein Zugriff auf das Mikrofon. Erlaube ihn in den Einstellungen des Browsers oder beginne ohne Aufnahme.";
-          return;
-        }
-        mikro = m;
-        stueckAn("vortrag");
-      }
-      P.gespraech = Date.now();
-      delete P.stopp;
-      starteZeit("gespraech", 20);
-      zu(2);
-    }, "voll");
-    ziel.append(
-      h("p", { className: "unterzeile" }, "Jetzt laufen 20 Minuten. Zuerst stellst du Aufgabe und Lösung laut vor, 3 bis 4 Minuten. Danach kommen die Nachfragen, eine nach der anderen."),
-      h("label", { className: "haken" }, wunsch, h("span", {}, "Gespräch aufnehmen")),
-      h("p", { className: "hinweis" }, kannAufnehmen() ? "Die Aufnahme bleibt auf deinem Gerät und wird nicht übertragen. Sie ist weg, sobald du die Seite schließt, neu lädst oder eine neue Runde beginnst." : "Dieser Browser kann nicht aufnehmen. Das Gespräch geht auch ohne."),
-      h("div", { className: "knoepfe" }, los), meldung,
-      h("h2", { className: "zwischen" }, "Deine Notizen"), sechsFelder(f));
-  } else if (P.phase === 2) {
-    weiterZaehlen("gespraech", P.gespraech);
-    ziel.append(h("p", { className: "unterzeile" }, "Stell Aufgabe und Lösung laut vor. Deine Notizen stehen unten."),
-      aufnahmeZeile("vortrag"),
-      h("div", { className: "knoepfe" }, knopf("Vortrag fertig, erste Frage", async () => { P.n = 0; await stueckAus(); stueckAn(P.fragen[0]); zu(3); }, "voll")),
-      h("h2", { className: "zwischen" }, "Deine Notizen"), sechsFelder(f),
-      h("h2", { className: "zwischen" }, "Vortrag in Stichworten"),
-      h("p", { className: "hinweis" }, "Freiwillig. Was hier steht, landet im PDF für die KI."),
-      feld(f.id + ".v", 4, "Dein Vortrag", "Vortrag"));
-  } else if (P.phase === 3) {
-    weiterZaehlen("gespraech", P.gespraech);
-    const n = f.nachfragen.find((x) => x.id === P.fragen[P.n]);
-    const letzte = P.n + 1 >= P.fragen.length;
-    ziel.append(h("p", { className: "hinweis" }, `Frage ${P.n + 1} von ${P.fragen.length} des Ausschusses`), h("h3", { className: "frage" }, fest(n.frage)),
-      aufnahmeZeile(n.id),
-      h("p", { className: "hinweis" }, "Antworte laut: Aussage, Begründung, Beispiel. Stichworte sind freiwillig und landen im PDF."),
-      feld(n.id, 4, "Stichworte zu deiner Antwort", n.frage),
-      h("div", { className: "knoepfe" },
-        letzte ? knopf("Zur Auswertung", beende, "voll") : knopf("Nächste Frage", async () => { P.n++; await stueckAus(); stueckAn(P.fragen[P.n]); zu(3); }, "voll"),
-        letzte ? "" : knopf("Gespräch beenden", beende)));
-  } else pruefungAuswertung(ziel, f, P);
-}
-
-function pruefungAuswertung(ziel, f, P) {
-  const vorher = offenePunkte(f);
-  const gefragt = P.fragen.slice(0, P.n + 1).map((id) => f.nachfragen.find((n) => n.id === id));
-  const stand = h("p", { className: "tage", role: "status" });
-  const zaehle = () => { stand.textContent = `${f.punkte.filter((_, i) => P.genannt[i]).length} von ${f.punkte.length} Punkten genannt`; };
-  zaehle();
-  ziel.append(
-    h("p", { className: "unterzeile" }, "Geh dein Gespräch ehrlich durch. Was gefehlt hat, merkt sich der Trainer unter „Meine Lücken“."),
-    h("h2", { className: "zwischen" }, "Dein Vortrag"), abspieler("vortrag", "Vortrag"),
-    h("fieldset", {}, h("legend", {}, "Das habe ich genannt"),
-      f.punkte.map((p, i) => h("label", { className: "haken" },
-        h("input", { type: "checkbox", checked: Boolean(P.genannt[i]), onchange: (e) => { P.genannt[i] = e.target.checked; zaehle(); merke(); } }),
-        h("span", {}, fest(p), vorher.includes(i) ? [" ", h("span", { className: "nochoffen" }, "fehlte letztes Mal")] : ""))),
-      stand),
-    h("details", { className: "loesung gross-details" }, h("summary", {}, "Lösungsskizze zum Fall"), h("p", {}, f.loesung), h("p", {}, "Ein anderer Lösungsweg ist in Ordnung, wenn du ihn gut begründest.")),
-    h("h2", { className: "zwischen" }, "Deine Antworten auf die Nachfragen"),
-    h("p", { className: "hinweis" }, "Wähle „Nochmal üben“, wenn etwas Wichtiges gefehlt hat. Die Frage kommt dann in der nächsten Runde zuerst."),
-    gefragt.map((n, i) => {
-      const a = aufgabe(n, String(i + 1), 3);
-      a.querySelector("textarea").before(...abspieler(n.id, n.frage));
-      return a;
-    }),
-    P.fragen.length > gefragt.length ? h("p", { className: "hinweis" }, `${P.fragen.length - gefragt.length} weitere Nachfragen kamen nicht mehr dran. Du findest sie beim Fall unter „Fälle“.`) : "",
-    h("details", { className: "loesung gross-details" }, h("summary", {}, "Deine Notizen"), sechsFelder(f)),
-    kiFall(f, gefragt),
-    h("h2", { className: "zwischen" }, "Bewerte dich selbst"), bewertung(f),
-    h("div", { className: "knoepfe" }, knopf("Runde abschließen", () => {
-      const offen = f.punkte.map((_, i) => i).filter((i) => !P.genannt[i]);
-      if (offen.length === f.punkte.length && !confirm("Du hast keinen Punkt abgehakt. Dann gelten alle als Lücke. Trotzdem abschließen?")) return;
-      S.luecken[f.id] = offen;
-      S.laeufe[f.id] = (S.laeufe[f.id] || 0) + 1;
-      merkeWdh(f.id, offen.length <= 2);
-      merkeSimulation();
-      S.pruefung = null;
-      schreibe();
-      location.hash = "#faelle/luecken";
-    }, "voll")));
-}
-
 /* ---------- Prüferfragen ---------- */
 function seiteFragen(ziel) {
   const alle = [...D.fragen.V, ...D.fragen.P];
@@ -893,155 +517,33 @@ function seiteNachschlagen(ziel) {
     abschnitt("Gesetze", h("div", { className: "zeile" }, h("p", {}, "BGB, HGB, UWG, ArbZG, BUrlG, EFZG, KSchG, BetrVG und AGG kannst du kostenlos lesen auf ", h("a", { href: "https://www.gesetze-im-internet.de", target: "_blank", rel: "noopener" }, "gesetze-im-internet.de"), "."))));
 }
 
-/* ---------- Auswertung und PDF ---------- */
-const AUFTRAG = () => [
-  "Du bist Mitglied im IHK-Prüfungsausschuss für Kaufleute für Büromanagement (Abschlussprüfung Teil 2, Fachaufgabe in der Wahlqualifikation, klassische Variante mit Fallaufgabe). Dieses PDF enthält Übungsfragen und meine Antworten zu Marketing und Vertrieb sowie Personalwirtschaft.",
-  "1. Prüfe jede beantwortete Frage fachlich: richtig, teilweise richtig oder falsch. Begründe kurz.",
-  "2. Ergänze bei Fehlern und Lücken die richtige Antwort mit Rechtsgrundlage, Frist oder Rechenweg.",
-  "3. Fragen mit Betriebsbezug haben keine einzige richtige Lösung. Bewerte dort, ob die Antwort fachlich stimmt und begründet ist.",
-  `4. Die Musterlösungen sind eine Orientierung, Rechtsstand ${D.stand}. Weise mich darauf hin, wenn sich etwas geändert hat.`,
-  "5. Bewerte jede bearbeitete Fallaufgabe mit 0 bis 100 Punkten nach dem IHK-Schlüssel. Kriterien: Aufgabe erfasst, Vorgehen erörtert, Lösung begründet und reflektiert, kundenorientiert, Recht, Wirtschaftlichkeit und Ökologie beachtet, Kommunikation berücksichtigt.",
-  "6. Nicht beantwortete Fragen nur zählen, nicht für mich beantworten.",
-  "7. Fasse am Ende zusammen: drei Stärken, die drei größten Lücken und einen Lernplan für die nächsten sieben Tage. Stell mir danach nacheinander fünf mündliche Nachfragen zu meinen schwächsten Themen."
-];
-
-function ladePDF() {
-  if (window.jspdf) return Promise.resolve();
-  return new Promise((ja, nein) => {
-    const s = h("script", { src: "/jspdf.umd.min.js" });
-    s.onload = ja;
-    s.onerror = () => { s.remove(); nein(new Error("jspdf")); };
-    document.head.append(s);
-  });
+/* ---------- Im Gespräch ---------- */
+function ton() {
+  try {
+    const c = new (window.AudioContext || window.webkitAudioContext)();
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.frequency.value = 660;
+    g.gain.value = 0.15;
+    o.connect(g).connect(c.destination);
+    o.start();
+    o.stop(c.currentTime + 0.5);
+  } catch { /* ohne Ton geht es auch */ }
 }
 
-// Die eingebaute PDF-Schrift kennt nur westeuropäische Zeichen.
-function pdfText(t) {
-  const ersatz = { "−": "-", "→": "->", "←": "<-", "≥": ">=", "≤": "<=", "≈": "ca.", "≠": "ungleich", "✓": "x", "ı": "i", "ł": "l", "Ł": "L", "\u00a0": " ", "\u202f": " ", "\t": "  " };
-  return [...String(t).normalize("NFC")].map((c) => {
-    if (ersatz[c] !== undefined) return ersatz[c];
-    if (c === "\n" || (c >= " " && c <= "~") || (c >= "¡" && c <= "ÿ") || "€‚ƒ„…†‡‰Š‹ŒŽ‘’“”•–—™š›œžŸ".includes(c)) return c;
-    const ohne = c.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    return /^[ -~]+$/.test(ohne) ? ohne : "";
-  }).join("");
+// Hält den Bildschirm im Gespräch an.
+let wach = null;
+async function bleibWach(an) {
+  try {
+    if (an && !wach) {
+      wach = await navigator.wakeLock.request("screen");
+      wach.addEventListener("release", () => { wach = null; });
+    } else if (!an && wach) await wach.release();
+  } catch { /* geht nicht auf jedem Gerät */ }
 }
 
-function bauePDF(o) {
-  const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
-  const L = 18, B = 174, U = 278;
-  let y = 20;
-  const platz = (mm) => { if (y + mm > U) { doc.addPage(); y = 20; } };
-  const text = (t, { g = 10, fett = false, farbe = [23, 35, 29], ein = 0, nach = 1.5, halte = 0 } = {}) => {
-    doc.setFont("helvetica", fett ? "bold" : "normal").setFontSize(g).setTextColor(...farbe);
-    const zh = g * 0.3528 * 1.38;
-    const zeilen = pdfText(t).split("\n").flatMap((z) => doc.splitTextToSize(z || " ", B - ein));
-    platz(Math.min(zeilen.length, 2) * zh + halte);
-    zeilen.forEach((z) => {
-      platz(zh);
-      doc.setFont("helvetica", fett ? "bold" : "normal").setFontSize(g).setTextColor(...farbe);
-      doc.text(z, L + ein, y + zh * 0.75);
-      y += zh;
-    });
-    y += nach;
-  };
-  const gruen = [18, 112, 74], leise = [85, 101, 92];
-  const teil = (t) => { if (y > 24) { doc.addPage(); y = 20; } text(t, { g: 16, fett: true, farbe: gruen, nach: 4 }); };
-  const kap = (t) => { y += 3; platz(24); doc.setDrawColor(...gruen).setLineWidth(0.4).line(L, y, L + B, y); y += 3; text(t, { g: 12, fett: true, nach: 2.5, halte: 14 }); };
-  let nFragen = 0, nAntworten = 0;
-  const frage = (nr, f, antwort, loesung, status) => {
-    nFragen++;
-    text(`${nr}  ${f}`, { fett: true, nach: 1, halte: 6 });
-    if (antwort) nAntworten++;
-    text(antwort ? "Antwort: " + antwort : "Antwort: (nicht beantwortet)", { ein: 4, farbe: antwort ? undefined : leise });
-    if (status) text("Selbsteinschätzung: " + (status === "sicher" ? "sicher" : "nochmal üben"), { g: 9, ein: 4, farbe: leise, nach: 1 });
-    if (o.loesungen && loesung && antwort) text("Musterlösung: " + loesung, { g: 9, ein: 4, farbe: leise });
-    y += 2;
-  };
-  const will = (id) => !o.nurBearbeitet || hat(id);
-  const T = (id) => (S.text[id] || "").trim();
-
-  // Deckblatt
-  text("Fachgespräch AP2: Fragen und Antworten", { g: 20, fett: true, nach: 2 });
-  text("Kaufleute für Büromanagement, Marketing und Vertrieb, Personalwirtschaft", { g: 11, farbe: leise, nach: 4 });
-  if (S.name.trim()) text("Name: " + S.name.trim(), { nach: 0.5 });
-  text("Erstellt am " + new Date().toLocaleDateString("de-DE"), { nach: 0.5 });
-  const standY = y, standSeite = doc.getNumberOfPages();
-  y += 9;
-  text("Auftrag an die KI", { g: 13, fett: true, farbe: gruen, nach: 2 });
-  AUFTRAG().forEach((z) => text(z, { nach: 1.8 }));
-
-  if (o.aufgaben) {
-    const ks = D.kapitel.map((k) => [k, k.aufgaben.filter((a) => will(a.id))]).filter(([, a]) => a.length);
-    if (ks.length) {
-      teil("Teil 1: Aufgaben nach Kapiteln");
-      ks.forEach(([k, a]) => { kap(`${k.id} ${k.titel} (${teilVon(k.id).titel})`); a.forEach((x) => frage(x.id, x.frage, T(x.id), x.loesung, S.status[x.id])); });
-    }
-  }
-  if (o.fragen) {
-    const gr = [["Marketing und Vertrieb", D.fragen.V], ["Personalwirtschaft", D.fragen.P]].map(([t, f]) => [t, f.filter((x) => will(x.id))]).filter(([, f]) => f.length);
-    if (gr.length) { teil("Teil 2: Typische Prüferfragen"); gr.forEach(([t, f]) => { kap(t); f.forEach((x) => frage(x.id.replace("F", ""), x.frage, T(x.id), x.loesung, S.status[x.id])); }); }
-  }
-  if (o.faelle) {
-    const fs = D.faelle.filter((f) => !o.nurBearbeitet || Object.keys(S.text).some((k) => k.startsWith(f.id + ".") && hat(k)));
-    if (fs.length) {
-      teil("Teil 3: Fallaufgaben");
-      fs.forEach((f) => {
-        kap(`Fall ${f.id}: ${f.titel} (${fallTeil(f)})`);
-        text("Ausgangssituation: " + f.lage);
-        f.auftraege.forEach((a, i) => text(`Arbeitsauftrag ${i + 1}: ${a}`, { ein: 4, nach: 0.8 }));
-        y += 2;
-        D.schritte.forEach(([t], i) => frage(`${f.id}, Schritt ${i + 1}:`, t, T(`${f.id}.s${i + 1}`)));
-        frage(`${f.id}, Vortrag:`, "Stelle Aufgabe und Lösungsweg vor.", T(f.id + ".v"));
-        f.nachfragen.forEach((n, i) => frage(`${f.id}, Nachfrage ${i + 1}:`, n.frage, T(n.id), n.loesung, S.status[n.id]));
-        const w = Object.entries(S.wertung[f.id] || {}).filter(([, v]) => v);
-        if (S.laeufe[f.id]) text("Checkliste zum Vortrag: " + (offenePunkte(f).length ? "Das hat noch gefehlt: " + offenePunkte(f).map((i) => f.punkte[i]).join("; ") : "alle Punkte genannt"), { g: 9, farbe: leise });
-        if (w.length) text("Selbstbewertung (1 sehr gut bis 5 sehr schwach): " + w.map(([i, v]) => `${D.kriterien[i]}: ${v}`).join("; "), { g: 9, farbe: leise });
-        if (o.loesungen && Object.keys(S.text).some((k) => k.startsWith(f.id + ".") && hat(k))) text("Lösungsskizze: " + f.loesung, { g: 9, farbe: leise });
-      });
-    }
-  }
-  if (o.quiz) {
-    const q = D.quiz.filter((x) => !o.nurBearbeitet || S.quiz[x.id]);
-    if (q.length) {
-      teil("Teil 4: Quiz");
-      text("Das Quiz ist schon automatisch ausgewertet. Es zeigt die letzte Antwort zu jeder Frage.", { farbe: leise, nach: 3 });
-      let letztes = "";
-      q.forEach((x) => {
-        if (x.k !== letztes) { letztes = x.k; kap(`${x.k} ${kapitel(x.k).titel}`); }
-        const s = S.quiz[x.id];
-        const r = x.art === "wahl" ? x.r : x.art === "ordnen" ? x.r.join(" > ") : x.r.map(([a, b]) => `${a}: ${b}`).join("; ");
-        nFragen++;
-        if (s) nAntworten++;
-        text(x.f, { fett: true, nach: 0.8, halte: 6 });
-        text(s ? `Antwort: ${s.a} (${s.r ? "richtig" : "falsch"})` : "Antwort: (nicht beantwortet)", { ein: 4, nach: 0.8, farbe: s ? undefined : leise });
-        if (s && !s.r) text("Richtig: " + r, { ein: 4, nach: 0.8, farbe: leise });
-        y += 1.8;
-      });
-    }
-  }
-  if (o.rechnen && S.rechnen.length) {
-    teil("Teil 5: Rechentrainer");
-    S.rechnen.forEach((r, i) => {
-      nFragen++; nAntworten++;
-      text(`${i + 1}  ${r.t}: ${r.f}`, { fett: true, nach: 0.8, halte: 6 });
-      text(`Antwort: ${r.a} (${r.ok ? "richtig" : "falsch"})`, { ein: 4, nach: 0.8 });
-      text("Rechenweg: " + r.l, { g: 9, ein: 4, farbe: leise, nach: 3 });
-    });
-  }
-  const seiten = doc.getNumberOfPages();
-  doc.setPage(standSeite).setFont("helvetica", "normal").setFontSize(10).setTextColor(23, 35, 29);
-  doc.text(`Beantwortet: ${nAntworten} von ${nFragen} Fragen in diesem Dokument`, L, standY + 3.6);
-  for (let i = 1; i <= seiten; i++) {
-    doc.setPage(i).setFont("helvetica", "normal").setFontSize(8).setTextColor(...leise);
-    doc.text(`Seite ${i} von ${seiten}`, L + B, 289, { align: "right" });
-    doc.text("Prüfungstrainer Fachgespräch, bueni.info", L, 289);
-  }
-  doc.setProperties({ title: "Fachgespräch AP2: Fragen und Antworten" });
-  return doc.output("blob");
-}
-
-const pdfWahl = { aufgaben: true, fragen: true, faelle: true, quiz: true, rechnen: true, nurBearbeitet: false, loesungen: true };
-const heute = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-"); };
+/* ---------- Lernstand ---------- */
+const heute = () => isoTag(new Date());
 function sichere(blob, name) {
   const a = h("a", { href: URL.createObjectURL(blob), download: name });
   document.body.append(a);
@@ -1049,71 +551,57 @@ function sichere(blob, name) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
-
-function seiteAuswertung(ziel) {
-  ladePDF().catch(() => {});
+// Einen anderen Stand übernehmen: aus einer Datei oder einen leeren. Ein leerer gilt nicht als Änderung, außer für den Lerncode.
+function uebernimm(neu, leeren) {
+  S = neu;
+  runde = stapel = fgZiehung = null;
+  heuteOffen = false;
+  zieheUm();
+  if (AB) S.geleert = Date.now(); // damit nicht zurückkommt, was auf dem Server noch steht
+  if (leeren && !AB) speichere(); else schreibe();
+  zeige();
+}
+function lernstand() {
   const status = h("p", { className: "hinweis", role: "status" });
-  const box = (k, t) => h("label", { className: "haken" }, h("input", { type: "checkbox", checked: pdfWahl[k], onchange: (e) => { pdfWahl[k] = e.target.checked; } }), h("span", {}, t));
-  const mache = async (teilen) => {
-    status.textContent = "Das PDF wird erstellt.";
-    try {
-      schreibe();
-      await ladePDF();
-      const blob = bauePDF(pdfWahl);
-      const name = `Fachgespraech-Antworten-${heute()}.pdf`;
-      if (teilen) {
-        await navigator.share({ files: [new File([blob], name, { type: "application/pdf" })] });
-        status.textContent = "";
-      } else {
-        sichere(blob, name);
-        status.textContent = `${name} wurde erstellt. Lade es in Claude, ChatGPT oder eine andere KI hoch. Der Prüfauftrag steht schon auf der ersten Seite.`;
-      }
-    } catch (e) {
-      status.textContent = e.name === "AbortError" ? "" : e.message === "jspdf" ? "Das PDF-Modul konnte nicht geladen werden. Prüfe die Verbindung und versuch es noch einmal." : "Das PDF konnte nicht erstellt werden. Versuch es noch einmal.";
-      if (e.name !== "AbortError") console.error(e);
-    }
-  };
-  const kannTeilen = (() => { try { return navigator.canShare?.({ files: [new File([""], "x.pdf", { type: "application/pdf" })] }); } catch { return false; } })();
-  const schwach = D.kapitel.map((k) => {
-    const q = D.quiz.filter((x) => x.k === k.id && S.quiz[x.id]);
-    const falsch = q.filter((x) => !S.quiz[x.id].r).length;
-    const ueben = k.aufgaben.filter((a) => S.status[a.id] === "ueben").length;
-    return { k, falsch, ueben, w: falsch + ueben };
-  }).filter((x) => x.w).sort((a, b) => b.w - a.w).slice(0, 5);
-  const wort = (n, e, m) => (n ? `${n} ${n === 1 ? e : m}` : "");
   const datei = h("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: async () => {
     try {
       const neu = JSON.parse(await datei.files[0].text());
-      if (neu.v !== 1 || typeof neu.text !== "object") throw 0;
-      if (!confirm("Der gespeicherte Stand ersetzt alles, was hier gerade steht. Fortfahren?")) return;
-      S = { ...LEER(), ...neu };
-      heuteOffen = false;
-      schreibe();
-      zeige();
-    } catch { sicherStatus.textContent = "Diese Datei ist kein Lernstand aus diesem Trainer."; }
+      if (![1, 2].includes(neu.v) || typeof neu.text !== "object") throw 0;
+      if (confirm("Der gespeicherte Stand ersetzt alles, was hier gerade steht. Fortfahren?")) uebernimm({ ...LEER(), ...neu });
+    } catch { status.textContent = "Diese Datei ist kein Lernstand aus diesem Trainer."; }
+    datei.value = "";
   } });
-  const sicherStatus = h("p", { className: "hinweis", role: "status" });
-
-  ziel.append(
-    h("p", { className: "unterzeile" }, "Das PDF enthält alle Fragen mit deinen Antworten. Auf der ersten Seite steht ein fertiger Prüfauftrag, du musst die Datei also nur noch in eine KI hochladen."),
-    h("div", { className: "felder oben" }, h("label", { className: "eingabe" }, "Name im PDF (freiwillig)", h("input", { type: "text", value: S.name, autocomplete: "off", oninput: (e) => { S.name = e.target.value; merke(); } }))),
-    h("fieldset", {}, h("legend", {}, "Was soll hinein?"), box("aufgaben", "Aufgaben aus allen Kapiteln"), box("fragen", "Prüferfragen"), box("faelle", "Fallaufgaben"), box("quiz", "Quizfragen mit Ergebnis"), box("rechnen", "Rechentrainer")),
-    h("fieldset", {}, h("legend", {}, "Umfang"), box("nurBearbeitet", "Nur beantwortete Fragen, das PDF wird viel kürzer"), box("loesungen", "Musterlösungen zu beantworteten Fragen mitgeben, die KI prüft dann genauer")),
-    h("div", { className: "knoepfe" }, knopf("PDF erstellen", () => mache(false), "voll"),
-      kannTeilen ? knopf("PDF direkt teilen", () => mache(true)) : "",
-      knopf("Prüfauftrag kopieren", async () => { try { await navigator.clipboard.writeText(AUFTRAG().join("\n")); status.textContent = "Der Prüfauftrag ist kopiert."; } catch { status.textContent = "Kopieren hat nicht geklappt. Der Auftrag steht auch auf der ersten Seite im PDF."; } })),
-    status,
-    h("p", { className: "hinweis" }, "Schreib keine Namen, Kundendaten oder Betriebsgeheimnisse in deine Antworten, wenn du das PDF in eine KI lädst."),
-    abschnitt("Das solltest du wiederholen", schwach.length ? schwach.map(({ k, falsch, ueben }) => h("a", { className: "zeile", href: "#lernen/" + k.id }, h("h3", {}, `${k.id} ${k.titel}`), h("p", {}, [wort(falsch, "falsche Quizantwort", "falsche Quizantworten"), wort(ueben, "Aufgabe zum Wiederholen", "Aufgaben zum Wiederholen")].filter(Boolean).join(", ")))) : h("div", { className: "zeile" }, h("p", {}, "Hier erscheinen Themen, bei denen du im Quiz falsch lagst oder „Nochmal üben“ gewählt hast."))),
-    abschnitt("Lernstand sichern", h("div", { className: "zeile" },
-      h("p", {}, "Dein Stand liegt nur in diesem Browser. Safari löscht ihn, wenn du die Seite länger nicht öffnest. Sichere ihn als Datei, auch um auf einem anderen Gerät weiterzumachen."),
-      h("div", { className: "knoepfe" }, knopf("Lernstand speichern", () => { sichere(new Blob([JSON.stringify(S)], { type: "application/json" }), `Lernstand-Fachgespraech-${heute()}.json`); sicherStatus.textContent = "Der Lernstand wurde als Datei gespeichert."; }),
-        knopf("Lernstand laden", () => datei.click()),
-        knopf("Alles löschen", () => { if (confirm("Wirklich alle Antworten und Ergebnisse löschen? Das lässt sich nicht rückgängig machen.")) { S = LEER(); runde = stapel = ziehung = null; heuteOffen = false; stoppeZeit(); verwerfeAufnahmen(); schreibe(); zeige(); } }, "warnung")), datei, sicherStatus)));
+  return [codeBlock(), h("div", { className: "zeile" }, h("h3", {}, "Sicherungsdatei"),
+    h("p", {}, "Eine Kopie für dich. Ohne Lerncode liegt dein Stand nur in diesem Browser, und Safari löscht ihn, wenn du die Seite länger nicht öffnest."),
+    h("div", { className: "knoepfe" }, knopf("Als Datei sichern", () => { sichere(new Blob([JSON.stringify(S)], { type: "application/json" }), `Lernstand-Fachgespraech-${heute()}.json`); status.textContent = "Der Lernstand wurde als Datei gespeichert."; }),
+      knopf("Datei laden", () => datei.click()),
+      knopf("Alles löschen", () => { if (confirm("Wirklich alle Gespräche, Antworten und Ergebnisse löschen?" + (AB ? " Das gilt für alle Geräte mit deinem Lerncode." : "") + " Das lässt sich nicht rückgängig machen.")) uebernimm(LEER(), true); }, "warnung")), datei, status,
+    S.kiGespraech ? h("p", {}, "Du hast zugestimmt, dass die KI deine Antworten prüft. ", h("button", { type: "button", className: "textknopf im-satz", onclick: () => { S.kiGespraech = false; schreibe(); zeige(); } }, "Zustimmung zurückziehen")) : "")];
 }
 
 /* ---------- Navigation ---------- */
-const TABS = [["uebersicht", "Übersicht", seiteUebersicht], ["heute", "Heute", seiteHeute], ["lernen", "Lernen", seiteLernen], ["quiz", "Quiz", seiteQuiz], ["karten", "Karten", seiteKarten], ["rechnen", "Rechnen", seiteRechnen], ["faelle", "Fälle", seiteFaelle], ["fragen", "Prüferfragen", seiteFragen], ["nachschlagen", "Nachschlagen", seiteNachschlagen], ["auswertung", "Auswertung und PDF", seiteAuswertung]];
+const TABS = [["gespraech", "Fachgespräch"], ["kurs", "Mein Kurs"], ["verlauf", "Verlauf"], ["stoff", "Stoff"]];
+// Adresse hinter dem # -> [Bereich, Überschrift, Seite]
+const SEITEN = {
+  gespraech: ["gespraech", "", seiteGespraech], kurs: ["kurs", "", seiteKurs], heute: ["kurs", "", seiteHeute], verlauf: ["verlauf", "Verlauf", seiteVerlauf],
+  stoff: ["stoff", "Stoff", seiteStoff], lernen: ["stoff", "", seiteKapitel], quiz: ["stoff", "Quiz", seiteQuiz], karten: ["stoff", "Karteikarten", seiteKarten],
+  rechnen: ["stoff", "Rechnen", seiteRechnen], fragen: ["stoff", "Prüferfragen", seiteFragen], nachschlagen: ["stoff", "Nachschlagen", seiteNachschlagen]
+};
+// Adressen von früher führen dorthin, wo die Inhalte jetzt stehen.
+const FRUEHER = { faelle: "gespraech", uebersicht: "verlauf", auswertung: "verlauf" };
+function wohin() {
+  const [seite, id] = decodeURIComponent(location.hash.slice(1)).split("/");
+  // Link mit Lerncode: Der Code kommt ins Eingabefeld und verschwindet aus der Adresse.
+  if (seite === "code") {
+    if (!AB) codeOffen = codeLies(id || "");
+    history.replaceState(history.state, "", "#verlauf");
+    requestAnimationFrame(() => $("lerncode")?.scrollIntoView({ block: "center", behavior: "instant" }));
+    return ["verlauf"];
+  }
+  const neu = FRUEHER[seite] || (seite === "heute" && !heuteDa() ? "kurs" : seite === "lernen" && !kapitel(id) ? "stoff" : "");
+  if (neu) history.replaceState(history.state, "", "#" + neu);
+  return neu ? [neu] : SEITEN[seite] ? [seite, id] : ["gespraech"];
+}
 
 let gezeigtAm = ""; // Lerntag, zu dem die Seite gerade gehört
 // Zum Anfang des Inhalts unter der Leiste mit den Bereichen, mit etwas Luft über der Überschrift.
@@ -1124,21 +612,23 @@ function nachOben(genau = false) {
 }
 
 function zeige() {
-  const [tab, id] = decodeURIComponent(location.hash.slice(1)).split("/");
-  const t = TABS.find((x) => x[0] === tab) || TABS[0];
+  const [seite, id] = wohin(), [bereich, titel, baue] = SEITEN[seite];
   const ziel = $("inhalt");
-  if (mikro && !(inPruefung() && S.pruefung.phase > 1)) mikroAus(); // Mikrofon nie außerhalb des Gesprächs anlassen
-  bleibWach(inPruefung());
-  ziel.dataset.tab = t[0];
+  stumm();
+  mikroAus();
+  bleibWach(fgAktiv());
+  ziel.dataset.seite = seite;
   ziel.replaceChildren();
   ziel.append = (...kinder) => Element.prototype.append.apply(ziel, kinder.flat(9)); // nimmt auch Listen an
-  const laeuft = (t[0] === "quiz" && runde) || (t[0] === "karten" && stapel) || (t[0] === "heute" && heuteLaeuft());
+  const laeuft = (seite === "quiz" && runde) || (seite === "karten" && stapel);
   gezeigtAm = bezugstag();
-  ziel.classList.toggle("im-paket", t[0] === "heute" && heuteLaeuft());
-  if (t !== TABS[0] && !id && !laeuft) ziel.append(h("h2", { className: "gross" }, t[1]));
-  t[2](ziel, id);
+  ziel.classList.toggle("im-paket", seite === "heute" && heuteLaeuft());
+  if (titel && bereich === "stoff" && seite !== "stoff" && !laeuft) ziel.append(h("a", { className: "zurueck", href: "#stoff" }, "Stoff"));
+  if (titel && !laeuft) ziel.append(h("h2", { className: "gross" }, titel));
+  baue(ziel, id);
+  document.body.classList.toggle("im-gespraech", fgAktiv() || kursImGespraech());
   document.querySelectorAll("#reiter a").forEach((a) => {
-    if (a.dataset.tab === t[0]) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    if (a.dataset.tab === bereich) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
   zeigeReiter();
 }
@@ -1151,17 +641,18 @@ function zeigeReiter() {
 
 async function starteTrainer() {
   S = lade();
+  gespeichert = JSON.stringify(S);
   await ladeKI();
   $("reiter").append(...TABS.map(([k, t]) => h("a", { href: "#" + k, "data-tab": k }, t)));
   try {
     const r = await fetch("/lernen-daten.json?v=" + VERSION);
     if (!r.ok) throw 0;
-    D = await r.json();
+    D = JSON.parse(await r.text(), festeTexte);
   } catch {
     $("inhalt").append(h("p", { className: "unterzeile" }, "Die Lerninhalte konnten nicht geladen werden. Prüfe die Verbindung und lade die Seite neu."));
     return;
   }
-  $("zeit-stopp").onclick = () => { if (S.pruefung && zeit?.art !== "auf") { S.pruefung.stopp = true; merke(); } stoppeZeit(); };
+  zieheUm();
   // Neue Seiten beginnen oben, „Zurück“ führt an die Stelle, an der man war. Jeder Eintrag im Verlauf bekommt dafür eine Nummer.
   const stellen = new Map();
   let eintrag = 0;
@@ -1183,10 +674,11 @@ async function starteTrainer() {
   addEventListener("pagehide", schreibe);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return schreibe();
-    bleibWach(inPruefung());
+    bleibWach(fgAktiv());
     // Seite über Nacht offen gelassen: neues Paket und neuen Tag anzeigen.
-    if (gezeigtAm !== bezugstag() && ["uebersicht", "heute"].includes($("inhalt").dataset.tab)) zeige();
+    if (gezeigtAm !== bezugstag() && ["kurs", "heute"].includes($("inhalt").dataset.seite)) zeige();
   });
   zeige();
+  abStart();
   document.fonts?.ready.then(zeigeReiter); // mit der richtigen Schrift sind die Wörter anders breit
 }
