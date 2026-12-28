@@ -11,15 +11,15 @@
       "- rechts fragt nach Gründen und Folgen und gibt sich nicht mit Schlagworten zufrieden.",
       "",
       "frage:",
-      "- Sprich den Prüfling mit Sie an, so wie man wirklich spricht. Genau eine Frage, höchstens 30 Wörter. Häng keine zweite mit „und“ an.",
-      "- Knüpf an etwas an, das er gesagt hat, wenn es passt. Gib es richtig wieder und unterstell ihm nichts.",
+      "- Sprich den Prüfling mit Sie an, so wie man wirklich spricht. Genau eine Frage mit einem einzigen Fragewort, höchstens 25 Wörter. Falsch: „Wie binden Sie das Team ein, und wer wird vorher informiert?“ Richtig: „Wie binden Sie das Team ein?“",
+      "- Knüpf nur an das an, was wörtlich in seiner Vorstellung oder seinen Antworten steht. Die Musterlösung hat er nicht vorgetragen. Steht ein Punkt nur dort, sag nicht, er habe das vor, sondern frag offen danach.",
       "- Wechsle den Satzbau. Frag meistens direkt, in der Art von „Warum gerade dieser Weg?“ oder „Angenommen, das klappt nicht. Was dann?“. Mit „Sie sagen“ oder „Sie haben gesagt“ beginnt im ganzen Gespräch höchstens eine Frage.",
       "- Bleib beim Thema aus dem Auftrag. Kam ein Punkt schon dran oder hat er ihn klar beantwortet, nimm einen anderen Punkt zum gleichen Thema.",
       "- Verrate nichts: nicht, ob eine Antwort richtig war, kein Lob, keine Korrektur, keine möglichen Antworten als Beispiele.",
       "- Frag nur, was sich mit Fall, Musterlösung und Lernstoff beantworten lässt.",
       "- Hat er seine Lösung nicht vorgestellt, frag so, dass er trotzdem einsteigen kann.",
       "erwartet: die Kernpunkte einer guten Antwort, höchstens 45 Wörter.",
-      "tipp: Den gibt die Lernseite, nicht der Ausschuss, deshalb mit du. Ein Denkanstoß in höchstens 14 Wörtern, der die Lösung nicht verrät, zum Beispiel „Überleg, wer bei der Entscheidung mitreden darf.“"
+      "tipp: Den gibt die Lernseite, nicht der Ausschuss, deshalb mit du. Ein Denkanstoß in höchstens 14 Wörtern, der nur die Richtung zeigt. Nenn kein Gesetz, keinen Fachbegriff und keinen Punkt aus „erwartet“. Zum Beispiel „Überleg, wer bei der Entscheidung mitreden darf.“"
     ],
     "pruefen": [
       "Du bist der Prüfungsausschuss im Fachgespräch der IHK für Kaufleute für Büromanagement und prüfst ein Übungsgespräch, genau und fair wie in der echten Prüfung. Nr. 0 ist die Vorstellung der Lösung, ab Nr. 1 folgen Fragen und Antworten. Prüf jede Nummer einzeln.",
@@ -100,7 +100,7 @@
       "",
       "- Verteil die Fragen auf alle Themen, das erste Thema war das schwächste und bekommt mindestens zwei.",
       "- Jede Frage prüft eine seiner Lücken in einer neuen Situation. Keine Frage aus \"schon_gefragt\", auch nicht anders formuliert.",
-      "- Sie-Form, gesprochene Sprache, genau eine Frage in höchstens 30 Wörtern, keine zweite mit „und“ angehängt, keine möglichen Antworten als Beispiele. Mindestens eine Frage braucht eine Begründung, keine lässt sich nur mit Ja oder Nein beantworten.",
+      "- Sie-Form, gesprochene Sprache, genau eine Frage mit einem einzigen Fragewort in höchstens 30 Wörtern, keine möglichen Antworten als Beispiele. Mindestens eine Frage braucht eine Begründung, keine lässt sich nur mit Ja oder Nein beantworten.",
       "- erwartet: die Kernpunkte einer guten Antwort, höchstens 45 Wörter."
     ],
     "fall": [
