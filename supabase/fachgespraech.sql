@@ -111,3 +111,6 @@ as $$
 $$;
 revoke execute on function public.fg_stand_loesche(text) from public, anon, authenticated;
 grant execute on function public.fg_stand_loesche(text) to service_role;
+
+-- Damit die neuen Funktionen sofort erreichbar sind.
+notify pgrst, 'reload schema';

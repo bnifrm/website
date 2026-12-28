@@ -140,9 +140,18 @@ async function frageKI({ modell, auftrag, inhalt, schema, max, zeit, aufwand, oh
       throw new Error(grund);
     }
     const d = await r.json();
+    // Selten passt die Antwort nicht ins Format: einmal neu fragen, wenn noch genug Zeit ist.
+    if (d.stop_reason === "schema_enforcement_failed" && versuch === 1 && ende - Date.now() > zeit / 2) continue;
     if (d.stop_reason !== "end_turn") throw new Error(`KI ${modell}: Abbruch ${d.stop_reason}`);
-    return JSON.parse(d.content.filter((b: Daten) => b.type === "text").map((b: Daten) => b.text).join(""));
+    return gleicheAn(JSON.parse(d.content.filter((b: Daten) => b.type === "text").at(-1)?.text ?? ""), schema);
   }
+}
+// Feste Werte wie "stark" oder "B9" schreibt Haiku manchmal anders groß oder klein als vorgegeben.
+function gleicheAn(x: any, s: Daten): any {
+  if (s.enum) return s.enum.find((e: string) => e.toLowerCase() === String(x).toLowerCase()) ?? x;
+  if (s.items) return x.map((y: unknown) => gleicheAn(y, s.items));
+  if (s.properties) return Object.fromEntries(Object.entries(s.properties).map(([k, t]) => [k, gleicheAn(x[k], t as Daten)]));
+  return x;
 }
 const T = { type: "string" }, Z = { type: "integer" }, J = { type: "boolean" };
 const eins = (...werte: string[]) => ({ type: "string", enum: werte });
