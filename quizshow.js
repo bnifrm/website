@@ -499,25 +499,34 @@ function starteQuizshow(ziel, version) {
       return;
     }
     name.blur(); // schließt die Bildschirmtastatur
+    // Vor der ersten Runde steht der Kandidat schon auf der Bühne oder kommt gerade herein, dann macht er da weiter.
+    const { x, haltung, phase, schwung } = spieler, bild = wandbild, vorschau = zustand === "bereit";
     setzeZurueck();
     if (!figurNeu) loseFigur();
     figurNeu = false;
     zuletztLevel = 0;
     neueSitzungsrunde();
-    zustand = "weg";
-    zeigeBereich("tafel");
-    zeigeLeiste();
-    vollbild(true);
-    weiter();
-    Ton.spiele("start");
-    if (probe && (probe <= LEVEL || gibtHoelle())) {
-      if (probe > LEVEL) { rueck = LEVEL; betreteHoelle(true); }
-      tisch = hoelle ? probe - LEVEL - 1 : probe - 1;
-      spieler.x = tisch * ABSTAND + STEHT;
-      stelleKamera();
-    }
-    if (!ruhig) { spieler.auftritt = true; spieler.x = Math.max(spieler.x - 420, Math.min(spieler.x - 190, kamera - breite / 2 - 34)); } // Auftritt von links
-    laufeZu(tisch);
+    zieheBuehne(() => {
+      zustand = "weg";
+      zeigeBereich("tafel");
+      zeigeLeiste();
+      vollbild(true);
+      weiter();
+      Ton.spiele("start");
+      if (probe && (probe <= LEVEL || gibtHoelle())) {
+        if (probe > LEVEL) { rueck = LEVEL; betreteHoelle(true); }
+        tisch = hoelle ? probe - LEVEL - 1 : probe - 1;
+        spieler.x = tisch * ABSTAND + STEHT;
+        stelleKamera();
+      }
+      if (!ruhig) {
+        if (vorschau && !probe) { Object.assign(spieler, { x, haltung, phase, schwung }); wandbild = bild; }
+        else spieler.x = Math.max(spieler.x - 420, Math.min(spieler.x - 190, kamera - breite / 2 - 34)); // Auftritt von links
+        spieler.auftritt = spieler.x < STEHT - 1 || Boolean(probe);
+      }
+      laufeZu(tisch, undefined, 1150);
+    }, vorschau ? BALKEN : 0);
+    if (!weg && !ruhig) { laune = "froh"; jubel = uhr; } // Freudensprung zur Begrüßung
     zeigeTitel(figur.name, "Deine Figur", "klein");
     spaeter(2300, () => { if (!szene && !ueberschrift.classList.contains("blitz")) zeigeTitel(); });
   }
@@ -712,7 +721,8 @@ function starteQuizshow(ziel, version) {
     if (g.haltung) Studio.bewege(g.haltung, dt, { uhr, tempo: g.tempo, phase: g.phase });
   }
 
-  function laufeZu(neuerTisch, ansagen) {
+  // vorlauf: Ist er schon am Tisch, kommt die Frage nach so vielen Millisekunden
+  function laufeZu(neuerTisch, ansagen, vorlauf = 350) {
     tisch = neuerTisch;
     zustand = "weg";
     tafel.classList.remove("da");
@@ -731,7 +741,7 @@ function starteQuizshow(ziel, version) {
       spieler.x = bis;
       stelleKamera();
       zeigeWand(level);
-      spaeter(350, stelleFrage);
+      spaeter(ruhig ? 350 : vorlauf, () => { laune = "neutral"; stelleFrage(); });
       return;
     }
     if (strecke > 200) zeigeWand("pfeil", { x: spieler.x + BLICK + (zurueck ? -1 : 1) * Math.min(230, strecke * 0.6), spiegel: zurueck });
@@ -883,19 +893,22 @@ function starteQuizshow(ziel, version) {
   function film(art, mehr) {
     zustand = "szene";
     szene = { art, zeit: uhr, ...mehr };
-    unten.hidden = true;
-    box.classList.add("film");
     tafel.classList.remove("da");
+    naechstes.replaceChildren();
     zeigeLeiste();
+    const auf = () => zieheBuehne(() => { unten.hidden = true; box.classList.add("film"); });
+    if (ruhig || box.classList.contains("film")) auf(); else spaeter(170, auf); // erst blendet die Frage aus
   }
   function filmEnde(zuTisch) {
     szene = null;
     zeigeTitel();
-    box.classList.remove("film");
-    unten.hidden = false;
     spieler.zappelt = false;
     spieler.hoch = spieler.dreh = 0;
-    laufeZu(zuTisch);
+    zieheBuehne(() => {
+      box.classList.remove("film");
+      unten.hidden = false;
+      laufeZu(zuTisch, undefined, 800);
+    });
   }
 
   // Nach dem 10. Tisch: Die Bühne bebt, unter dem Kandidaten geht ein Loch auf, und er landet in der Hölle.
@@ -1034,10 +1047,8 @@ function starteQuizshow(ziel, version) {
   function ende(abgebrochen) {
     const level = levelVon(tisch);
     const verschlungen = hoelle && !abgebrochen;
-    treffen.hidden = true;
     gast = null;
     szene = hoelle ? { art: verschlungen ? "satt" : "ruhe", zeit: uhr } : null;
-    box.classList.remove("film");
     zeigeTitel();
     schuss = -9999;
     spieler.zappelt = false;
@@ -1093,9 +1104,13 @@ function starteQuizshow(ziel, version) {
       });
       ergebnis.append(el("h3", "", "Das kannst du nochmal üben"), liste);
     }
-    zeigeBereich("ergebnis");
+    zieheBuehne(() => {
+      treffen.hidden = true;
+      box.classList.remove("film");
+      zeigeBereich("ergebnis");
+      zeigeLeiste();
+    });
     ergebnis.scrollTop = 0;
-    zeigeLeiste();
     titel.focus({ preventScroll: true });
   }
 
@@ -1172,7 +1187,7 @@ function starteQuizshow(ziel, version) {
 
   // Zwischen zwei Fragen steht unten, wohin es geht. Die Levelzahl rollt wie ein Zählwerk von der alten zur neuen.
   let zuletztLevel = 0;
-  const blendeEin = () => { if (!ruhig) naechstes.animate?.([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 260, delay: 130, easing: "ease-out", fill: "backwards" }); }; // erst wenn die Frage weg ist
+  const blendeEin = () => { if (!ruhig) naechstes.animate?.([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 260, delay: 130, easing: "ease-out", fill: "backwards" }); }; // erst wenn die Frage weg ist
   function rolleLevel(level, davor, danach, dauer) {
     const liste = [];
     for (let l = zuletztLevel || level; l !== level; l += Math.sign(level - l)) liste.push(l);
@@ -1196,6 +1211,23 @@ function starteQuizshow(ziel, version) {
     box.classList.add("rueckt");
     const film = unten.animate([{ height: vorher + "px" }, { height: nachher + "px" }], { duration: 300, easing: "cubic-bezier(0.3, 0, 0.15, 1)" });
     film.onfinish = film.oncancel = () => box.classList.remove("rueckt");
+  }
+  // Ändert tun() die Größe der Bühne, zieht sie sich weich von der alten auf die neue Fläche. knopf: Höhe des Startknopfs, der unten auf der Bühne lag
+  let zug = null;
+  function zieheBuehne(tun, knopf = 0) {
+    const alt = buehne.getBoundingClientRect();
+    zug?.cancel();
+    zug = null;
+    box.classList.remove("zieht");
+    tun();
+    const neu = buehne.getBoundingClientRect(), mass = getComputedStyle(buehne);
+    const fehlt = { marginTop: alt.top - neu.top, marginRight: neu.right - alt.right, marginBottom: neu.bottom - alt.bottom + knopf, marginLeft: alt.left - neu.left };
+    if (ruhig || !buehne.animate || !Object.values(fehlt).some((px) => Math.abs(px) > 2)) return;
+    const von = {}, bis = {};
+    for (const seite in fehlt) { const px = parseFloat(mass[seite]) || 0; bis[seite] = px + "px"; von[seite] = px + fehlt[seite] + "px"; }
+    box.classList.add("zieht"); // die Bühne liegt so lange über Frage und Ergebnis
+    zug = buehne.animate([von, bis], { duration: 460, easing: "cubic-bezier(0.45, 0, 0.15, 1)" });
+    zug.onfinish = () => box.classList.remove("zieht");
   }
   const sage = (gross, klein) => { naechstes.replaceChildren(el("strong", "", gross), el("span", "", klein)); blendeEin(); };
 
@@ -1734,9 +1766,10 @@ function starteQuizshow(ziel, version) {
   }
   function stelleSicht() {
     const b = buehne.clientWidth, h = buehne.clientHeight, spielt = box.classList.contains("spielt");
-    const leiste = spielt ? wegleiste.offsetHeight : 0; // das Namensschild an der Tafel soll nicht dahinter verschwinden
-    nah = spielt ? Math.min((h - leiste) / (HOCH - (leiste ? 10 : 0)), b / 390) : Math.min((h - BALKEN) / HOCH, b / 390);
-    zoomWeit = Math.min(1, h / 500 / nah);
+    const leiste = spielt ? Math.max(0, wegleiste.getBoundingClientRect().bottom - buehne.getBoundingClientRect().top) : 0; // so weit ragen die zehn Kästchen herein, sie fahren von oben ein
+    nah = spielt ? Math.min((h - leiste) / (HOCH - Math.min(10, leiste)), b / 390) : Math.min((h - BALKEN) / HOCH, b / 390);
+    const ganz = box.getBoundingClientRect().bottom - buehne.getBoundingClientRect().top; // so hoch wird die Bühne im Film
+    zoomWeit = Math.min(1, ganz / 500 / Math.min(ganz / HOCH, box.clientWidth / 390));
     const einheit = nah * zoom; // Pixel pro Bühneneinheit
     rand = spielt ? 0 : BALKEN / einheit;
     breite = b / einheit;
@@ -1775,6 +1808,7 @@ function starteQuizshow(ziel, version) {
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
   window.addEventListener("blur", pause);
   new ResizeObserver(passeGroesseAn).observe(buehne);
+  ["animationend", "transitionend"].forEach((was) => wegleiste.addEventListener(was, (e) => { if (e.target === wegleiste) passeGroesseAn(); }));
   stil.addEventListener("load", passeGroesseAn);
   document.fonts?.load('800 46px "Fira Sans Condensed"').then(() => male(), () => {});
   Studio.nachts.addEventListener?.("change", () => male());
