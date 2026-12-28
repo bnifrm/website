@@ -53,6 +53,7 @@ function mikroAus() { hoertZu?.abort(); hoertZu = null; }
 function mitMikro(eingabe, feld, stand) {
   if (!Spracherkennung) return eingabe;
   const knopf = h("button", { type: "button", className: "mikro", "aria-label": "Antwort einsprechen", "aria-pressed": "false" }, h("span", { "aria-hidden": "true" }));
+  feld.rows = Math.max(2, feld.rows - 2); // der Knopf braucht zwei Zeilen
   const sage = (t) => { stand.textContent = t; };
   const male = (an) => { knopf.setAttribute("aria-pressed", String(an)); knopf.setAttribute("aria-label", an ? "Einsprechen beenden" : "Antwort einsprechen"); };
   knopf.onclick = () => {

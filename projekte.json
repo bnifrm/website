@@ -40,9 +40,19 @@
     "beschreibung": "Lernseite für die mündliche Prüfung der Kaufleute für Büromanagement, für alle frei nutzbar.",
     "technik": [
       "JavaScript",
+      "Supabase",
       "Claude"
     ],
     "eintraege": [
+      {
+        "datum": "2026-12-28",
+        "titel": "v1.2 – Fachgespräch mit KI-Prüfern",
+        "tag": "Update",
+        "notizen": "Drei KI-Prüfer haken bei deinen Antworten nach, eine eigene KI vergibt danach Punkte, Note und Feedback.\nAus deinen Fehlern entsteht ein Lernkurs mit Erklärung, Übungen und Nachprüfung.\nVier Bereiche statt zehn Reiter: Fachgespräch, Mein Kurs, Verlauf und Stoff.\nMit einem Lerncode geht es auf jedem Gerät weiter, ohne Konto.\nFragen lassen sich vorlesen, Antworten einsprechen, und auf Wunsch schreibt die KI neue Fälle.\nVon jedem Gespräch gibt es ein Protokoll als PDF.",
+        "link": "https://bueni.info/lernen.html",
+        "linktext": "Fachgespräch führen",
+        "dateien": []
+      },
       {
         "datum": "2026-12-25",
         "titel": "v1.1 – Heute lernen",

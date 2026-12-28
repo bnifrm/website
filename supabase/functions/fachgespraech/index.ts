@@ -99,6 +99,9 @@ function pruefeGrenze(art: string, e: Daten) {
   if (e.ok) return;
   if (art === "gespraech") throw new Fehler(429, e.grund === "person" ? `Du hast heute schon ${GRENZEN.gespraech[0]} Gespräche mit den KI-Prüfern geführt. Morgen geht es weiter.` : "Für heute sind alle Gespräche mit den KI-Prüfern vergeben. Morgen geht es weiter.", e.grund);
   if (art.startsWith("muster")) throw new Fehler(429, `Die ${GRENZEN.muster[0]} erlaubten Testbewertungen sind verbraucht.`, e.grund);
+  if (art === "fall" && e.grund === "person") throw new Fehler(429, `Mehr als ${GRENZEN.fall[0]} neue Fälle am Tag schreibt die KI nicht. Morgen geht es weiter.`, e.grund);
+  if (art === "neu") throw new Fehler(429, "Heute lassen sich keine weiteren Lerncodes erstellen. Morgen geht es wieder.", e.grund);
+  if (art === "stand") throw new Fehler(429, "Der Lerncode hat für heute genug abgeglichen. Morgen geht es weiter.", e.grund);
   throw new Fehler(429, "Das Tageskontingent der KI ist aufgebraucht. Morgen geht es weiter.", e.grund);
 }
 // Zählt die Anfrage. Fällt die KI aus, wird sie wieder abgezogen.
