@@ -1,4 +1,5 @@
 {
   "an": true,
-  "adresse": "https://rzuanaghkwygrvwjjlou.supabase.co/functions/v1/ki-pruefung"
+  "adresse": "https://rzuanaghkwygrvwjjlou.supabase.co/functions/v1/ki-pruefung",
+  "gespraech": "https://rzuanaghkwygrvwjjlou.supabase.co/functions/v1/fachgespraech"
 }

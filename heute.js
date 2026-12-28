@@ -407,8 +407,8 @@ function heuteStart(ziel, P) {
     karte.replaceChildren(paketKarte(true));
     hinweis.textContent = P ? "" : zeitHinweis();
     const rest = tageBisPruefung();
-    themen.replaceChildren(...(simulatorEmpfohlen() ? [h("a", { className: "zeile", href: "#faelle" }, h("h3", {}, "Heute mehr Zeit?"),
-      h("p", {}, `Noch ${rest} Tage: Mach alle paar Tage ein ganzes Fachgespräch im Simulator. Das dauert etwa 45 Minuten.`))] : []));
+    themen.replaceChildren(...(simulatorEmpfohlen() ? [h("a", { className: "zeile", href: "#gespraech" }, h("h3", {}, "Heute mehr Zeit?"),
+      h("p", {}, `Noch ${rest} Tage: Führ alle paar Tage ein ganzes Fachgespräch mit den KI-Prüfern. Das dauert etwa 45 Minuten.`))] : []));
   };
   const dauer = h("div", { className: "wahlreihe dauer", role: "group", "aria-label": "Wie viel Zeit hast du heute?" });
   [10, 15, 30].forEach((m) => dauer.append(h("button", { type: "button", className: "wahl", "aria-pressed": String(S.dauer === m), onclick: () => {
@@ -442,7 +442,7 @@ function heuteEnde(ziel, P) {
     falsch.length ? h("section", { className: "abschnitt" }, h("h2", {}, "Das übst du bald noch einmal"),
       h("div", {}, h("div", { className: "zeile" }, h("ul", { className: "punkte" }, falsch.map((s) => h("li", {}, ...nachlesen(s))))))) : "",
     abschnitt("Noch Zeit?",
-      simulatorEmpfohlen() ? zeile("#faelle", "Fachgespräch simulieren", "Ein ganzer Durchlauf mit Vorbereitung, Vortrag und Nachfragen dauert etwa 45 Minuten.") : "",
+      simulatorEmpfohlen() ? zeile("#gespraech", "Fachgespräch simulieren", "Ein ganzer Durchlauf mit den KI-Prüfern dauert etwa 45 Minuten, ein kurzer 15.") : "",
       naechstes && !(rest !== null && rest >= 0 && rest <= 2) ? zeile("#lernen/" + naechstes.id, `${naechstes.id} ${naechstes.titel}`, "Dein nächstes Kapitel im Lernstoff") : "",
       weiter.length > 2 ? h("div", { className: "knoepfe" }, knopf("Noch ein Paket, " + minutenText(weiter), () => beginnePaket(weiter, P))) : h("p", { className: "hinweis" }, "Mehr gibt es für heute nicht. Morgen geht es weiter.")));
 }

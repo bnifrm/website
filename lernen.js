@@ -1,9 +1,10 @@
 /* Prüfungstrainer Fachgespräch. Inhalte stehen in lernen-daten.json.
-   Alle Antworten bleiben im Browser (localStorage). Nur wer die KI-Prüfung (ki.js) startet, schickt Antworten ab. */
+   Alle Antworten bleiben im Browser (localStorage). Nur wer die KI-Prüfung (ki.js) oder ein Gespräch mit den KI-Prüfern
+   (gespraech.js) startet, schickt Antworten ab. */
 let D;                       // Inhalte
 let S;                       // Lernstand
 const SCHLUESSEL = "fachgespraech-v1";
-const LEER = () => ({ v: 1, name: "", termin: "", text: {}, status: {}, kann: {}, quiz: {}, karten: {}, rechnen: [], wertung: {}, haken: {}, noten: {}, pruefung: null, luecken: {}, laeufe: {}, wdh: {}, heute: null, tage: {}, dauer: 15, simTag: "", kiOk: false });
+const LEER = () => ({ v: 1, name: "", termin: "", text: {}, status: {}, kann: {}, quiz: {}, karten: {}, rechnen: [], wertung: {}, haken: {}, noten: {}, pruefung: null, luecken: {}, laeufe: {}, wdh: {}, heute: null, tage: {}, dauer: 15, simTag: "", kiOk: false, kiGespraech: false, lauf: null, gespraeche: [] });
 const $ = (id) => document.getElementById(id);
 
 /* ---------- Kleine Helfer ---------- */
@@ -134,7 +135,7 @@ function seiteUebersicht(ziel) {
     h("p", { className: "einstieg" }, "Trainiere für das Fachgespräch der Kaufleute für Büromanagement in den Wahlqualifikationen Marketing und Vertrieb sowie Personalwirtschaft. Am Ende bekommst du alle Fragen und deine Antworten als PDF, das eine KI prüfen kann."),
     h("div", { className: "knoepfe" },
       h("a", { className: "knopf", href: "#lernen/" + naechstes.id }, `Kapitel ${naechstes.id} lesen`),
-      h("a", { className: "knopf", href: "#faelle" }, "Fachgespräch simulieren")),
+      h("a", { className: "knopf", href: "#gespraech" }, "Fachgespräch simulieren")),
     abschnitt("Dein Stand",
       zeile("Aufgaben", "lernen", stat.aufgaben(), "beantwortet"),
       zeile("Quiz", "quiz", stat.quiz(), "richtig"),
@@ -154,7 +155,8 @@ function seiteUebersicht(ziel) {
 
 const note = (p) => (p >= 92 ? "sehr gut" : p >= 81 ? "gut" : p >= 67 ? "befriedigend" : p >= 50 ? "ausreichend" : p >= 30 ? "mangelhaft" : "ungenügend");
 
-function notenrechner() {
+// schnitt: Punkte im Schnitt der letzten Gespräche mit den KI-Prüfern, dann rechnet er damit auch die Gesamtnote aus.
+function notenrechner(schnitt = null, menge = 0) {
   const aus = h("div", { className: "ergebnis", role: "status" });
   const rechne = () => {
     const [a, k, w] = ["ap1", "kbp", "wiso"].map((x) => parseInt(S.noten[x], 10));
@@ -169,7 +171,9 @@ function notenrechner() {
     };
     const erstes = (pr) => { for (let f = 0; f <= 100; f++) if (pr(f)) return f; return null; };
     const zeilen = [["Bestehen", erstes(bestanden)], ...[["Note befriedigend", 67], ["Note gut", 81], ["Note sehr gut", 92]].map(([t, g]) => [t, erstes((f) => bestanden(f) && Math.round((basis + f * 35) / 100) >= g)])];
-    aus.replaceChildren(h("dl", { className: "paare" }, zeilen.map(([t, f]) => [h("dt", {}, t), h("dd", {}, f === null ? "nicht mehr erreichbar" : `ab ${f} Punkten im Fachgespräch`)])));
+    const gesamt = schnitt === null ? 0 : Math.round((basis + schnitt * 35) / 100);
+    aus.replaceChildren(schnitt === null ? "" : h("p", { className: "tage" }, `${menge > 1 ? `Mit dem Schnitt deiner letzten ${menge} Gespräche` : "Mit deinem letzten Gespräch"} (${schnitt} Punkte) kämst du auf ${gesamt} Punkte, ${note(gesamt)}.`),
+      h("dl", { className: "paare" }, zeilen.map(([t, f]) => [h("dt", {}, t), h("dd", {}, f === null ? "nicht mehr erreichbar" : `ab ${f} Punkten im Fachgespräch`)])));
   };
   const ein = (id, text) => h("label", { className: "eingabe" }, text,
     h("input", { type: "number", min: 0, max: 100, inputMode: "numeric", value: S.noten[id] || "", oninput: (e) => { S.noten[id] = e.target.value; rechne(); merke(); } }));
@@ -1113,7 +1117,7 @@ function seiteAuswertung(ziel) {
 }
 
 /* ---------- Navigation ---------- */
-const TABS = [["uebersicht", "Übersicht", seiteUebersicht], ["heute", "Heute", seiteHeute], ["lernen", "Lernen", seiteLernen], ["quiz", "Quiz", seiteQuiz], ["karten", "Karten", seiteKarten], ["rechnen", "Rechnen", seiteRechnen], ["faelle", "Fälle", seiteFaelle], ["fragen", "Prüferfragen", seiteFragen], ["nachschlagen", "Nachschlagen", seiteNachschlagen], ["auswertung", "Auswertung und PDF", seiteAuswertung]];
+const TABS = [["gespraech", "Fachgespräch", seiteGespraech], ["verlauf", "Verlauf", seiteVerlauf], ["uebersicht", "Übersicht", seiteUebersicht], ["heute", "Heute", seiteHeute], ["lernen", "Lernen", seiteLernen], ["quiz", "Quiz", seiteQuiz], ["karten", "Karten", seiteKarten], ["rechnen", "Rechnen", seiteRechnen], ["faelle", "Fälle", seiteFaelle], ["fragen", "Prüferfragen", seiteFragen], ["nachschlagen", "Nachschlagen", seiteNachschlagen], ["auswertung", "Auswertung und PDF", seiteAuswertung]];
 
 let gezeigtAm = ""; // Lerntag, zu dem die Seite gerade gehört
 // Zum Anfang des Inhalts unter der Leiste mit den Bereichen, mit etwas Luft über der Überschrift.
@@ -1128,7 +1132,7 @@ function zeige() {
   const t = TABS.find((x) => x[0] === tab) || TABS[0];
   const ziel = $("inhalt");
   if (mikro && !(inPruefung() && S.pruefung.phase > 1)) mikroAus(); // Mikrofon nie außerhalb des Gesprächs anlassen
-  bleibWach(inPruefung());
+  bleibWach(inPruefung() || fgAktiv());
   ziel.dataset.tab = t[0];
   ziel.replaceChildren();
   ziel.append = (...kinder) => Element.prototype.append.apply(ziel, kinder.flat(9)); // nimmt auch Listen an
@@ -1137,6 +1141,7 @@ function zeige() {
   ziel.classList.toggle("im-paket", t[0] === "heute" && heuteLaeuft());
   if (t !== TABS[0] && !id && !laeuft) ziel.append(h("h2", { className: "gross" }, t[1]));
   t[2](ziel, id);
+  document.body.classList.toggle("im-gespraech", fgAktiv());
   document.querySelectorAll("#reiter a").forEach((a) => {
     if (a.dataset.tab === t[0]) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
@@ -1183,7 +1188,7 @@ async function starteTrainer() {
   addEventListener("pagehide", schreibe);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return schreibe();
-    bleibWach(inPruefung());
+    bleibWach(inPruefung() || fgAktiv());
     // Seite über Nacht offen gelassen: neues Paket und neuen Tag anzeigen.
     if (gezeigtAm !== bezugstag() && ["uebersicht", "heute"].includes($("inhalt").dataset.tab)) zeige();
   });

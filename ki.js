@@ -8,7 +8,9 @@ const KI_MAX = 10;              // Antworten je Prüfung, wie in der Function
 async function ladeKI() {
   try {
     const d = await (await fetch("/ki.json", { cache: "no-store" })).json();
-    if (d.an === true) KI = new URL(d.adresse).href;
+    if (d.an !== true) return;
+    KI = new URL(d.adresse).href;
+    if (d.gespraech) KG = new URL(d.gespraech).href; // die KI-Prüfer, siehe gespraech.js
   } catch { /* dann ohne KI-Prüfung */ }
 }
 

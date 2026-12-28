@@ -1,5 +1,5 @@
 /* Das Studio der Quizshow: Farben, Kulisse, Prüfer, Kandidaten und Publikum.
-   Benutzt von quizshow.js, hoelle.js und vom Vorschaubild in spielstart.js. Hier wird nur gezeichnet, der Ablauf steht in quizshow.js.
+   Benutzt von quizshow.js, hoelle.js, vom Vorschaubild in spielstart.js und vom Prüfungsausschuss in ausschuss.js. Hier wird nur gezeichnet, der Ablauf steht in quizshow.js.
    Die Wand ist ein riesiges Blatt Karopapier: Säulen und Zeichen sind ausgemalte Kästchen. Im dunklen Design wird daraus eine Schultafel.
    Maße in Bühneneinheiten: Die Tische stehen bei y = 240, ein Kandidat ist etwa 130 hoch. */
 var Studio = window.Studio || (() => {
@@ -489,5 +489,5 @@ var Studio = window.Studio || (() => {
     });
   }
 
-  return { tiefe, setze, licht, farben: () => F, nachts, wand, boden, zeichen, strahl, lampe, stand, figur, bewege, neueHaltung, schrittlaenge, zuFuss, broeckelt, publikum, schrift, eck, oval, strich, form, linie, mischFarbe, schatten, zufall, klemme, misch, sanft, feder, rest, PRUEFER, BODEN, FUSS, FERN, K, VOLL };
+  return { pruefer, arme, tiefe, setze, licht, farben: () => F, nachts, wand, boden, zeichen, strahl, lampe, stand, figur, bewege, neueHaltung, schrittlaenge, zuFuss, broeckelt, publikum, schrift, eck, oval, strich, form, linie, mischFarbe, schatten, zufall, klemme, misch, sanft, feder, rest, PRUEFER, BODEN, FUSS, FERN, K, VOLL };
 })();
