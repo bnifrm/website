@@ -246,7 +246,7 @@ function kursPruefung(ziel) {
   const q = P.fragen.find((x) => !x.fertig);
   if (!q) return P.ergebnisse ? kursErgebnis(ziel) : P.eigen ? kursVergleiche(ziel, P) : kursWerte(ziel);
   const nr = P.fragen.indexOf(q) + 1, bild = ausschuss(P.wer, { heft: true, start: "fragt" });
-  const bogen = fgBogen(bild, q.p, `${fgName(P, q.p)} fragt`, fest(q.f));
+  const bogen = fgBogen(bild, P, q.p, "fragt", fest(q.f));
   bild.zeige("fragt", q.p);
   const weiter = () => { q.fertig = true; kursNeu = P.fragen.find((x) => !x.fertig) || null; schreibe(); zeige(); scrollTo({ top: 0, behavior: "instant" }); };
   const ab = knopf("Antworten", () => { if (q.a.trim().length > 1) weiter(); }, "voll breit");

@@ -281,17 +281,25 @@ function fgVorbereitung(ziel, G) {
 }
 
 const FG_BEGRUESSUNG = "Guten Tag! Stellen Sie uns bitte Ihre Aufgabe und Ihre Lösung vor.";
+// Die Namen der Prüfer stehen in studio.js. Direkt nach dem Öffnen der Seite ist das manchmal noch nicht geladen.
+const fgName = (G, platz) => (window.Studio ? Studio.PRUEFER[G.wer[platz]].name : "Prüfungsausschuss");
+function fgWer(G, platz, tut, eig = {}) {
+  const p = h("p", eig), male = () => { p.textContent = `${fgName(G, platz)} ${tut}`.trim(); };
+  male();
+  if (!window.Studio) ladeSkript("/studio.js").then(male, () => {});
+  return p;
+}
 // Was ein Prüfer sagt, steht auf einem Prüfungsbogen. Die Spitze zeigt auf seinen Platz.
-function fgBogen(bild, platz, wer, text) {
+function fgBogen(bild, G, platz, tut, text) {
   const satz = h("strong", { tabIndex: -1 });
-  const vorlesen = () => { bild.redet = true; liesVor(text, wer, () => { bild.redet = false; }); };
+  const vorlesen = () => { bild.redet = true; liesVor(text, fgName(G, platz), () => { bild.redet = false; }); };
   const laut = stimmen().length ? h("button", { type: "button", className: "laut", "aria-pressed": String(Boolean(S.vorlesen)), onclick: () => {
     S.vorlesen = !S.vorlesen;
     schreibe();
     laut.setAttribute("aria-pressed", String(S.vorlesen));
     if (S.vorlesen) vorlesen(); else stumm();
   } }, "Vorlesen") : "";
-  const bogen = h("div", { className: `bogen platz-${platz}` }, h("p", {}, wer), laut, satz);
+  const bogen = h("div", { className: `bogen platz-${platz}` }, fgWer(G, platz, tut), laut, satz);
   bogen.satz = satz;
   bogen.sage = () => { // Wort für Wort, solange bewegt der Prüfer den Mund
     const worte = text.split(" ");
@@ -307,7 +315,7 @@ function fgBogen(bild, platz, wer, text) {
 function fgVorstellung(ziel, G) {
   const L = FG_LAENGEN[G.laenge];
   const bild = ausschuss(G.wer, { heft: true, start: "hoert" });
-  const bogen = fgBogen(bild, 1, fgName(G, 1), FG_BEGRUESSUNG);
+  const bogen = fgBogen(bild, G, 1, "", FG_BEGRUESSUNG);
   const fertig = knopf("Vorstellung beenden", () => {
     if (!G.vorstellung.trim() && !confirm("Du hast noch nichts vorgestellt. Das kostet viele Punkte. Trotzdem weiter?")) return;
     weckeStimme();
@@ -328,7 +336,6 @@ function fgVorstellung(ziel, G) {
   if (!G.begruesst) { G.begruesst = true; bild.zeige("fragt", 1); bogen.sage(); setTimeout(() => bild.zeige("hoert"), 2600); }
 }
 
-const fgName = (G, platz) => (window.Studio ? Studio.PRUEFER[G.wer[platz]].name : "Prüfungsausschuss");
 let fgHolt = null; // läuft gerade eine Anfrage nach der nächsten Frage?
 let fgAussetzer = 0;
 
@@ -367,7 +374,7 @@ function fgFragen(ziel, G) {
     fgHaelt = true; // Die Denkpause der KI geht nicht von der Zeit ab.
     const platz = davor ? davor.p : 1; // Wer zuletzt gefragt hat, überlegt, ob ihm die Antwort reicht.
     bild.zeige("denkt", platz);
-    ziel.append(h("div", { className: `bogen platz-${platz} denkt` }, h("p", { role: "status" }, davor ? `${fgName(G, platz)} überlegt` : "Der Ausschuss überlegt sich die erste Frage"), h("span", { className: "punkte-laufen", "aria-hidden": "true" }, h("i"), h("i"), h("i"))));
+    ziel.append(h("div", { className: `bogen platz-${platz} denkt` }, davor ? fgWer(G, platz, "überlegt", { role: "status" }) : h("p", { role: "status" }, "Der Ausschuss überlegt sich die erste Frage"), h("span", { className: "punkte-laufen", "aria-hidden": "true" }, h("i"), h("i"), h("i"))));
     fgHolt ||= fgHoleFrage(G).then((neu) => {
       fgHolt = null;
       if (S.lauf !== G || G.fragen.some((x) => !x.fertig)) return;
@@ -378,7 +385,7 @@ function fgFragen(ziel, G) {
     return;
   }
 
-  const bogen = fgBogen(bild, q.p, `${fgName(G, q.p)} ${FG_ZUG[q.z] || "fragt"}`, fest(q.f));
+  const bogen = fgBogen(bild, G, q.p, FG_ZUG[q.z] || "fragt", fest(q.f));
   bild.zeige("fragt", q.p);
   const sende = () => {
     if ((q.a || "").trim().length < 2) return;
