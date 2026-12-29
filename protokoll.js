@@ -55,7 +55,7 @@ function baueProtokoll(G, schriften) {
     setze("titel", 44); doc.text(String(e.punkte), L, y + 12.5);
     const x = L + doc.getTextWidth(String(e.punkte)) + 5;
     setze("titel", 18); doc.text(fgNote(e.punkte), x, y + 5.6);
-    setze("text", 10.5, LEISE); doc.text("von 100 Punkten. Übungsnote einer KI, keine Bewertung der IHK.", x, y + 11.8);
+    setze("text", 10.5, LEISE); doc.text(`von 100 Punkten${fgAlt(G) ? " nach dem alten Maßstab" : ""}. Übungsnote einer KI, keine Bewertung der IHK.`, x, y + 11.8);
     y += 20;
     Object.entries(FG_BEREICHE).forEach(([b, [name, max]]) => {
       platz(14);
@@ -63,7 +63,7 @@ function baueProtokoll(G, schriften) {
       doc.text(`${e.bereiche[b]} von ${max}`, L + B, y + 3.6, { align: "right" });
       doc.setFillColor(GRAU).rect(L, y + 5.6, B, 1.7, "F").setFillColor(SCHWARZ).rect(L, y + 5.6, B * e.bereiche[b] / max, 1.7, "F");
       y += 9;
-      Object.entries(FG_KRITERIEN).filter(([, k]) => k[0] === b).forEach(([k, [, wert, titel]]) => text(`${titel}, ${fgWert(k, e.kriterien[k].stufe)} von ${wert}: ${e.kriterien[k].grund}`, { g: 9.5, farbe: LEISE, nach: 0.4 }));
+      Object.entries(FG_KRITERIEN).filter(([, k]) => k[0] === b).forEach(([k, [, wert, titel]]) => text(`${titel}, ${fgWert(k, e.kriterien[k].stufe, e.m)} von ${wert}: ${e.kriterien[k].grund}`, { g: 9.5, farbe: LEISE, nach: 0.4 }));
       y += 2.6;
     });
     if (e.eindruck) { kapitelkopf("Das sagt der Ausschuss"); text(e.eindruck); }
@@ -89,12 +89,13 @@ function baueProtokoll(G, schriften) {
   [{ f: FG_BEGRUESSUNG, a: G.vorstellung }, ...G.fragen].forEach((q, nr) => {
     const u = e?.antworten[nr];
     if (nr) y += 3;
-    text(`${nr ? `${nr}. ` : ""}${q.f}`, { schrift: "fett", g: 11.5, zeile: 1.3, halte: 14 });
+    text(`${nr ? `${nr}. ` : ""}${nr && !fgNeuesThema(q) ? "Nachfrage: " : ""}${q.f}`, { schrift: "fett", g: 11.5, zeile: 1.3, halte: 14 });
     text(q.weiss ? "Weiß ich nicht." : q.a || "Keine Antwort", { kasten: true, nach: 2 });
     if (!u) return;
-    text(`${FG_URTEIL[u.urteil]}, ${u.punkte} von 10 Punkten${q.tipp ? ", mit Tipp beantwortet" : ""}${u.fair === false ? ". Die Frage war unklar und zählt nicht" : ""}`, { schrift: "fett", nach: 0.4, halte: 5 });
+    text(`${FG_URTEIL[u.urteil]}, ${u.punkte} von 10 Punkten${q.tipp ? ", mit Tipp beantwortet" : ""}${q.z === "helfen" ? ", mit Hilfe des Ausschusses" : ""}${u.fair === false ? ". Die Frage war unklar und zählt nicht" : ""}`, { schrift: "fett", nach: 0.4, halte: 5 });
     text(u.begruendung, { farbe: LEISE });
     if (u.besser) text(`Besser: ${u.besser}`, { ein: 4, strich: true, nach: 2 });
+    (u.nochmal || []).forEach((x) => { text(`${x.nr}. Versuch, ${x.punkte} von 10 Punkten`, { schrift: "fett", nach: 1, halte: 10 }); text(x.a, { kasten: true, nach: 1.5 }); if (x.offen) text(`Noch offen: ${x.offen}`, { farbe: LEISE }); });
     if (u.einspruch) text(`Einspruch ${{ ja: "angenommen", teilweise: "teilweise angenommen", nein: "abgelehnt" }[u.einspruch.entscheidung]}: „${u.einspruch.grund}“ ${u.einspruch.begruendung}`, { farbe: LEISE });
   });
   if (f) { kapitelkopf("Lösungsskizze"); text(f.loesung); }

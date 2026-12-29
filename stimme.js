@@ -43,14 +43,22 @@ function weckeStimme() {
 }
 
 /* ---------- Einsprechen ---------- */
-const Spracherkennung = window.SpeechRecognition || window.webkitSpeechRecognition;
-const mikroHinweis = () => (Spracherkennung ? "Einsprechen geht mit dem Mikrofonknopf oder über deine Tastatur." : "Diktieren geht über deine Tastatur.");
+// Auf iPhone und iPad liefert die Spracherkennung von Safari nach der ersten Aufnahme oft nichts mehr (WebKit-Fehler 321436, Stand Dezember 2026).
+// Das Diktieren über die Tastatur gehört zum Gerät und nicht zum Browser. Deshalb gibt es dort keinen eigenen Knopf, sondern den Weg zur Tastatur.
+const IOS = /iP(?:hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const Spracherkennung = IOS ? null : window.SpeechRecognition || window.webkitSpeechRecognition;
+// lang: mit dem Weg in die Einstellungen
+const mikroHinweis = (lang) => (Spracherkennung ? "Einsprechen geht mit dem Mikrofonknopf oder über deine Tastatur."
+  : !IOS ? "Diktieren geht über deine Tastatur."
+  : lang ? "Zum Sprechen tippst du ins Feld und dann unten auf der Tastatur auf das Mikrofon. Fehlt es dort, schalte in den Einstellungen unter „Allgemein“ und „Tastatur“ die Diktierfunktion ein." : "");
 let hoertZu = null; // laufende Erkennung
 
 function mikroAus() { hoertZu?.abort(); hoertZu = null; }
 
 // Legt den Mikrofonknopf in die Ecke eines Textfelds. Gesprochenes kommt hinter das, was schon dasteht.
 function mitMikro(eingabe, feld, stand) {
+  // Der Hinweis steht über dem Feld, weil die Tastatur alles darunter verdeckt.
+  if (IOS) { feld.before(h("span", { className: "tastatur" }, h("i", { "aria-hidden": "true" }), "Sprich mit dem Mikrofon auf der Tastatur")); return eingabe; }
   if (!Spracherkennung) return eingabe;
   const knopf = h("button", { type: "button", className: "mikro", "aria-label": "Antwort einsprechen", "aria-pressed": "false" }, h("span", { "aria-hidden": "true" }));
   feld.rows = Math.max(2, feld.rows - 2); // der Knopf braucht zwei Zeilen

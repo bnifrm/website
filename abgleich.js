@@ -71,7 +71,7 @@ function vereine(a, b) {
     neu[k].forEach((x) => { const y = m.get(x[id]); if (!y || !besser(y, x)) m.set(x[id], x); });
     return [...m.values()].filter((x) => !R.weg.includes(x[id]));
   };
-  const reif = (G) => (G.ergebnis ? 1 + G.ergebnis.antworten.filter((x) => x.einspruch).length : 0); // Note und Einsprüche behalten
+  const reif = (G) => (G.ergebnis ? 1 + G.ergebnis.antworten.reduce((n, x) => n + (x.einspruch ? 1 : 0) + (x.nochmal?.length || 0), 0) : 0); // Note, Einsprüche und weitere Versuche behalten
   const nachZeit = (x, y) => (x.am < y.am ? -1 : 1);
   R.gespraeche = vereint("gespraeche", "id", (y, x) => reif(y) > reif(x)).sort(nachZeit);
   R.kurse = vereint("kurse", "am").sort(nachZeit);

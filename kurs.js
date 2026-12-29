@@ -24,7 +24,9 @@ function kursThemen(G) {
     if (t.fehler.length < 3 && !t.fehler.some((y) => y.fehlt === fehlt || y.richtig === x.richtig)) t.fehler.push({ fehlt, richtig: x.richtig, antwort: ((q ? q.a : G.vorstellung) || "").slice(0, 900) });
     je.set(x.kapitel, t);
   });
-  return [...je.values()].sort((a, b) => b.minus - a.minus).slice(0, 3);
+  // Das Lösungsschema (A2) passt auf fast jeden Fehler. Wer es schon einmal geschafft hat, lernt lieber den Fachstoff.
+  const alle = [...je.values()].sort((a, b) => b.minus - a.minus), fach = alle.filter((t) => t.k !== "A2");
+  return (fach.length && S.kurse.some((k) => k.themen.some((t) => t.k === "A2")) ? fach : alle).slice(0, 3);
 }
 const kursGemacht = (G) => S.kurse.some((k) => k.aus === G.id);
 // Ein offener Kurs, in dem noch etwas zu tun ist
@@ -36,11 +38,11 @@ function kursStarte(G) {
   schreibe();
   location.hash = "#kurs";
 }
-// Knopf unter einem Ergebnis
-function kursKnopf(G) {
+// Knopf unter einem Ergebnis. zweit: Es gibt schon einen wichtigeren daneben.
+function kursKnopf(G, zweit) {
   if (!kursThemen(G).length) return "";
-  if (S.kurs?.aus === G.id && kursLaeuft()) return h("a", { className: "knopf voll", href: "#kurs" }, "Weiter im Lernkurs");
-  return kursGemacht(G) ? knopf("Lernkurs wiederholen", () => kursStarte(G)) : knopf("Lernkurs starten", () => kursStarte(G), "voll");
+  if (S.kurs?.aus === G.id && kursLaeuft()) return h("a", { className: "knopf" + (zweit ? "" : " voll"), href: "#kurs" }, "Weiter im Lernkurs");
+  return kursGemacht(G) ? knopf("Lernkurs wiederholen", () => kursStarte(G)) : knopf("Lernkurs starten", () => kursStarte(G), zweit ? "" : "voll");
 }
 
 // Erklärung und offene Frage schreibt die KI. Fällt sie aus, reichen die Angaben aus der Bewertung und eine Aufgabe aus dem Kapitel.
@@ -200,7 +202,7 @@ function kursFrage(ziel, t) {
     letzter ? h("div", {}, h("p", { className: "gesagt" }, letzter.a), kursUrteil(letzter)) : "",
     h("div", { className: "antwortteil" }, fgEingabe(letzter ? "Versuch es noch einmal" : "Deine Antwort", feldchen, stand), los, stand,
       letzter ? h("div", { className: "zwei" }, knopf("Andere Frage", () => { S.kurs.gefragt.push(t.frage); kursErsatzfrage(t); t.versuche = []; schreibe(); zeige(); nachOben(); }), knopf("Nachlesen", () => { t.schritt = 1; schreibe(); zeige(); nachOben(); })) : "",
-      h("p", { className: "hinweis" }, `Ab ${KURS_SITZT} Punkten ist das Thema geschafft. ${mikroHinweis()}`)));
+      h("p", { className: "hinweis" }, `Ab ${KURS_SITZT} Punkten ist das Thema geschafft. ${mikroHinweis()}`.trim())));
 }
 
 function kursGeschafft(ziel, t) {
@@ -252,7 +254,7 @@ function kursPruefung(ziel) {
   const feldchen = fgFeld(q, "a", { zeilen: 5, platz: "Aussage, Begründung, Beispiel", name: "Deine Antwort", tippt: () => { ab.disabled = q.a.trim().length < 2; } });
   ab.disabled = q.a.trim().length < 2;
   ziel.append(fgLeiste(`Nachprüfung ${nr} von ${P.fragen.length}`, { uhr: false, zurueck: "#kurs" }), bild, bogen,
-    h("div", { className: "antwortteil" }, fgEingabe("Deine Antwort", feldchen, stand), stand, ab, knopf("Weiß ich nicht", () => { q.a = ""; weiter(); }), h("p", { className: "hinweis" }, "Ohne Uhr und ohne Tipp. " + mikroHinweis())));
+    h("div", { className: "antwortteil" }, fgEingabe("Deine Antwort", feldchen, stand), stand, ab, knopf("Weiß ich nicht", () => { q.a = ""; weiter(); }), h("p", { className: "hinweis" }, ("Ohne Uhr und ohne Tipp. " + mikroHinweis()).trim())));
   if (kursNeu === q) { kursNeu = null; bogen.sage(); }
   if (matchMedia("(pointer: fine)").matches) feldchen.focus({ preventScroll: true }); else bogen.satz.focus({ preventScroll: true });
 }

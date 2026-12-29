@@ -70,16 +70,25 @@
 .tipptext { padding: 0.6rem 0.8rem; color: #000; background: var(--gelb); }
 .tipptext:empty { display: none; }
 .antwortteil .worum { margin-top: 0; border-top: 1px solid var(--linie); }
+.sprechzeit { min-height: 1.5em; margin-top: -0.2rem; font-size: 0.9375rem; font-feature-settings: "tnum"; }
+.bezug > p:first-child { color: var(--leise); font-size: 0.9375rem; }
+.bezug .gesagt { margin-top: 0.25rem; padding: 0.6rem 0.8rem; }
+/* Weg zum Mikrofon der Tastatur, auf iPhone und iPad */
+.tastatur { display: grid; grid-template-columns: 1.1rem minmax(0, 1fr); align-items: center; gap: 0.45rem; font-size: 0.9375rem; font-weight: 400; }
+.tastatur i { height: 1.25rem; background: currentColor; -webkit-mask: var(--mikrofon) center / 100% no-repeat; mask: var(--mikrofon) center / 100% no-repeat; }
 
 /* Ergebnis */
 .note { display: flex; align-items: flex-end; gap: 0.9rem; margin-top: 1.5rem; padding-bottom: 1rem; }
 .note > b { font: 800 clamp(6.25rem, 5rem + 5vw, 9rem)/0.76 var(--titel); font-feature-settings: "lnum"; }
 .note > div { display: grid; line-height: 1.3; }
 .note strong { font: 800 clamp(1.75rem, 1.5rem + 1.2vw, 2.5rem)/1 var(--titel); }
+.gesprochen { max-width: 760px; padding: 0.7rem 0 0.8rem; border-top: 1px solid var(--linie); }
+.knoepfe.eng { margin-top: 0.6rem; }
 .bereiche { max-width: 760px; border-bottom: 1px solid var(--linie); }
 .bereich { border-top: 1px solid var(--linie); }
 .bereich summary { display: grid; grid-template-columns: 0.55rem minmax(0, 1fr) auto; gap: 0 0.75rem; padding: 0.55rem 0 0.7rem; font-weight: 400; }
 .bereich .balken { grid-column: 1 / -1; margin-top: 0.45rem; }
+.bereich small { margin-left: 0.6rem; color: var(--leise); font-size: 0.9375rem; white-space: nowrap; }
 .bereich ul { display: grid; gap: 0.7rem; padding: 0.3rem 0 1.1rem 1.3rem; }
 .bereich li > * { display: block; }
 .bereich li span { color: var(--leise); }
@@ -100,6 +109,7 @@
 .blaetter summary b { flex: none; margin-left: auto; white-space: nowrap; }
 .blaetter summary::before { margin-left: 0; }
 .blaetter details > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; max-width: 66ch; padding: 0.2rem 0 1.4rem; }
+.blaetter summary small { display: block; color: var(--leise); font-size: 0.875rem; line-height: 1.3; }
 .gesagt { padding: 0.8rem 1rem; background: var(--grau); white-space: pre-line; overflow-wrap: anywhere; }
 .blaetter details > .gesagt { margin-bottom: 1.2rem; }
 .urteil.stark, .urteil.richtig { color: var(--gut); }
@@ -109,6 +119,20 @@
 .besser h3, .einspruch h3 { font-size: 1.25rem; }
 .besser p, .einspruch p { margin-top: 0.25rem; }
 .blaetter .warnhinweis { margin-top: 0; }
+/* Noch einmal antworten: die Versuche stehen untereinander, der neue auf weißem Blatt */
+.versuch { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; font-size: 1.25rem; }
+.versuch b { white-space: nowrap; }
+.versuch-neu { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; margin-top: 0.6rem; }
+.versuch-neu .gesagt { background: var(--flaeche); border: 2px solid var(--tinte); }
+.luecken { display: grid; gap: 0.55rem; }
+.luecken li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0.7rem; }
+.luecken .kasten { width: 1.5rem; height: 1.5rem; }
+.luecken .kasten.ja { color: var(--gut); }
+.nochmal .knoepfe, .nochmal .antwortteil { margin-top: 0.4rem; }
+.blaetter .besser-auf summary { min-height: 44px; padding: 0; font-weight: 600; }
+.blaetter .besser-auf summary::before { order: 0; margin: 0 0.2rem 0 0.15rem; }
+.blaetter .besser-auf p { padding: 0.1rem 0 0.6rem 1rem; border-left: 4px solid var(--tinte); }
+.blaetter details > .besser-auf { display: block; }
 
 /* Mein Kurs: Kästchen zum Abhaken, das Thema, das dran ist, steht an der Tafel */
 .kursliste { max-width: 760px; margin-top: 1.25rem; }
@@ -159,7 +183,7 @@ a.thema b { text-decoration: underline; text-decoration-thickness: 1px; text-und
 .mitmikro textarea { padding-bottom: 3.75rem; resize: none; }
 .mikro { position: absolute; right: 0.5rem; bottom: 0.5rem; display: grid; place-items: center; width: 48px; height: 48px; color: var(--tinte); background: var(--feld); border: 2px solid var(--tinte); cursor: pointer; }
 .mikro span { width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--mikrofon) center / 100% no-repeat; mask: var(--mikrofon) center / 100% no-repeat; }
-.mikro { --mikrofon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 1h8v13H8zM3 9h3v7h12V9h3v10h-7.5v4h-3v-4H3z'/%3E%3C/svg%3E"); }
+.mikro, .tastatur { --mikrofon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 1h8v13H8zM3 9h3v7h12V9h3v10h-7.5v4h-3v-4H3z'/%3E%3C/svg%3E"); }
 .mikro[aria-pressed="true"] { color: #000; background: var(--gelb); }
 .mikro[aria-pressed="true"] span { -webkit-mask: none; mask: none; width: 18px; height: 18px; animation: hoert 1.2s infinite; }
 @keyframes hoert { 50% { opacity: 0.35; } }
@@ -181,6 +205,7 @@ a.thema b { text-decoration: underline; text-decoration-thickness: 1px; text-und
 .kurve .boden { stroke: var(--tinte); stroke-width: 1.5; }
 .kurve .linie { fill: none; stroke: var(--tinte); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .kurve .punkt { fill: var(--tinte); stroke: var(--grund); stroke-width: 2.5; }
+.kurve .punkt.alt { fill: var(--grund); stroke: var(--tinte); }
 .kurve .punkt.an { fill: var(--gelb); stroke: var(--tinte); stroke-width: 2.5; r: 8px; }
 .kurve text { fill: var(--leise); font: 400 15px "Fira Sans", system-ui, sans-serif; }
 .kurve .ende { text-anchor: end; }
