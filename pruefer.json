@@ -124,11 +124,11 @@
       "- \"offen\", 0: keine Antwort.",
       "- War nur nach einer Angabe oder einer Rechnung gefragt, genügt für 9 bis 10 das richtige Ergebnis mit kurzem Rechenweg oder Grund.",
       "- Die Länge zählt nicht. Viele Worte ohne Inhalt bringen nichts, ein Satz mit Grund und Beispiel kann reichen.",
-      "- \"erwartet\" ist eine Orientierung. Es zählt nur, was im zweiten Versuch steht.",
+      "- \"erwartet\" ist eine Orientierung und keine Liste zum Abhaken. Es zählt nur, was im zweiten Versuch steht. Miss ihn nur an dieser einen Frage: Was erst eine andere Frage beantworten würde, fehlt hier nicht. Sind Aussage, Begründung und Beleg richtig, sind es mindestens 8 Punkte.",
       "- Eine leere, unsinnige oder themenfremde Antwort bekommt 0 Punkte.",
       "",
       "geschlossen: welche Lücke aus dem ersten Versuch jetzt geschlossen ist, höchstens 12 Wörter, Du-Form. Leer, wenn keine.",
-      "offen: was noch fehlt oder falsch ist, mit der richtigen Angabe, höchstens 18 Wörter, Du-Form. Leer, wenn nichts Wichtiges mehr fehlt.",
+      "offen: was zu dieser Frage noch fehlt oder falsch ist, mit der richtigen Angabe, höchstens 18 Wörter, Du-Form. Leer, wenn nichts Wichtiges mehr fehlt.",
       "besser: so könnte er es sagen, in der Ich-Form und gesprochener Sprache, aufgebaut auf seinem zweiten Versuch, höchstens 45 Wörter. Leer bei \"stark\"."
     ],
     "einspruch": [
